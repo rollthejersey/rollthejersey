@@ -10,6 +10,7 @@ import { Plus, Trash2, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useCategories } from "@/hooks/useProducts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 
 const AdminProducts = () => {
   const qc = useQueryClient();
@@ -26,11 +27,11 @@ const AdminProducts = () => {
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
-  const [form, setForm] = useState({ name: "", slug: "", brand: "", price: "", compare_price: "", stock: "", category_id: "", description: "", images: "" });
+  const [form, setForm] = useState({ name: "", slug: "", brand: "", price: "", compare_price: "", stock: "", category_id: "", description: "", images: "", is_active: true });
 
   const openNew = () => {
     setEditing(null);
-    setForm({ name: "", slug: "", brand: "", price: "", compare_price: "", stock: "", category_id: "", description: "", images: "" });
+    setForm({ name: "", slug: "", brand: "", price: "", compare_price: "", stock: "", category_id: "", description: "", images: "", is_active: true });
     setOpen(true);
   };
 
@@ -39,7 +40,7 @@ const AdminProducts = () => {
     setForm({
       name: p.name, slug: p.slug, brand: p.brand ?? "", price: String(p.price), compare_price: String(p.compare_price ?? ""),
       stock: String(p.stock), category_id: p.category_id ?? "", description: p.description ?? "",
-      images: (p.images ?? []).join(", "),
+      images: (p.images ?? []).join(", "), is_active: p.is_active,
     });
     setOpen(true);
   };
@@ -51,6 +52,7 @@ const AdminProducts = () => {
       compare_price: form.compare_price ? Number(form.compare_price) : null,
       stock: Number(form.stock), category_id: form.category_id || null, description: form.description || null,
       images: form.images.split(",").map((s) => s.trim()).filter(Boolean),
+      is_active: form.is_active,
     };
     if (editing) {
       const { error } = await supabase.from("products").update(payload).eq("id", editing.id);
@@ -60,6 +62,11 @@ const AdminProducts = () => {
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
     }
     setOpen(false);
+    qc.invalidateQueries({ queryKey: ["admin-products"] });
+  };
+
+  const toggleActive = async (id: string, current: boolean) => {
+    await supabase.from("products").update({ is_active: !current }).eq("id", id);
     qc.invalidateQueries({ queryKey: ["admin-products"] });
   };
 
@@ -98,6 +105,10 @@ const AdminProducts = () => {
               </div>
               <div className="space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
               <div className="space-y-2"><Label>Image URLs (comma-separated)</Label><Input value={form.images} onChange={(e) => setForm({ ...form, images: e.target.value })} /></div>
+              <div className="flex items-center gap-3">
+                <Switch checked={form.is_active} onCheckedChange={(v) => setForm({ ...form, is_active: v })} />
+                <Label>Active</Label>
+              </div>
               <Button type="submit" className="w-full">{editing ? "Update" : "Create"}</Button>
             </form>
           </DialogContent>
@@ -112,6 +123,7 @@ const AdminProducts = () => {
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Category</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Price</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Stock</th>
+              <th className="text-center p-3 font-medium text-xs uppercase tracking-wide">Active</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
             </tr>
           </thead>
@@ -122,12 +134,18 @@ const AdminProducts = () => {
                 <td className="p-3 text-muted-foreground">{p.category?.name ?? "—"}</td>
                 <td className="p-3 text-right">৳{Number(p.price).toLocaleString()}</td>
                 <td className="p-3 text-right">{p.stock}</td>
+                <td className="p-3 text-center">
+                  <Switch checked={p.is_active} onCheckedChange={() => toggleActive(p.id, p.is_active)} />
+                </td>
                 <td className="p-3 text-right space-x-2">
                   <button onClick={() => openEdit(p)}><Pencil className="h-4 w-4 inline" /></button>
                   <button onClick={() => handleDelete(p.id)}><Trash2 className="h-4 w-4 inline text-destructive" /></button>
                 </td>
               </tr>
             ))}
+            {products.length === 0 && (
+              <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">No products yet</td></tr>
+            )}
           </tbody>
         </table>
       </div>

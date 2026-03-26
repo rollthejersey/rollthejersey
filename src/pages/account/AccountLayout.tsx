@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Shield } from "lucide-react";
+
 
 const links = [
   { to: "/account/orders", label: "Orders" },
@@ -43,7 +43,6 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
               to="/admin"
               className="flex items-center gap-2 text-sm py-2 font-medium text-primary hover:text-primary/80 mt-4"
             >
-              <Shield className="h-4 w-4" />
               Admin Dashboard
             </Link>
           )}
