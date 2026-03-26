@@ -38,7 +38,16 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
               {link.label}
             </Link>
           ))}
-          <button onClick={signOut} className="block text-sm py-2 font-light text-destructive hover:text-destructive/80 mt-4">
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="flex items-center gap-2 text-sm py-2 font-medium text-primary hover:text-primary/80 mt-4"
+            >
+              <Shield className="h-4 w-4" />
+              Admin Dashboard
+            </Link>
+          )}
+          <button onClick={signOut} className="block text-sm py-2 font-light text-destructive hover:text-destructive/80 mt-2">
             Sign Out
           </button>
         </aside>
