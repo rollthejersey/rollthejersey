@@ -76,7 +76,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
           </Button>
         </div>
         <ScrollArea className="flex-1 px-2">
-          <nav className="space-y-0.5 pb-4">
+          <nav className="space-y-0.5 pb-4 text-base">
             {adminLinks.map((link) => (
               <NavItem key={link.to} {...link} />
             ))}
