@@ -1,0 +1,51 @@
+import { Link } from "react-router-dom";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useAuth } from "@/contexts/AuthContext";
+
+interface MobileMenuProps {
+  open: boolean;
+  onClose: () => void;
+  categories: { name: string; slug: string }[];
+}
+
+const MobileMenu = ({ open, onClose, categories }: MobileMenuProps) => {
+  const { user, signOut } = useAuth();
+
+  return (
+    <Sheet open={open} onOpenChange={onClose}>
+      <SheetContent side="left" className="w-[300px] p-0">
+        <SheetHeader className="p-6 border-b border-border">
+          <SheetTitle className="text-left uppercase tracking-widest text-sm">Menu</SheetTitle>
+        </SheetHeader>
+        <nav className="flex flex-col p-6 gap-4">
+          {categories.map((cat) => (
+            <Link
+              key={cat.slug}
+              to={`/category/${cat.slug}`}
+              onClick={onClose}
+              className="text-sm font-light tracking-wide py-2 border-b border-border hover:text-muted-foreground transition-colors"
+            >
+              {cat.name}
+            </Link>
+          ))}
+          <div className="mt-4 pt-4 border-t border-border flex flex-col gap-3">
+            {user ? (
+              <>
+                <Link to="/account/profile" onClick={onClose} className="text-sm font-light">My Account</Link>
+                <Link to="/account/orders" onClick={onClose} className="text-sm font-light">Orders</Link>
+                <Link to="/account/wishlist" onClick={onClose} className="text-sm font-light">Wishlist</Link>
+                <button onClick={() => { signOut(); onClose(); }} className="text-sm font-light text-left text-destructive">
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <Link to="/auth" onClick={onClose} className="text-sm font-light">Sign In / Register</Link>
+            )}
+          </div>
+        </nav>
+      </SheetContent>
+    </Sheet>
+  );
+};
+
+export default MobileMenu;
