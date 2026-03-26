@@ -74,7 +74,7 @@ const Auth = () => {
           <h1 className="text-2xl font-semibold tracking-tight">
             {isForgot ? "Reset Password" : isLogin ? "Sign In" : "Create Account"}
           </h1>
-          <p className="text-sm text-muted-foreground mt-2 font-light">
+          <p className="text-muted-foreground mt-2 text-base font-normal">
             {isForgot
               ? "Enter your email to receive a reset link"
               : isLogin
@@ -105,14 +105,14 @@ const Auth = () => {
         </form>
         <div className="text-center space-y-2">
           {!isForgot && (
-            <button onClick={() => setIsForgot(true)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+            <button onClick={() => setIsForgot(true)} className="text-muted-foreground hover:text-foreground transition-colors text-sm font-normal">
               Forgot password?
             </button>
           )}
           <div>
             <button
               onClick={() => { setIsLogin(!isLogin); setIsForgot(false); }}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
             >
               {isLogin ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
             </button>
