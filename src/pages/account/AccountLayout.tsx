@@ -33,7 +33,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
             <Link
               key={link.to}
               to={link.to}
-              className={`block text-sm py-2 transition-colors ${pathname === link.to ? "font-medium" : "font-light text-muted-foreground hover:text-foreground"}`}
+              className={`block text-sm py-2 transition-colors ${pathname === link.to ? "font-medium" : "font-normal text-muted-foreground hover:text-foreground"}`}
             >
               {link.label}
             </Link>
@@ -46,7 +46,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
               Admin Dashboard
             </Link>
           )}
-          <button onClick={signOut} className="block text-sm py-2 font-light text-destructive hover:text-destructive/80 mt-2">
+          <button onClick={signOut} className="block text-sm py-2 text-destructive hover:text-destructive/80 mt-2 font-normal">
             Sign Out
           </button>
         </aside>
