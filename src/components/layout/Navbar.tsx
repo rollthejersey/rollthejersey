@@ -41,7 +41,7 @@ const Navbar = () => {
               <Link
                 key={link.url}
                 to={link.url}
-                className="text-sm font-light tracking-wide hover:text-muted-foreground transition-colors duration-200"
+                className="text-sm tracking-wide hover:text-muted-foreground transition-colors duration-200 font-normal"
               >
                 {link.label}
               </Link>

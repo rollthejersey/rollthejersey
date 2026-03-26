@@ -62,7 +62,7 @@ const Index = () => {
       <section className="py-16 bg-foreground text-background">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-background mb-4">{cta.title}</h2>
-          <p className="font-light text-background/70 mb-8 max-w-lg mx-auto">{cta.description}</p>
+          <p className="text-background/70 mb-8 max-w-lg mx-auto font-normal">{cta.description}</p>
           <Link to={cta.button_link}>
             <Button className="bg-background text-foreground hover:bg-background/90" arrow>
               {cta.button_text}

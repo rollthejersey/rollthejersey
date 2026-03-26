@@ -30,7 +30,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image }: Prod
           />
         </div>
         <div className="mt-3 space-y-1">
-          {brand && <p className="text-xs text-muted-foreground uppercase tracking-wide">{brand}</p>}
+          {brand && <p className="text-xs text-muted-foreground uppercase tracking-wide font-normal">{brand}</p>}
           <p className="text-sm font-medium leading-snug">{name}</p>
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium">৳{price.toLocaleString()}</span>
