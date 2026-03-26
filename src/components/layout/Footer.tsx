@@ -17,7 +17,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <h3 className="uppercase tracking-widest text-sm font-medium mb-4">Roll The Jersey</h3>
-            <p className="text-sm font-light text-muted-foreground leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed font-normal">
               Roll with Style, Wear the Jersey! Premium authentic jerseys from around the world.
             </p>
           </div>
@@ -26,7 +26,7 @@ const Footer = () => {
               <h4 className="uppercase tracking-widest text-xs font-medium mb-4">{section.title}</h4>
               <nav className="flex flex-col gap-2">
                 {(section.links ?? []).map((link: any, li: number) => (
-                  <Link key={li} to={link.url} className="text-sm font-light text-muted-foreground hover:text-foreground transition-colors">
+                  <Link key={li} to={link.url} className="text-sm text-muted-foreground hover:text-foreground transition-colors font-normal">
                     {link.label}
                   </Link>
                 ))}
@@ -35,7 +35,7 @@ const Footer = () => {
           ))}
         </div>
         <div className="mt-12 pt-8 border-t border-border text-center">
-          <p className="text-xs text-muted-foreground font-light">© 2026 Roll The Jersey. All rights reserved.</p>
+          <p className="text-xs text-muted-foreground font-normal">© 2026 Roll The Jersey. All rights reserved.</p>
         </div>
       </div>
     </footer>

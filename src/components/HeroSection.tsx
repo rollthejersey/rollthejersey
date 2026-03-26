@@ -19,7 +19,7 @@ const HeroSection = () => {
         <h1 className="text-background text-4xl md:text-6xl lg:text-7xl font-semibold tracking-tight max-w-3xl">
           {h.title}
         </h1>
-        <p className="text-background/80 mt-4 text-lg md:text-xl font-light max-w-lg">
+        <p className="text-background/80 mt-4 text-lg md:text-xl max-w-lg font-normal">
           {h.subtitle}
         </p>
         <Link to={h.button_link} className="mt-8">
