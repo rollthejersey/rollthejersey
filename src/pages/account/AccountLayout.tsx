@@ -13,7 +13,16 @@ const links = [
 
 const AccountLayout = ({ children }: { children: React.ReactNode }) => {
   const { pathname } = useLocation();
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
+
+  const { data: isAdmin } = useQuery({
+    queryKey: ["is-admin", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase.rpc("has_role", { _user_id: user!.id, _role: "admin" });
+      return !!data;
+    },
+  });
 
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
