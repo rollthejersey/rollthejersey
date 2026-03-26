@@ -26,7 +26,7 @@ const Footer = () => {
               <h4 className="uppercase tracking-widest text-xs font-medium mb-4">{section.title}</h4>
               <nav className="flex flex-col gap-2">
                 {(section.links ?? []).map((link: any, li: number) => (
-                  <Link key={li} to={link.url} className="text-sm font-light text-muted-foreground hover:text-foreground transition-colors">
+                  <Link key={li} to={link.url} className="text-sm text-muted-foreground hover:text-foreground transition-colors font-normal">
                     {link.label}
                   </Link>
                 ))}
