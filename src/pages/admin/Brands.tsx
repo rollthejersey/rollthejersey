@@ -54,6 +54,7 @@ const AdminBrands = () => {
           <h1 className="text-2xl mb-1">Brands</h1>
           <p className="text-sm text-muted-foreground">Brands are derived from products. Edit brand names across all products, or set them when creating products.</p>
         </div>
+        <Button onClick={openNew}><Plus className="h-4 w-4 mr-2" />Add Brand</Button>
       </div>
 
       <div className="border border-border">
