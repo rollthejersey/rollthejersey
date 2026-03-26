@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const AdminCategories = () => {
@@ -15,14 +15,32 @@ const AdminCategories = () => {
   const { toast } = useToast();
   const { data: categories = [] } = useCategories();
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<any>(null);
   const [form, setForm] = useState({ name: "", slug: "", description: "", image_url: "" });
 
-  const handleAdd = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const { error } = await supabase.from("categories").insert(form);
-    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
-    setOpen(false);
+  const openNew = () => {
+    setEditing(null);
     setForm({ name: "", slug: "", description: "", image_url: "" });
+    setOpen(true);
+  };
+
+  const openEdit = (c: any) => {
+    setEditing(c);
+    setForm({ name: c.name, slug: c.slug, description: c.description ?? "", image_url: c.image_url ?? "" });
+    setOpen(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload = { name: form.name, slug: form.slug, description: form.description || null, image_url: form.image_url || null };
+    if (editing) {
+      const { error } = await supabase.from("categories").update(payload).eq("id", editing.id);
+      if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    } else {
+      const { error } = await supabase.from("categories").insert(payload);
+      if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    }
+    setOpen(false);
     qc.invalidateQueries({ queryKey: ["categories"] });
   };
 
@@ -36,29 +54,46 @@ const AdminCategories = () => {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl">Categories</h1>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button size="sm"><Plus className="h-4 w-4 mr-1" /> Add Category</Button></DialogTrigger>
+          <DialogTrigger asChild><Button onClick={openNew} size="sm"><Plus className="h-4 w-4 mr-1" /> Add Category</Button></DialogTrigger>
           <DialogContent>
-            <DialogHeader><DialogTitle>New Category</DialogTitle></DialogHeader>
-            <form onSubmit={handleAdd} className="space-y-4">
+            <DialogHeader><DialogTitle>{editing ? "Edit Category" : "New Category"}</DialogTitle></DialogHeader>
+            <form onSubmit={handleSave} className="space-y-4">
               <div className="space-y-2"><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
               <div className="space-y-2"><Label>Slug</Label><Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} required /></div>
               <div className="space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
               <div className="space-y-2"><Label>Image URL</Label><Input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} /></div>
-              <Button type="submit" className="w-full">Create</Button>
+              <Button type="submit" className="w-full">{editing ? "Update" : "Create"}</Button>
             </form>
           </DialogContent>
         </Dialog>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {categories.map((c) => (
-          <div key={c.id} className="border border-border p-4 flex justify-between items-center">
-            <div>
-              <p className="font-medium text-sm">{c.name}</p>
-              <p className="text-xs text-muted-foreground">/{c.slug}</p>
-            </div>
-            <button onClick={() => handleDelete(c.id)}><Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" /></button>
-          </div>
-        ))}
+      <div className="border border-border">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-border bg-secondary/50">
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Name</th>
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Slug</th>
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Description</th>
+              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {categories.map((c) => (
+              <tr key={c.id} className="border-b border-border last:border-0">
+                <td className="p-3 font-medium">{c.name}</td>
+                <td className="p-3 text-muted-foreground">/{c.slug}</td>
+                <td className="p-3 text-muted-foreground text-xs">{c.description || "—"}</td>
+                <td className="p-3 text-right space-x-2">
+                  <button onClick={() => openEdit(c)}><Pencil className="h-4 w-4 inline" /></button>
+                  <button onClick={() => handleDelete(c.id)}><Trash2 className="h-4 w-4 inline text-destructive" /></button>
+                </td>
+              </tr>
+            ))}
+            {categories.length === 0 && (
+              <tr><td colSpan={4} className="p-6 text-center text-muted-foreground">No categories yet</td></tr>
+            )}
+          </tbody>
+        </table>
       </div>
     </AdminLayout>
   );
