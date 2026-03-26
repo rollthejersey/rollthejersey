@@ -21,7 +21,7 @@ const Wishlist = () => {
     <AccountLayout>
       <h2 className="mb-6">Wishlist</h2>
       {products.length === 0 ? (
-        <p className="text-muted-foreground font-light">Your wishlist is empty.</p>
+        <p className="text-muted-foreground font-normal">Your wishlist is empty.</p>
       ) : (
         <ProductGrid products={products} />
       )}
