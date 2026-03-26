@@ -112,7 +112,7 @@ const Auth = () => {
           <div>
             <button
               onClick={() => { setIsLogin(!isLogin); setIsForgot(false); }}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
             >
               {isLogin ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
             </button>
