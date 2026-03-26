@@ -8,6 +8,7 @@ import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Save } from "lucide-react";
+import ImageUpload from "@/components/admin/ImageUpload";
 
 const AdminLandingPage = () => {
   const qc = useQueryClient();
@@ -53,25 +54,23 @@ const AdminLandingPage = () => {
           <h3 className="font-medium">Hero Section</h3>
           <div className="grid grid-cols-2 gap-4">
             <div><Label>Title</Label><Input value={hero.title} onChange={(e) => setHero({ ...hero, title: e.target.value })} /></div>
-            <div><Label>Image URL</Label><Input value={hero.image_url} onChange={(e) => setHero({ ...hero, image_url: e.target.value })} /></div>
+            <div />
           </div>
           <div><Label>Subtitle</Label><Input value={hero.subtitle} onChange={(e) => setHero({ ...hero, subtitle: e.target.value })} /></div>
+          <ImageUpload label="Hero Image" value={hero.image_url} onChange={(url) => setHero({ ...hero, image_url: url })} />
           <div className="grid grid-cols-2 gap-4">
             <div><Label>Button Text</Label><Input value={hero.button_text} onChange={(e) => setHero({ ...hero, button_text: e.target.value })} /></div>
             <div><Label>Button Link</Label><Input value={hero.button_link} onChange={(e) => setHero({ ...hero, button_link: e.target.value })} /></div>
           </div>
-          {hero.image_url && <img src={hero.image_url} alt="Hero preview" className="w-full max-h-40 object-cover border border-border" />}
           <Button onClick={() => saveConfig("hero", hero)}><Save className="h-4 w-4 mr-2" />Save Hero</Button>
         </div>
 
         {/* Split Section */}
         <div className="border border-border p-6 space-y-4">
           <h3 className="font-medium">Split Section (50/50)</h3>
-          <div className="grid grid-cols-2 gap-4">
-            <div><Label>Title</Label><Input value={split.title} onChange={(e) => setSplit({ ...split, title: e.target.value })} /></div>
-            <div><Label>Image URL</Label><Input value={split.image_url} onChange={(e) => setSplit({ ...split, image_url: e.target.value })} /></div>
-          </div>
+          <div><Label>Title</Label><Input value={split.title} onChange={(e) => setSplit({ ...split, title: e.target.value })} /></div>
           <div><Label>Description</Label><Textarea value={split.description} onChange={(e) => setSplit({ ...split, description: e.target.value })} rows={3} /></div>
+          <ImageUpload label="Split Image" value={split.image_url} onChange={(url) => setSplit({ ...split, image_url: url })} />
           <div className="grid grid-cols-2 gap-4">
             <div><Label>Button Text</Label><Input value={split.button_text} onChange={(e) => setSplit({ ...split, button_text: e.target.value })} /></div>
             <div><Label>Button Link</Label><Input value={split.button_link} onChange={(e) => setSplit({ ...split, button_link: e.target.value })} /></div>

@@ -34,6 +34,10 @@ const AdminBrands = () => {
     if (editingBrand) {
       const { error } = await supabase.from("products").update({ brand: name.trim() }).eq("brand", editingBrand);
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+      toast({ title: "Brand renamed!" });
+    } else {
+      // For new brands: we create a placeholder — update any product with null brand, or just notify
+      toast({ title: "Brand noted", description: "Assign this brand to products via the Products page to see it listed." });
     }
     setOpen(false);
     qc.invalidateQueries({ queryKey: ["admin-brands"] });
@@ -54,6 +58,7 @@ const AdminBrands = () => {
           <h1 className="text-2xl mb-1">Brands</h1>
           <p className="text-sm text-muted-foreground">Brands are derived from products. Edit brand names across all products, or set them when creating products.</p>
         </div>
+        <Button onClick={openNew}><Plus className="h-4 w-4 mr-2" />Add Brand</Button>
       </div>
 
       <div className="border border-border">
@@ -85,11 +90,12 @@ const AdminBrands = () => {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Rename Brand</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editingBrand ? "Rename Brand" : "Add Brand"}</DialogTitle></DialogHeader>
           <form onSubmit={handleSave} className="space-y-4">
             <div><Label>Brand Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} required /></div>
-            <p className="text-xs text-muted-foreground">This will update the brand name on all products with brand "{editingBrand}".</p>
-            <Button type="submit">Save</Button>
+            {editingBrand && <p className="text-xs text-muted-foreground">This will update the brand name on all products with brand "{editingBrand}".</p>}
+            {!editingBrand && <p className="text-xs text-muted-foreground">New brands appear once assigned to at least one product.</p>}
+            <Button type="submit">{editingBrand ? "Save" : "Add Brand"}</Button>
           </form>
         </DialogContent>
       </Dialog>

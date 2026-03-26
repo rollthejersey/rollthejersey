@@ -1,12 +1,15 @@
+import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   LayoutDashboard, Package, FolderOpen, Tag, ShoppingCart, Users,
   Star, BookOpen, Ticket, Layout, Navigation, PanelBottom,
   FileText, Image, Filter, MessageCircle, Mail, Settings,
-  Store, LogOut,
+  Store, LogOut, PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const adminLinks = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -33,51 +36,82 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const { pathname } = useLocation();
   const { signOut } = useAuth();
   const navigate = useNavigate();
+  const [collapsed, setCollapsed] = useState(false);
 
   const handleSignOut = async () => {
     await signOut();
     navigate("/auth");
   };
 
+  const NavItem = ({ to, label, icon: Icon }: { to: string; label: string; icon: React.ComponentType<any> }) => {
+    const active = pathname === to;
+    const linkContent = (
+      <Link
+        to={to}
+        className={`flex items-center gap-3 px-3 py-2 text-sm rounded-md transition-colors ${active ? "bg-primary text-primary-foreground" : "hover:bg-accent"} ${collapsed ? "justify-center" : ""}`}
+      >
+        <Icon className="h-4 w-4 shrink-0" />
+        {!collapsed && label}
+      </Link>
+    );
+
+    if (collapsed) {
+      return (
+        <Tooltip>
+          <TooltipTrigger asChild>{linkContent}</TooltipTrigger>
+          <TooltipContent side="right">{label}</TooltipContent>
+        </Tooltip>
+      );
+    }
+    return linkContent;
+  };
+
   return (
     <div className="flex min-h-screen">
-      <aside className="w-60 border-r border-border bg-secondary/30 hidden md:flex md:flex-col">
-        <div className="p-6 pb-2">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Store Admin</p>
+      <aside className={`${collapsed ? "w-16" : "w-60"} border-r border-border bg-secondary/30 hidden md:flex md:flex-col transition-all duration-200`}>
+        <div className={`p-3 flex items-center ${collapsed ? "justify-center" : "justify-between px-6"}`}>
+          {!collapsed && <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Store Admin</p>}
+          <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} className="h-7 w-7">
+            {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+          </Button>
         </div>
-        <ScrollArea className="flex-1 px-3">
+        <ScrollArea className="flex-1 px-2">
           <nav className="space-y-0.5 pb-4">
-            {adminLinks.map((link) => {
-              const Icon = link.icon;
-              const active = pathname === link.to;
-              return (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  className={`flex items-center gap-3 px-3 py-2 text-sm rounded-md transition-colors ${active ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {link.label}
-                </Link>
-              );
-            })}
+            {adminLinks.map((link) => (
+              <NavItem key={link.to} {...link} />
+            ))}
           </nav>
         </ScrollArea>
-        <div className="border-t border-border p-3 space-y-0.5">
-          <Link
-            to="/"
-            className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent"
-          >
-            <Store className="h-4 w-4 shrink-0" />
-            Back to Store
-          </Link>
-          <button
-            onClick={handleSignOut}
-            className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent w-full text-left"
-          >
-            <LogOut className="h-4 w-4 shrink-0" />
-            Sign Out
-          </button>
+        <div className="border-t border-border p-2 space-y-0.5">
+          {collapsed ? (
+            <>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Link to="/" className="flex items-center justify-center px-3 py-2 text-sm rounded-md hover:bg-accent">
+                    <Store className="h-4 w-4 shrink-0" />
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent side="right">Back to Store</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button onClick={handleSignOut} className="flex items-center justify-center px-3 py-2 text-sm rounded-md hover:bg-accent w-full">
+                    <LogOut className="h-4 w-4 shrink-0" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right">Sign Out</TooltipContent>
+              </Tooltip>
+            </>
+          ) : (
+            <>
+              <Link to="/" className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent">
+                <Store className="h-4 w-4 shrink-0" />Back to Store
+              </Link>
+              <button onClick={handleSignOut} className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent w-full text-left">
+                <LogOut className="h-4 w-4 shrink-0" />Sign Out
+              </button>
+            </>
+          )}
         </div>
       </aside>
       <div className="flex-1 p-6 md:p-8">{children}</div>
