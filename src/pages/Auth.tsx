@@ -105,7 +105,7 @@ const Auth = () => {
         </form>
         <div className="text-center space-y-2">
           {!isForgot && (
-            <button onClick={() => setIsForgot(true)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+            <button onClick={() => setIsForgot(true)} className="text-muted-foreground hover:text-foreground transition-colors text-sm font-normal">
               Forgot password?
             </button>
           )}
