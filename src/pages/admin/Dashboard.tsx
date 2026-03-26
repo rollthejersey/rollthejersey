@@ -48,7 +48,7 @@ const Dashboard = () => {
           return (
             <div key={card.label} className="border border-border p-6 flex items-start justify-between">
               <div>
-                <p className="text-muted-foreground uppercase tracking-widest text-sm">{card.label}</p>
+                <p className="text-muted-foreground uppercase tracking-widest text-sm font-normal">{card.label}</p>
                 <p className="text-3xl font-semibold mt-2">{card.value.toLocaleString()}</p>
               </div>
               <Icon className="h-5 w-5 text-muted-foreground" />
