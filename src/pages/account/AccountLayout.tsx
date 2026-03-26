@@ -33,7 +33,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
             <Link
               key={link.to}
               to={link.to}
-              className={`block text-sm py-2 transition-colors ${pathname === link.to ? "font-medium" : "font-light text-muted-foreground hover:text-foreground"}`}
+              className={`block text-sm py-2 transition-colors ${pathname === link.to ? "font-medium" : "font-normal text-muted-foreground hover:text-foreground"}`}
             >
               {link.label}
             </Link>
