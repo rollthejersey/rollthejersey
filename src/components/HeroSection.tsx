@@ -7,16 +7,12 @@ const HeroSection = () => {
   const h = (hero as any) ?? { title: "Roll with Style", subtitle: "Premium authentic jerseys from the world's greatest teams", image_url: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1600&q=80", button_text: "Shop Now", button_link: "/category/football" };
 
   return (
-    <section className="relative w-full bg-foreground">
-      <div className="relative w-full">
-        <img
-          src={h.image_url}
-          alt="Hero jersey"
-          className="w-full h-auto max-h-[80vh] object-contain mx-auto"
-        />
-        <div className="absolute inset-0 bg-foreground/40" />
-      </div>
-      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4">
+    <section
+      className="relative w-full min-h-[50vh] md:min-h-[70vh] bg-foreground bg-center bg-cover bg-no-repeat"
+      style={{ backgroundImage: `url(${h.image_url})` }}
+    >
+      <div className="absolute inset-0 bg-foreground/40" />
+      <div className="relative z-10 flex flex-col items-center justify-center min-h-[50vh] md:min-h-[70vh] text-center px-4">
         <h1 className="text-background text-4xl md:text-6xl lg:text-7xl font-semibold tracking-tight max-w-3xl">
           {h.title}
         </h1>
