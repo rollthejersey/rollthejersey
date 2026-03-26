@@ -35,7 +35,7 @@ const Footer = () => {
           ))}
         </div>
         <div className="mt-12 pt-8 border-t border-border text-center">
-          <p className="text-xs text-muted-foreground font-normal">© 2026 Roll The Jersey. All rights reserved.</p>
+          <p className="text-muted-foreground font-normal text-sm">© 2026 Roll The Jersey. All rights reserved.</p>
         </div>
       </div>
     </footer>
