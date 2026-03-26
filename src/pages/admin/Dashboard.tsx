@@ -40,7 +40,7 @@ const Dashboard = () => {
   return (
     <AdminLayout>
       <h1 className="text-2xl mb-1">Overview</h1>
-      <p className="text-muted-foreground mb-8 text-base">Your store at a glance</p>
+      <p className="text-muted-foreground mb-8 text-base font-normal">Your store at a glance</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
         {statCards.map((card) => {
