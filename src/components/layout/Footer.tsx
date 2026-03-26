@@ -16,17 +16,17 @@ const Footer = () => {
       <div className="container mx-auto px-4 py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
-            <h3 className="uppercase tracking-widest text-sm font-medium mb-4">Roll The Jersey</h3>
-            <p className="text-sm text-muted-foreground leading-relaxed font-normal">
+            <h3 className="uppercase tracking-widest font-medium mb-4 text-base">Roll The Jersey</h3>
+            <p className="text-muted-foreground leading-relaxed font-normal text-base">
               Roll with Style, Wear the Jersey! Premium authentic jerseys from around the world.
             </p>
           </div>
           {sections.map((section: any, i: number) => (
             <div key={i}>
-              <h4 className="uppercase tracking-widest text-xs font-medium mb-4">{section.title}</h4>
+              <h4 className="uppercase tracking-widest font-medium mb-4 text-base">{section.title}</h4>
               <nav className="flex flex-col gap-2">
                 {(section.links ?? []).map((link: any, li: number) => (
-                  <Link key={li} to={link.url} className="text-sm text-muted-foreground hover:text-foreground transition-colors font-normal">
+                  <Link key={li} to={link.url} className="text-muted-foreground hover:text-foreground transition-colors font-normal text-base">
                     {link.label}
                   </Link>
                 ))}
