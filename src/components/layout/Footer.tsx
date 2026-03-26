@@ -17,7 +17,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <h3 className="uppercase tracking-widest text-sm font-medium mb-4">Roll The Jersey</h3>
-            <p className="text-sm font-light text-muted-foreground leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed font-normal">
               Roll with Style, Wear the Jersey! Premium authentic jerseys from around the world.
             </p>
           </div>

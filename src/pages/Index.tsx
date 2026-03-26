@@ -30,7 +30,7 @@ const Index = () => {
             </div>
             <div className="flex flex-col justify-center p-8 md:p-16 bg-secondary">
               <h2 className="mb-4">{split.title}</h2>
-              <p className="text-muted-foreground font-light mb-6 max-w-md">{split.description}</p>
+              <p className="text-muted-foreground mb-6 max-w-md font-normal">{split.description}</p>
               <Link to={split.button_link}>
                 <Button arrow>{split.button_text}</Button>
               </Link>
