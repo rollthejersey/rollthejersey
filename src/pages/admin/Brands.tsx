@@ -90,11 +90,12 @@ const AdminBrands = () => {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Rename Brand</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editingBrand ? "Rename Brand" : "Add Brand"}</DialogTitle></DialogHeader>
           <form onSubmit={handleSave} className="space-y-4">
             <div><Label>Brand Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} required /></div>
-            <p className="text-xs text-muted-foreground">This will update the brand name on all products with brand "{editingBrand}".</p>
-            <Button type="submit">Save</Button>
+            {editingBrand && <p className="text-xs text-muted-foreground">This will update the brand name on all products with brand "{editingBrand}".</p>}
+            {!editingBrand && <p className="text-xs text-muted-foreground">New brands appear once assigned to at least one product.</p>}
+            <Button type="submit">{editingBrand ? "Save" : "Add Brand"}</Button>
           </form>
         </DialogContent>
       </Dialog>
