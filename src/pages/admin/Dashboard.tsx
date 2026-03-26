@@ -40,7 +40,7 @@ const Dashboard = () => {
   return (
     <AdminLayout>
       <h1 className="text-2xl mb-1">Overview</h1>
-      <p className="text-muted-foreground mb-8 text-base">Your store at a glance</p>
+      <p className="text-muted-foreground mb-8 text-base font-normal">Your store at a glance</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
         {statCards.map((card) => {
@@ -48,7 +48,7 @@ const Dashboard = () => {
           return (
             <div key={card.label} className="border border-border p-6 flex items-start justify-between">
               <div>
-                <p className="text-muted-foreground uppercase tracking-widest text-sm">{card.label}</p>
+                <p className="text-muted-foreground uppercase tracking-widest text-sm font-normal">{card.label}</p>
                 <p className="text-3xl font-semibold mt-2">{card.value.toLocaleString()}</p>
               </div>
               <Icon className="h-5 w-5 text-muted-foreground" />
@@ -78,7 +78,7 @@ const Dashboard = () => {
               </tr>
             ))}
             {(stats?.recentOrders ?? []).length === 0 && (
-              <tr><td colSpan={4} className="p-6 text-center text-muted-foreground">No orders yet</td></tr>
+              <tr><td colSpan={4} className="p-6 text-center text-muted-foreground font-normal">No orders yet</td></tr>
             )}
           </tbody>
         </table>

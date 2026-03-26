@@ -48,7 +48,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
     const linkContent = (
       <Link
         to={to}
-        className={`flex items-center gap-3 px-3 py-2 text-sm rounded-md transition-colors ${active ? "bg-primary text-primary-foreground" : "hover:bg-accent"} ${collapsed ? "justify-center" : ""}`}
+        className={`flex items-center gap-3 px-3 py-2 text-sm font-normal rounded-md transition-colors ${active ? "bg-primary text-primary-foreground" : "hover:bg-accent"} ${collapsed ? "justify-center" : ""}`}
       >
         <Icon className="h-4 w-4 shrink-0" />
         {!collapsed && label}
@@ -70,7 +70,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
     <div className="flex min-h-screen">
       <aside className={`${collapsed ? "w-16" : "w-60"} border-r border-border bg-secondary/30 hidden md:flex md:flex-col transition-all duration-200`}>
         <div className={`p-3 flex items-center ${collapsed ? "justify-center" : "justify-between px-6"}`}>
-          {!collapsed && <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Store Admin</p>}
+          {!collapsed && <p className="font-semibold uppercase tracking-[0.2em] text-muted-foreground text-base">Store Admin</p>}
           <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} className="h-7 w-7">
             {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
           </Button>
@@ -104,10 +104,10 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
             </>
           ) : (
             <>
-              <Link to="/" className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent">
+              <Link to="/" className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent font-normal">
                 <Store className="h-4 w-4 shrink-0" />Back to Store
               </Link>
-              <button onClick={handleSignOut} className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent w-full text-left">
+              <button onClick={handleSignOut} className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent w-full text-left font-normal">
                 <LogOut className="h-4 w-4 shrink-0" />Sign Out
               </button>
             </>
