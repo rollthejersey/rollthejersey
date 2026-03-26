@@ -5,12 +5,13 @@ import { useCart } from "@/hooks/useCart";
 import { useState } from "react";
 import MobileMenu from "./MobileMenu";
 import CartDrawer from "./CartDrawer";
+import { useSiteConfig } from "@/hooks/useSiteConfig";
 
-const categories = [
-  { name: "Football", slug: "football" },
-  { name: "Cricket", slug: "cricket" },
-  { name: "Basketball", slug: "basketball" },
-  { name: "Retro", slug: "retro" },
+const fallbackLinks = [
+  { label: "Football", url: "/category/football" },
+  { label: "Cricket", url: "/category/cricket" },
+  { label: "Basketball", url: "/category/basketball" },
+  { label: "Retro", url: "/category/retro" },
 ];
 
 const Navbar = () => {
@@ -18,35 +19,35 @@ const Navbar = () => {
   const { cartCount } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const { data: navLinks } = useSiteConfig("nav_links");
+  const links = (navLinks as any[]) ?? fallbackLinks;
+
+  const categories = links.map((l) => ({ name: l.label, slug: l.url }));
 
   return (
     <>
       <nav className="sticky top-0 z-50 w-full bg-background border-b border-border transition-all duration-200">
         <div className="container mx-auto flex items-center justify-between h-16 px-4">
-          {/* Mobile hamburger */}
           <button className="lg:hidden p-2 -ml-2" onClick={() => setMobileOpen(true)} aria-label="Menu">
             <Menu className="h-5 w-5" />
           </button>
 
-          {/* Logo */}
           <Link to="/" className="text-lg font-semibold tracking-wider uppercase">
             Roll The Jersey
           </Link>
 
-          {/* Desktop category links */}
           <div className="hidden lg:flex items-center gap-8">
-            {categories.map((cat) => (
+            {links.map((link: any) => (
               <Link
-                key={cat.slug}
-                to={`/category/${cat.slug}`}
+                key={link.url}
+                to={link.url}
                 className="text-sm font-light tracking-wide hover:text-muted-foreground transition-colors duration-200"
               >
-                {cat.name}
+                {link.label}
               </Link>
             ))}
           </div>
 
-          {/* Icons */}
           <div className="flex items-center gap-4">
             <Link to="/search" className="hidden sm:block" aria-label="Search">
               <Search className="h-5 w-5" />
