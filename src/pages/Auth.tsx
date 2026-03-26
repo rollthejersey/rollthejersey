@@ -74,7 +74,7 @@ const Auth = () => {
           <h1 className="text-2xl font-semibold tracking-tight">
             {isForgot ? "Reset Password" : isLogin ? "Sign In" : "Create Account"}
           </h1>
-          <p className="text-sm text-muted-foreground mt-2 font-light">
+          <p className="text-muted-foreground mt-2 text-base font-normal">
             {isForgot
               ? "Enter your email to receive a reset link"
               : isLogin
