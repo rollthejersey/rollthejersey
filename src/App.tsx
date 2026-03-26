@@ -22,7 +22,20 @@ import AdminDashboard from "./pages/admin/Dashboard";
 import AdminProducts from "./pages/admin/Products";
 import AdminOrders from "./pages/admin/Orders";
 import AdminCategories from "./pages/admin/Categories";
-import AdminUsers from "./pages/admin/Users";
+import AdminCustomers from "./pages/admin/Customers";
+import AdminBrands from "./pages/admin/Brands";
+import AdminReviews from "./pages/admin/Reviews";
+import AdminBlog from "./pages/admin/Blog";
+import AdminCoupons from "./pages/admin/Coupons";
+import AdminLandingPage from "./pages/admin/LandingPage";
+import AdminNavigation from "./pages/admin/NavigationAdmin";
+import AdminFooter from "./pages/admin/FooterAdmin";
+import AdminPages from "./pages/admin/PagesAdmin";
+import AdminMedia from "./pages/admin/Media";
+import AdminFilters from "./pages/admin/FiltersAdmin";
+import AdminChatbot from "./pages/admin/ChatbotAdmin";
+import AdminEmails from "./pages/admin/EmailsAdmin";
+import AdminSettings from "./pages/admin/SettingsAdmin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -57,7 +70,20 @@ const App = () => (
             <Route path="/admin/products" element={<ProtectedRoute><AdminProducts /></ProtectedRoute>} />
             <Route path="/admin/orders" element={<ProtectedRoute><AdminOrders /></ProtectedRoute>} />
             <Route path="/admin/categories" element={<ProtectedRoute><AdminCategories /></ProtectedRoute>} />
-            <Route path="/admin/users" element={<ProtectedRoute><AdminUsers /></ProtectedRoute>} />
+            <Route path="/admin/customers" element={<ProtectedRoute><AdminCustomers /></ProtectedRoute>} />
+            <Route path="/admin/brands" element={<ProtectedRoute><AdminBrands /></ProtectedRoute>} />
+            <Route path="/admin/reviews" element={<ProtectedRoute><AdminReviews /></ProtectedRoute>} />
+            <Route path="/admin/blog" element={<ProtectedRoute><AdminBlog /></ProtectedRoute>} />
+            <Route path="/admin/coupons" element={<ProtectedRoute><AdminCoupons /></ProtectedRoute>} />
+            <Route path="/admin/landing-page" element={<ProtectedRoute><AdminLandingPage /></ProtectedRoute>} />
+            <Route path="/admin/navigation" element={<ProtectedRoute><AdminNavigation /></ProtectedRoute>} />
+            <Route path="/admin/footer" element={<ProtectedRoute><AdminFooter /></ProtectedRoute>} />
+            <Route path="/admin/pages" element={<ProtectedRoute><AdminPages /></ProtectedRoute>} />
+            <Route path="/admin/media" element={<ProtectedRoute><AdminMedia /></ProtectedRoute>} />
+            <Route path="/admin/filters" element={<ProtectedRoute><AdminFilters /></ProtectedRoute>} />
+            <Route path="/admin/chatbot" element={<ProtectedRoute><AdminChatbot /></ProtectedRoute>} />
+            <Route path="/admin/emails" element={<ProtectedRoute><AdminEmails /></ProtectedRoute>} />
+            <Route path="/admin/settings" element={<ProtectedRoute><AdminSettings /></ProtectedRoute>} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>

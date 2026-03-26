@@ -2,41 +2,59 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { format } from "date-fns";
+import { Package, DollarSign, FolderOpen, AlertTriangle, ShoppingCart, Users } from "lucide-react";
 
 const Dashboard = () => {
   const { data: stats } = useQuery({
     queryKey: ["admin-stats"],
     queryFn: async () => {
-      const [orders, products] = await Promise.all([
+      const [products, activeProducts, categories, orders, profiles] = await Promise.all([
+        supabase.from("products").select("id, stock", { count: "exact" }),
+        supabase.from("products").select("id", { count: "exact", head: true }).eq("is_active", true),
+        supabase.from("categories").select("id", { count: "exact", head: true }),
         supabase.from("orders").select("id, total, status, created_at").order("created_at", { ascending: false }).limit(10),
-        supabase.from("products").select("id", { count: "exact", head: true }),
+        supabase.from("profiles").select("id", { count: "exact", head: true }),
       ]);
-      const totalRevenue = (orders.data ?? []).reduce((sum, o) => sum + Number(o.total), 0);
+      const lowStock = (products.data ?? []).filter((p) => p.stock < 10).length;
       return {
+        totalProducts: products.count ?? 0,
+        activeProducts: activeProducts.count ?? 0,
+        categoryCount: categories.count ?? 0,
+        lowStock,
         orderCount: orders.data?.length ?? 0,
-        totalRevenue,
-        productCount: products.count ?? 0,
+        customerCount: profiles.count ?? 0,
         recentOrders: orders.data ?? [],
       };
     },
   });
 
+  const statCards = [
+    { label: "Total Products", value: stats?.totalProducts ?? 0, icon: Package },
+    { label: "Active Products", value: stats?.activeProducts ?? 0, icon: DollarSign },
+    { label: "Categories", value: stats?.categoryCount ?? 0, icon: FolderOpen },
+    { label: "Low Stock Items", value: stats?.lowStock ?? 0, icon: AlertTriangle },
+    { label: "Total Orders", value: stats?.orderCount ?? 0, icon: ShoppingCart },
+    { label: "Customers", value: stats?.customerCount ?? 0, icon: Users },
+  ];
+
   return (
     <AdminLayout>
-      <h1 className="text-2xl mb-8">Dashboard</h1>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div className="border border-border p-6">
-          <p className="text-xs text-muted-foreground uppercase tracking-widest">Total Orders</p>
-          <p className="text-3xl font-semibold mt-2">{stats?.orderCount ?? 0}</p>
-        </div>
-        <div className="border border-border p-6">
-          <p className="text-xs text-muted-foreground uppercase tracking-widest">Revenue</p>
-          <p className="text-3xl font-semibold mt-2">৳{(stats?.totalRevenue ?? 0).toLocaleString()}</p>
-        </div>
-        <div className="border border-border p-6">
-          <p className="text-xs text-muted-foreground uppercase tracking-widest">Products</p>
-          <p className="text-3xl font-semibold mt-2">{stats?.productCount ?? 0}</p>
-        </div>
+      <h1 className="text-2xl mb-1">Overview</h1>
+      <p className="text-sm text-muted-foreground mb-8">Your store at a glance</p>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+        {statCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div key={card.label} className="border border-border p-6 flex items-start justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground uppercase tracking-widest">{card.label}</p>
+                <p className="text-3xl font-semibold mt-2">{card.value.toLocaleString()}</p>
+              </div>
+              <Icon className="h-5 w-5 text-muted-foreground" />
+            </div>
+          );
+        })}
       </div>
 
       <h3 className="mb-4">Recent Orders</h3>
@@ -59,6 +77,9 @@ const Dashboard = () => {
                 <td className="p-3 text-right text-muted-foreground">{format(new Date(o.created_at), "PP")}</td>
               </tr>
             ))}
+            {(stats?.recentOrders ?? []).length === 0 && (
+              <tr><td colSpan={4} className="p-6 text-center text-muted-foreground">No orders yet</td></tr>
+            )}
           </tbody>
         </table>
       </div>
