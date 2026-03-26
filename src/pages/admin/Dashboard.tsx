@@ -78,7 +78,7 @@ const Dashboard = () => {
               </tr>
             ))}
             {(stats?.recentOrders ?? []).length === 0 && (
-              <tr><td colSpan={4} className="p-6 text-center text-muted-foreground">No orders yet</td></tr>
+              <tr><td colSpan={4} className="p-6 text-center text-muted-foreground font-normal">No orders yet</td></tr>
             )}
           </tbody>
         </table>
