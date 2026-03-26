@@ -1,0 +1,39 @@
+import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+
+const links = [
+  { to: "/account/orders", label: "Orders" },
+  { to: "/account/wishlist", label: "Wishlist" },
+  { to: "/account/addresses", label: "Addresses" },
+  { to: "/account/profile", label: "Profile" },
+];
+
+const AccountLayout = ({ children }: { children: React.ReactNode }) => {
+  const { pathname } = useLocation();
+  const { signOut } = useAuth();
+
+  return (
+    <div className="container mx-auto px-4 py-8 animate-fade-in">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <aside className="space-y-1">
+          <h3 className="uppercase tracking-widest text-sm font-medium mb-4">My Account</h3>
+          {links.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className={`block text-sm py-2 transition-colors ${pathname === link.to ? "font-medium" : "font-light text-muted-foreground hover:text-foreground"}`}
+            >
+              {link.label}
+            </Link>
+          ))}
+          <button onClick={signOut} className="block text-sm py-2 font-light text-destructive hover:text-destructive/80 mt-4">
+            Sign Out
+          </button>
+        </aside>
+        <div className="md:col-span-3">{children}</div>
+      </div>
+    </div>
+  );
+};
+
+export default AccountLayout;
