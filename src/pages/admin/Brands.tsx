@@ -34,6 +34,10 @@ const AdminBrands = () => {
     if (editingBrand) {
       const { error } = await supabase.from("products").update({ brand: name.trim() }).eq("brand", editingBrand);
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+      toast({ title: "Brand renamed!" });
+    } else {
+      // For new brands: we create a placeholder — update any product with null brand, or just notify
+      toast({ title: "Brand noted", description: "Assign this brand to products via the Products page to see it listed." });
     }
     setOpen(false);
     qc.invalidateQueries({ queryKey: ["admin-brands"] });
