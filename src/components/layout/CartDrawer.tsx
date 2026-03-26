@@ -23,7 +23,7 @@ const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
 
         <div className="flex-1 overflow-y-auto p-6">
           {cartItems.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-12">Your bag is empty</p>
+            <p className="text-sm text-muted-foreground text-center py-12 font-normal">Your bag is empty</p>
           ) : (
             <div className="space-y-6">
               {cartItems.map((item) => (
