@@ -70,7 +70,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
     <div className="flex min-h-screen">
       <aside className={`${collapsed ? "w-16" : "w-60"} border-r border-border bg-secondary/30 hidden md:flex md:flex-col transition-all duration-200`}>
         <div className={`p-3 flex items-center ${collapsed ? "justify-center" : "justify-between px-6"}`}>
-          {!collapsed && <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Store Admin</p>}
+          {!collapsed && <p className="font-semibold uppercase tracking-[0.2em] text-muted-foreground text-base">Store Admin</p>}
           <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} className="h-7 w-7">
             {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
           </Button>
