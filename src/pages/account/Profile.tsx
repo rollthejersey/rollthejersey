@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,21 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Camera } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import Cropper from "react-easy-crop";
 import AccountLayout from "./AccountLayout";
+
+async function getCroppedImg(imageSrc: string, pixelCrop: { x: number; y: number; width: number; height: number }): Promise<string> {
+  const image = new window.Image();
+  image.crossOrigin = "anonymous";
+  await new Promise<void>((res, rej) => { image.onload = () => res(); image.onerror = rej; image.src = imageSrc; });
+  const canvas = document.createElement("canvas");
+  canvas.width = pixelCrop.width;
+  canvas.height = pixelCrop.height;
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(image, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, pixelCrop.width, pixelCrop.height);
+  return canvas.toDataURL("image/png");
+}
 
 const Profile = () => {
   const { user } = useAuth();
@@ -19,6 +33,13 @@ const Profile = () => {
   const [avatarUrl, setAvatarUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Crop state
+  const [cropDialogOpen, setCropDialogOpen] = useState(false);
+  const [cropImage, setCropImage] = useState("");
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<any>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -31,41 +52,54 @@ const Profile = () => {
     });
   }, [user]);
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith("image/")) return;
+  const onCropComplete = useCallback((_: any, croppedPixels: any) => {
+    setCroppedAreaPixels(croppedPixels);
+  }, []);
+
+  const handleFileSelected = (file: File) => {
+    if (!file.type.startsWith("image/")) return;
     const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = reader.result as string;
-      setAvatarUrl(dataUrl);
-      // Save immediately
-      const { error } = await supabase.from("profiles").update({ avatar_url: dataUrl }).eq("user_id", user!.id);
-      if (error) {
-        toast({ title: "Error uploading avatar", description: error.message, variant: "destructive" });
-      } else {
-        toast({ title: "Profile picture updated" });
-        qc.invalidateQueries({ queryKey: ["profile"] });
-      }
+    reader.onload = () => {
+      setCropImage(reader.result as string);
+      setCrop({ x: 0, y: 0 });
+      setZoom(1);
+      setCropDialogOpen(true);
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) handleFileSelected(file);
     e.target.value = "";
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
-    if (file && file.type.startsWith("image/")) {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const dataUrl = reader.result as string;
-        setAvatarUrl(dataUrl);
-        const { error } = await supabase.from("profiles").update({ avatar_url: dataUrl }).eq("user_id", user!.id);
-        if (!error) {
-          toast({ title: "Profile picture updated" });
-          qc.invalidateQueries({ queryKey: ["profile"] });
-        }
-      };
-      reader.readAsDataURL(file);
+    if (file && file.type.startsWith("image/")) handleFileSelected(file);
+  };
+
+  const handleSaveCrop = async () => {
+    if (!croppedAreaPixels) return;
+    try {
+      const croppedDataUrl = await getCroppedImg(cropImage, croppedAreaPixels);
+      setAvatarUrl(croppedDataUrl);
+      setCropDialogOpen(false);
+      const { error } = await supabase.from("profiles").update({ avatar_url: croppedDataUrl }).eq("user_id", user!.id);
+      if (error) {
+        toast({ title: "Error uploading avatar", description: error.message, variant: "destructive" });
+      } else {
+        toast({ title: "Profile picture updated" });
+        qc.invalidateQueries({ queryKey: ["profile"] });
+      }
+    } catch {
+      // Fallback if crop fails
+      setAvatarUrl(cropImage);
+      setCropDialogOpen(false);
+      await supabase.from("profiles").update({ avatar_url: cropImage }).eq("user_id", user!.id);
+      toast({ title: "Profile picture updated" });
+      qc.invalidateQueries({ queryKey: ["profile"] });
     }
   };
 
@@ -98,9 +132,7 @@ const Profile = () => {
           onDrop={handleDrop}
         >
           <Avatar className="h-20 w-20">
-            {avatarUrl ? (
-              <AvatarImage src={avatarUrl} alt="Profile picture" />
-            ) : null}
+            {avatarUrl ? <AvatarImage src={avatarUrl} alt="Profile picture" /> : null}
             <AvatarFallback className="text-lg">{initials}</AvatarFallback>
           </Avatar>
           <div className="absolute inset-0 flex items-center justify-center bg-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-full">
@@ -129,6 +161,35 @@ const Profile = () => {
         </div>
         <Button type="submit" disabled={loading}>{loading ? "Saving..." : "Save Changes"}</Button>
       </form>
+
+      {/* Crop Dialog */}
+      <Dialog open={cropDialogOpen} onOpenChange={setCropDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader><DialogTitle>Crop Profile Picture</DialogTitle></DialogHeader>
+          <div className="relative w-full h-[300px] bg-secondary">
+            {cropImage && (
+              <Cropper
+                image={cropImage}
+                crop={crop}
+                zoom={zoom}
+                aspect={1}
+                cropShape="round"
+                onCropChange={setCrop}
+                onZoomChange={setZoom}
+                onCropComplete={onCropComplete}
+              />
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            <Label className="text-xs">Zoom</Label>
+            <input type="range" min={1} max={3} step={0.1} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="flex-1" />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setCropDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleSaveCrop}>Save</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AccountLayout>
   );
 };

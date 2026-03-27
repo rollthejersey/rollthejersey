@@ -480,13 +480,46 @@ export type Database = {
         }
         Relationships: []
       }
+      social_links: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          platform: string
+          sort_order: number
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          platform: string
+          sort_order?: number
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          platform?: string
+          sort_order?: number
+          url?: string
+        }
+        Relationships: []
+      }
       static_pages: {
         Row: {
           content: string | null
           created_at: string
           id: string
+          image_url: string | null
           is_published: boolean
+          language: string
+          meta_description: string | null
+          meta_keywords: string | null
+          meta_title: string | null
           slug: string
+          status: string
           title: string
           updated_at: string
         }
@@ -494,8 +527,14 @@ export type Database = {
           content?: string | null
           created_at?: string
           id?: string
+          image_url?: string | null
           is_published?: boolean
+          language?: string
+          meta_description?: string | null
+          meta_keywords?: string | null
+          meta_title?: string | null
           slug: string
+          status?: string
           title: string
           updated_at?: string
         }
@@ -503,8 +542,14 @@ export type Database = {
           content?: string | null
           created_at?: string
           id?: string
+          image_url?: string | null
           is_published?: boolean
+          language?: string
+          meta_description?: string | null
+          meta_keywords?: string | null
+          meta_title?: string | null
           slug?: string
+          status?: string
           title?: string
           updated_at?: string
         }

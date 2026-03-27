@@ -42,7 +42,7 @@ const Navbar = () => {
         <div className="w-full flex items-center justify-between h-16 px-6 lg:px-10">
           <div className="flex items-center gap-3">
             <button className="lg:hidden p-2 -ml-2" onClick={() => setMobileOpen(true)} aria-label="Menu">
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4" />
             </button>
 
             <Link to="/" className="flex items-center gap-2 lg:gap-3">
@@ -65,27 +65,27 @@ const Navbar = () => {
             ))}
           </div>
 
-          <div className="flex items-center gap-4">
-            <button onClick={() => setSearchOpen(true)} className="hidden sm:block" aria-label="Search">
-              <Search className="h-5 w-5" />
+          <div className="flex items-center gap-3">
+            <button onClick={() => setSearchOpen(true)} aria-label="Search">
+              <Search className="h-4 w-4" />
             </button>
             <Link to={user ? "/account/profile" : "/auth"} aria-label="Account">
               {user && avatarUrl ? (
-                <Avatar className="h-6 w-6">
+                <Avatar className="h-5 w-5">
                   <AvatarImage src={avatarUrl} alt="Profile" />
-                  <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
+                  <AvatarFallback className="text-[8px]">{initials}</AvatarFallback>
                 </Avatar>
               ) : (
-                <User className="h-5 w-5" />
+                <User className="h-4 w-4" />
               )}
             </Link>
             <Link to={user ? "/account/wishlist" : "/auth"} className="hidden sm:block" aria-label="Wishlist">
-              <Heart className="h-5 w-5" />
+              <Heart className="h-4 w-4" />
             </Link>
             <button className="relative p-0" onClick={() => setCartOpen(true)} aria-label="Cart">
-              <ShoppingBag className="h-5 w-5" />
+              <ShoppingBag className="h-4 w-4" />
               {cartCount > 0 && (
-                <span className="absolute -top-2 -right-2 flex h-4 w-4 items-center justify-center bg-foreground text-background text-[10px] font-medium">
+                <span className="absolute -top-2 -right-2 flex h-3.5 w-3.5 items-center justify-center bg-foreground text-background text-[9px] font-medium">
                   {cartCount}
                 </span>
               )}

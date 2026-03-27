@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
@@ -13,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 
 const AdminProducts = () => {
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const { toast } = useToast();
   const { data: categories = [] } = useCategories();
@@ -138,7 +140,7 @@ const AdminProducts = () => {
                   <Switch checked={p.is_active} onCheckedChange={() => toggleActive(p.id, p.is_active)} />
                 </td>
                 <td className="p-3 text-right space-x-2">
-                  <button onClick={() => openEdit(p)}><Pencil className="h-4 w-4 inline" /></button>
+                  <button onClick={() => navigate(`/admin/products/${p.id}`)}><Pencil className="h-4 w-4 inline" /></button>
                   <button onClick={() => handleDelete(p.id)}><Trash2 className="h-4 w-4 inline text-destructive" /></button>
                 </td>
               </tr>

@@ -38,6 +38,8 @@ import AdminChatbot from "./pages/admin/ChatbotAdmin";
 import AdminEmails from "./pages/admin/EmailsAdmin";
 import AdminSettings from "./pages/admin/SettingsAdmin";
 import AdminNotices from "./pages/admin/Notices";
+import AdminSocialLinks from "./pages/admin/SocialLinksAdmin";
+import AdminProductEdit from "./pages/admin/ProductEdit";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -88,6 +90,8 @@ const App = () => (
             <Route path="/admin/emails" element={<ProtectedRoute><AdminEmails /></ProtectedRoute>} />
             <Route path="/admin/settings" element={<ProtectedRoute><AdminSettings /></ProtectedRoute>} />
             <Route path="/admin/notices" element={<ProtectedRoute><AdminNotices /></ProtectedRoute>} />
+            <Route path="/admin/social-links" element={<ProtectedRoute><AdminSocialLinks /></ProtectedRoute>} />
+            <Route path="/admin/products/:id" element={<ProtectedRoute><AdminProductEdit /></ProtectedRoute>} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>
