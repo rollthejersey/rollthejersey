@@ -149,10 +149,10 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
             </>
           ) : (
             <>
-              <Link to="/" className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent font-normal">
+              <Link to="/" className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent font-normal text-lg">
                 <Store className="h-4 w-4 shrink-0" />Back to Store
               </Link>
-              <button onClick={handleSignOut} className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent w-full text-left font-normal">
+              <button onClick={handleSignOut} className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent w-full text-left font-normal text-lg">
                 <LogOut className="h-4 w-4 shrink-0" />Sign Out
               </button>
             </>

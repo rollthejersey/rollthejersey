@@ -124,7 +124,7 @@ const SocialLinksAdmin = () => {
               </tr>
             ))}
             {links.length === 0 && (
-              <tr><td colSpan={4} className="p-6 text-center text-muted-foreground text-sm">No social links yet. Add one above.</td></tr>
+              <tr><td colSpan={4} className="p-6 text-center text-muted-foreground text-xl">No social links yet. Add one above.</td></tr>
             )}
           </tbody>
         </table>
