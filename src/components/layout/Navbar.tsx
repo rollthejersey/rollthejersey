@@ -45,11 +45,11 @@ const Navbar = () => {
               <Menu className="h-5 w-5" />
             </button>
 
-            <Link to="/" className="flex items-center gap-3">
+            <Link to="/" className="flex items-center gap-2 lg:gap-3">
               {logoUrl && (
-                <img src={logoUrl} alt="Logo" className="h-9 w-auto object-contain" />
+                <img src={logoUrl} alt="Logo" className="h-12 lg:h-14 w-auto object-contain" />
               )}
-              <span className="text-lg font-semibold tracking-wider uppercase">Roll The Jersey</span>
+              <span className="text-xs sm:text-sm lg:text-lg font-semibold tracking-wider uppercase leading-tight">Roll The Jersey</span>
             </Link>
           </div>
 
