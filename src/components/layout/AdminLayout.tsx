@@ -39,6 +39,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleSignOut = async () => {
     await signOut();
