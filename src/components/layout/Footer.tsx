@@ -61,7 +61,7 @@ const Footer = () => {
           {/* Brand + Social */}
           <div className="lg:col-span-2">
             <h3 className="uppercase tracking-widest font-medium mb-4 text-base text-background">Roll The Jersey</h3>
-            <p className="text-background/60 leading-relaxed font-normal text-sm mb-6 max-w-sm">
+            <p className="text-background/60 leading-relaxed font-normal mb-6 max-w-sm text-base">
               Roll with Style, Wear the Jersey! Premium authentic jerseys from around the world. Your one-stop shop for football kits and sportswear.
             </p>
             {socialLinks.length > 0 && (
@@ -101,7 +101,7 @@ const Footer = () => {
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div>
               <h4 className="text-sm uppercase tracking-widest font-medium text-background mb-1">Newsletter</h4>
-              <p className="text-background/50 text-xs font-normal">Subscribe for exclusive deals and new arrivals</p>
+              <p className="text-background/50 font-normal text-base">Subscribe for exclusive deals and new arrivals</p>
             </div>
             <form onSubmit={handleSubscribe} className="flex gap-2 w-full md:w-auto">
               <Input
@@ -121,9 +121,9 @@ const Footer = () => {
 
         {/* Bottom: Payments + Copyright */}
         <div className="mt-8 pt-6 border-t border-background/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-background/40 font-normal text-xs">© 2026 Roll The Jersey. All rights reserved.</p>
+          <p className="text-background/40 font-normal text-sm">© 2026 Roll The Jersey. All rights reserved.</p>
           <div className="flex items-center gap-3">
-            <span className="text-background/40 text-xs font-normal mr-2">We accept:</span>
+            <span className="text-background/40 font-normal mr-2 text-sm">We accept:</span>
             {paymentMethods.map((pm) => (
               <div key={pm.name} className="p-1.5 bg-background/10 rounded-sm" title={pm.name}>
                 <img src={pm.icon} alt={pm.name} className="h-4 w-auto brightness-0 invert" loading="lazy" />
