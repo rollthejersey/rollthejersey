@@ -89,9 +89,9 @@ const SocialLinksAdmin = () => {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl mb-1">Social Links</h1>
-          <p className="text-sm text-muted-foreground">Manage your social media links shown on the website</p>
+          <p className="text-muted-foreground font-normal text-base">Manage your social media links shown on the website</p>
         </div>
-        <Button onClick={openNew}><Plus className="h-4 w-4 mr-2" />Add Link</Button>
+        <Button onClick={openNew} className="text-sm"><Plus className="h-4 w-4 mr-2" />Add Link</Button>
       </div>
 
       <div className="border border-border">
