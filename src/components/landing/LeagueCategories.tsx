@@ -20,7 +20,7 @@ const LeagueCategories = ({ leagues }: Props) => {
     <section className="py-12 md:py-16">
       <div className="container mx-auto px-4">
         <div className="text-center mb-8 md:mb-10">
-          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal">Browse</p>
+          <p className="uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal text-sm">Browse</p>
           <h2>Shop Your Favorite League</h2>
         </div>
         <div className="grid grid-cols-3 md:grid-cols-6 gap-4 md:gap-6">

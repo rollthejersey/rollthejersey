@@ -25,7 +25,7 @@ const PromoSection = () => {
             />
           </div>
           <div className="flex flex-col justify-center p-8 md:p-16 lg:p-20 bg-secondary">
-            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4 font-normal">
+            <p className="uppercase tracking-[0.3em] text-muted-foreground mb-4 font-normal text-base">
               Featured
             </p>
             <h2 className="mb-4">{split.title}</h2>

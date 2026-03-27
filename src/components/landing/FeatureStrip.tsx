@@ -13,9 +13,9 @@ const FeatureStrip = () => (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
         {features.map((f) => (
           <div key={f.label} className="flex flex-col items-center text-center gap-2">
-            <f.icon className="h-5 w-5 text-foreground" strokeWidth={1.5} />
-            <span className="text-xs uppercase tracking-[0.2em] font-medium">{f.label}</span>
-            <span className="text-xs text-muted-foreground font-normal">{f.sub}</span>
+            <f.icon className="h-5 w-5 text-foreground text-base" strokeWidth={1.5} />
+            <span className="uppercase tracking-[0.2em] font-medium text-sm">{f.label}</span>
+            <span className="text-muted-foreground font-normal text-base">{f.sub}</span>
           </div>
         ))}
       </div>
