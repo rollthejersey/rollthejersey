@@ -1,15 +1,196 @@
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
-import { Star } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { format } from "date-fns";
+import { Star, Eye, Check, X, Pencil, Trash2, Flag } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
 
-const AdminReviews = () => (
-  <AdminLayout>
-    <h1 className="text-2xl mb-1">Reviews</h1>
-    <p className="text-sm text-muted-foreground mb-8">Manage product reviews and ratings</p>
-    <div className="border border-border p-12 flex flex-col items-center gap-3 text-center">
-      <Star className="h-10 w-10 text-muted-foreground/40" />
-      <p className="text-sm text-muted-foreground">No reviews yet. Reviews will appear here once customers start rating products.</p>
-    </div>
-  </AdminLayout>
-);
+const AdminReviews = () => {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [viewing, setViewing] = useState<any>(null);
+  const [editing, setEditing] = useState<any>(null);
+  const [editBody, setEditBody] = useState("");
+  const [modNote, setModNote] = useState("");
+  const [filter, setFilter] = useState("all");
+
+  const { data: reviews = [] } = useQuery({
+    queryKey: ["admin-reviews"],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("reviews")
+        .select("*, product:products(name)")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const filtered = filter === "all" ? reviews : reviews.filter((r: any) =>
+    filter === "flagged" ? r.flagged : r.status === filter
+  );
+
+  const updateReview = async (id: string, updates: any) => {
+    const { error } = await (supabase as any).from("reviews").update(updates).eq("id", id);
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Review updated" });
+    qc.invalidateQueries({ queryKey: ["admin-reviews"] });
+  };
+
+  const deleteReview = async (id: string) => {
+    if (!confirm("Delete this review permanently?")) return;
+    await (supabase as any).from("reviews").delete().eq("id", id);
+    toast({ title: "Review deleted" });
+    qc.invalidateQueries({ queryKey: ["admin-reviews"] });
+  };
+
+  const handleSaveEdit = () => {
+    if (!editing) return;
+    updateReview(editing.id, { body: editBody, moderator_note: modNote });
+    setEditing(null);
+  };
+
+  const statusColor = (s: string) => {
+    if (s === "approved") return "bg-green-100 text-green-800";
+    if (s === "rejected") return "bg-red-100 text-red-800";
+    return "bg-yellow-100 text-yellow-800";
+  };
+
+  return (
+    <AdminLayout>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl mb-1">Reviews</h1>
+          <p className="text-sm text-muted-foreground font-normal">Manage and moderate product reviews</p>
+        </div>
+        <Select value={filter} onValueChange={setFilter}>
+          <SelectTrigger className="w-[150px]"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Reviews</SelectItem>
+            <SelectItem value="pending">Pending</SelectItem>
+            <SelectItem value="approved">Approved</SelectItem>
+            <SelectItem value="rejected">Rejected</SelectItem>
+            <SelectItem value="flagged">Flagged</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="border border-border">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-border bg-secondary/50">
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Product</th>
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Rating</th>
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Review</th>
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Status</th>
+              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Date</th>
+              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((r: any) => (
+              <tr key={r.id} className="border-b border-border last:border-0">
+                <td className="p-3">{r.product?.name ?? "Unknown"}</td>
+                <td className="p-3">
+                  <div className="flex gap-0.5">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} className={`h-3 w-3 ${i < r.rating ? "fill-foreground text-foreground" : "text-muted-foreground/30"}`} />
+                    ))}
+                  </div>
+                </td>
+                <td className="p-3 max-w-[200px] truncate">
+                  {r.flagged && <Flag className="h-3 w-3 text-destructive inline mr-1" />}
+                  {r.body?.slice(0, 60) ?? "—"}
+                </td>
+                <td className="p-3">
+                  <span className={`text-xs px-2 py-0.5 rounded ${statusColor(r.status)}`}>
+                    {r.status}
+                  </span>
+                </td>
+                <td className="p-3 text-right text-muted-foreground">{format(new Date(r.created_at), "PP")}</td>
+                <td className="p-3 text-right">
+                  <div className="flex items-center justify-end gap-1">
+                    <button onClick={() => setViewing(r)} aria-label="View review"><Eye className="h-4 w-4" /></button>
+                    <button onClick={() => updateReview(r.id, { status: "approved", flagged: false })} aria-label="Approve"><Check className="h-4 w-4 text-green-600" /></button>
+                    <button onClick={() => updateReview(r.id, { status: "rejected" })} aria-label="Reject"><X className="h-4 w-4 text-red-600" /></button>
+                    <button onClick={() => { setEditing(r); setEditBody(r.body ?? ""); setModNote(r.moderator_note ?? ""); }} aria-label="Edit"><Pencil className="h-4 w-4" /></button>
+                    <button onClick={() => deleteReview(r.id)} aria-label="Delete"><Trash2 className="h-4 w-4 text-destructive" /></button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+            {filtered.length === 0 && (
+              <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">
+                <Star className="h-8 w-8 mx-auto mb-2 text-muted-foreground/30" />
+                No reviews found
+              </td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* View Dialog */}
+      <Dialog open={!!viewing} onOpenChange={(v) => !v && setViewing(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Review Details</DialogTitle></DialogHeader>
+          {viewing && (
+            <div className="space-y-4 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Product</span>
+                <span>{viewing.product?.name ?? "Unknown"}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Rating</span>
+                <div className="flex gap-0.5">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className={`h-4 w-4 ${i < viewing.rating ? "fill-foreground text-foreground" : "text-muted-foreground/30"}`} />
+                  ))}
+                </div>
+              </div>
+              {viewing.title && <div><span className="text-muted-foreground">Title:</span> {viewing.title}</div>}
+              <div><span className="text-muted-foreground">Review:</span><p className="mt-1">{viewing.body}</p></div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Status</span>
+                <span className={`text-xs px-2 py-0.5 rounded ${statusColor(viewing.status)}`}>{viewing.status}</span>
+              </div>
+              {viewing.flagged && (
+                <div className="p-3 border border-destructive/30 bg-destructive/5">
+                  <p className="text-xs font-medium text-destructive mb-1">⚠ Auto-flagged</p>
+                  <p className="text-xs text-muted-foreground">{viewing.flag_reason}</p>
+                </div>
+              )}
+              {viewing.moderator_note && (
+                <div><span className="text-muted-foreground">Moderator Note:</span><p className="mt-1 text-xs">{viewing.moderator_note}</p></div>
+              )}
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Date</span>
+                <span>{format(new Date(viewing.created_at), "PPp")}</span>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Edit Review</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2"><Label>Review Text</Label><Textarea value={editBody} onChange={(e) => setEditBody(e.target.value)} rows={4} /></div>
+            <div className="space-y-2"><Label>Moderator Note</Label><Textarea value={modNote} onChange={(e) => setModNote(e.target.value)} rows={2} placeholder="Internal note..." /></div>
+            <Button onClick={handleSaveEdit} className="w-full">Save Changes</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </AdminLayout>
+  );
+};
 
 export default AdminReviews;

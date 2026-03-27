@@ -208,6 +208,39 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_actions: {
+        Row: {
+          action: string
+          created_at: string
+          end_date: string | null
+          id: string
+          performed_by: string
+          reason: string | null
+          start_date: string | null
+          target_user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          performed_by: string
+          reason?: string | null
+          start_date?: string | null
+          target_user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          performed_by?: string
+          reason?: string | null
+          start_date?: string | null
+          target_user_id?: string
+        }
+        Relationships: []
+      }
       notices: {
         Row: {
           created_at: string
@@ -231,6 +264,41 @@ export type Database = {
           text?: string
         }
         Relationships: []
+      }
+      order_cancellations: {
+        Row: {
+          cancelled_by: string
+          created_at: string
+          id: string
+          internal_note: string | null
+          order_id: string
+          reason: string
+        }
+        Insert: {
+          cancelled_by: string
+          created_at?: string
+          id?: string
+          internal_note?: string | null
+          order_id: string
+          reason: string
+        }
+        Update: {
+          cancelled_by?: string
+          created_at?: string
+          id?: string
+          internal_note?: string | null
+          order_id?: string
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_cancellations_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       order_items: {
         Row: {
@@ -281,26 +349,67 @@ export type Database = {
           },
         ]
       }
-      orders: {
+      order_notes: {
         Row: {
           created_at: string
+          created_by: string
           id: string
+          note: string
+          order_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          note: string
+          order_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          note?: string
+          order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_notes_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          cancel_note: string | null
+          cancel_reason: string | null
+          created_at: string
+          id: string
+          payment_method: string | null
           shipping_address: Json | null
           status: Database["public"]["Enums"]["order_status"]
           total: number
           user_id: string
         }
         Insert: {
+          cancel_note?: string | null
+          cancel_reason?: string | null
           created_at?: string
           id?: string
+          payment_method?: string | null
           shipping_address?: Json | null
           status?: Database["public"]["Enums"]["order_status"]
           total?: number
           user_id: string
         }
         Update: {
+          cancel_note?: string | null
+          cancel_reason?: string | null
           created_at?: string
           id?: string
+          payment_method?: string | null
           shipping_address?: Json | null
           status?: Database["public"]["Enums"]["order_status"]
           total?: number
@@ -438,7 +547,9 @@ export type Database = {
           created_at: string
           full_name: string | null
           id: string
+          last_active_at: string | null
           phone: string | null
+          status: string
           user_id: string
         }
         Insert: {
@@ -446,7 +557,9 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
+          last_active_at?: string | null
           phone?: string | null
+          status?: string
           user_id: string
         }
         Update: {
@@ -454,10 +567,65 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
+          last_active_at?: string | null
           phone?: string | null
+          status?: string
           user_id?: string
         }
         Relationships: []
+      }
+      reviews: {
+        Row: {
+          body: string | null
+          created_at: string
+          flag_reason: string | null
+          flagged: boolean
+          id: string
+          moderator_note: string | null
+          product_id: string
+          rating: number
+          status: string
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          flag_reason?: string | null
+          flagged?: boolean
+          id?: string
+          moderator_note?: string | null
+          product_id: string
+          rating: number
+          status?: string
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          flag_reason?: string | null
+          flagged?: boolean
+          id?: string
+          moderator_note?: string | null
+          product_id?: string
+          rating?: number
+          status?: string
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       site_config: {
         Row: {
