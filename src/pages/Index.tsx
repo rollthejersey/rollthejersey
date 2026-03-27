@@ -17,6 +17,9 @@ const Index = () => {
 
   const toggles = cfg?.toggles ?? {};
   const picks = cfg?.products ?? {};
+  const deleted = cfg?.deleted ?? [];
+
+  const show = (key: string) => !deleted.includes(key) && toggles[key] !== false;
 
   // Helper: get products by IDs, fallback to slice
   const byIds = (ids: string[] | undefined, fallbackSlice: [number, number]) => {
@@ -37,12 +40,12 @@ const Index = () => {
 
   return (
     <div className="animate-fade-in">
-      <HeroBanner />
-      <BrandMarquee logos={cfg?.brandLogos} />
+      {show("hero") && <HeroBanner />}
+      {show("marquee") && <BrandMarquee logos={cfg?.brandLogos} />}
 
-      {toggles.leagues !== false && <LeagueCategories leagues={cfg?.leagues} />}
+      {show("leagues") && <LeagueCategories leagues={cfg?.leagues} />}
 
-      {toggles.offers !== false && (
+      {show("offers") && (
         <ProductSection
           label="💸 Deals"
           title="Offers Corner"
@@ -52,11 +55,11 @@ const Index = () => {
         />
       )}
 
-      <PromoBanners promos={cfg?.promos} />
+      {show("promos") && <PromoBanners promos={cfg?.promos} />}
 
-      <ProductCarousel title="New Arrivals" products={newArrivals} />
+      {show("newArrivals") && <ProductCarousel title="New Arrivals" products={newArrivals} />}
 
-      {toggles.bestSeller !== false && (
+      {show("bestSeller") && (
         <ProductSection
           label="🔥 Popular"
           title="Best Seller"
@@ -66,7 +69,7 @@ const Index = () => {
         />
       )}
 
-      {toggles.exclusives !== false && (
+      {show("exclusives") && (
         <ProductSection
           label="🎯 Limited"
           title="Exclusives"
@@ -76,9 +79,9 @@ const Index = () => {
         />
       )}
 
-      <PromoSection />
+      {show("split") && <PromoSection />}
 
-      {toggles.featured !== false && (
+      {show("featured") && (
         <ProductSection
           label="🎒 Curated"
           title="Featured Collection"
@@ -88,7 +91,7 @@ const Index = () => {
         />
       )}
 
-      {toggles.retro !== false && (
+      {show("retro") && (
         <ProductSection
           label="🕰 Vintage"
           title="Retro Classic"
@@ -98,9 +101,9 @@ const Index = () => {
         />
       )}
 
-      <FeatureStrip />
-      <NewsletterSection />
-      <CtaBanner />
+      {show("features") && <FeatureStrip />}
+      {show("newsletter") && <NewsletterSection />}
+      {show("cta") && <CtaBanner />}
     </div>
   );
 };

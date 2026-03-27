@@ -4,20 +4,46 @@ import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { format } from "date-fns";
-import { Eye } from "lucide-react";
+import { Eye, Search, X } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 const statuses = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
 
 const AdminOrders = () => {
   const qc = useQueryClient();
+  const { toast } = useToast();
+  const { user } = useAuth();
   const [viewing, setViewing] = useState<any>(null);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  // Cancel dialog
+  const [cancelDialog, setCancelDialog] = useState<any>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelNote, setCancelNote] = useState("");
+
+  // Internal note
+  const [noteDialog, setNoteDialog] = useState<any>(null);
+  const [newNote, setNewNote] = useState("");
 
   const { data: orders = [] } = useQuery({
     queryKey: ["admin-orders"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("orders").select("*").order("created_at", { ascending: false });
-      if (error) throw error;
+      const { data, error } = await supabase
+        .from("orders")
+        .select("*, profile:profiles!orders_user_id_fkey1(full_name, phone)")
+        .order("created_at", { ascending: false });
+      if (error) {
+        // Fallback without join
+        const { data: d2 } = await supabase.from("orders").select("*").order("created_at", { ascending: false });
+        return d2 ?? [];
+      }
       return data ?? [];
     },
   });
@@ -32,19 +58,106 @@ const AdminOrders = () => {
     },
   });
 
+  const { data: orderNotes = [] } = useQuery({
+    queryKey: ["admin-order-notes", viewing?.id],
+    enabled: !!viewing,
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("order_notes").select("*").eq("order_id", viewing.id).order("created_at", { ascending: false });
+      return data ?? [];
+    },
+  });
+
+  const filtered = orders.filter((o: any) => {
+    if (statusFilter !== "all" && o.status !== statusFilter) return false;
+    if (search) {
+      const s = search.toLowerCase();
+      const name = (o.profile?.full_name ?? "").toLowerCase();
+      const phone = (o.profile?.phone ?? "");
+      return o.id.includes(s) || name.includes(s) || phone.includes(s);
+    }
+    return true;
+  });
+
   const updateStatus = async (id: string, status: string) => {
+    if (status === "cancelled") {
+      setCancelDialog(orders.find((o: any) => o.id === id));
+      return;
+    }
     await supabase.from("orders").update({ status: status as any }).eq("id", id);
     qc.invalidateQueries({ queryKey: ["admin-orders"] });
   };
 
+  const handleCancel = async () => {
+    if (!cancelDialog || !cancelReason.trim()) {
+      toast({ title: "Please provide a cancellation reason", variant: "destructive" });
+      return;
+    }
+    await supabase.from("orders").update({
+      status: "cancelled" as any,
+      cancel_reason: cancelReason,
+      cancel_note: cancelNote,
+    } as any).eq("id", cancelDialog.id);
+
+    await (supabase as any).from("order_cancellations").insert({
+      order_id: cancelDialog.id,
+      reason: cancelReason,
+      internal_note: cancelNote || null,
+      cancelled_by: user!.id,
+    });
+
+    toast({ title: "Order cancelled" });
+    setCancelDialog(null);
+    setCancelReason("");
+    setCancelNote("");
+    qc.invalidateQueries({ queryKey: ["admin-orders"] });
+  };
+
+  const addNote = async () => {
+    if (!noteDialog || !newNote.trim()) return;
+    await (supabase as any).from("order_notes").insert({
+      order_id: noteDialog.id,
+      note: newNote,
+      created_by: user!.id,
+    });
+    toast({ title: "Note added" });
+    setNewNote("");
+    setNoteDialog(null);
+    qc.invalidateQueries({ queryKey: ["admin-order-notes"] });
+  };
+
+  const formatAddress = (addr: any) => {
+    if (!addr) return "—";
+    if (typeof addr === "string") return addr;
+    return [addr.line1, addr.line2, addr.city, addr.country, addr.postal_code].filter(Boolean).join(", ");
+  };
+
   return (
     <AdminLayout>
-      <h1 className="text-2xl mb-6">Orders</h1>
-      <div className="border border-border">
-        <table className="w-full text-sm">
+      <h1 className="text-2xl mb-1">Orders</h1>
+      <p className="text-sm text-muted-foreground mb-6 font-normal">Manage customer orders</p>
+
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
+        <div className="relative flex-1 max-w-sm w-full">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input placeholder="Search by ID, name, phone..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
+        </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-[150px]"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            {statuses.map((s) => <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="border border-border overflow-x-auto">
+        <table className="w-full text-sm min-w-[800px]">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Order</th>
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Customer</th>
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Phone</th>
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Address</th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Status</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Total</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Date</th>
@@ -52,60 +165,119 @@ const AdminOrders = () => {
             </tr>
           </thead>
           <tbody>
-            {orders.map((o: any) => (
+            {filtered.map((o: any) => (
               <tr key={o.id} className="border-b border-border last:border-0">
                 <td className="p-3 font-mono text-xs">{o.id.slice(0, 8)}</td>
+                <td className="p-3">{o.profile?.full_name ?? "—"}</td>
+                <td className="p-3 text-muted-foreground">{o.profile?.phone ?? "—"}</td>
+                <td className="p-3 text-muted-foreground text-xs max-w-[150px] truncate">{formatAddress(o.shipping_address)}</td>
                 <td className="p-3">
                   <Select value={o.status} onValueChange={(v) => updateStatus(o.id, v)}>
-                    <SelectTrigger className="w-[140px] h-8 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-[130px] h-8 text-xs"><SelectValue /></SelectTrigger>
                     <SelectContent>{statuses.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
                 </td>
                 <td className="p-3 text-right">৳{Number(o.total).toLocaleString()}</td>
                 <td className="p-3 text-right text-muted-foreground">{format(new Date(o.created_at), "PP")}</td>
                 <td className="p-3 text-right">
-                  <button onClick={() => setViewing(o)}><Eye className="h-4 w-4 inline" /></button>
+                  <button onClick={() => setViewing(o)} aria-label="View order"><Eye className="h-4 w-4 inline" /></button>
                 </td>
               </tr>
             ))}
-            {orders.length === 0 && (
-              <tr><td colSpan={5} className="p-6 text-center text-muted-foreground">No orders yet</td></tr>
+            {filtered.length === 0 && (
+              <tr><td colSpan={8} className="p-6 text-center text-muted-foreground">No orders found</td></tr>
             )}
           </tbody>
         </table>
       </div>
 
+      {/* Order Detail */}
       <Dialog open={!!viewing} onOpenChange={(v) => !v && setViewing(null)}>
-        <DialogContent>
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Order #{viewing?.id?.slice(0, 8)}</DialogTitle></DialogHeader>
-          <div className="space-y-4 text-sm">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Status</span>
-              <span className="capitalize">{viewing?.status}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Total</span>
-              <span>৳{Number(viewing?.total ?? 0).toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Date</span>
-              <span>{viewing && format(new Date(viewing.created_at), "PPp")}</span>
-            </div>
-            {viewing?.shipping_address && (
-              <div>
-                <p className="text-muted-foreground mb-1">Shipping Address</p>
-                <p>{JSON.stringify(viewing.shipping_address)}</p>
+          {viewing && (
+            <div className="space-y-4 text-sm">
+              <div className="grid grid-cols-2 gap-y-2">
+                <span className="text-muted-foreground">Status</span>
+                <span className="capitalize text-right">{viewing.status}</span>
+                <span className="text-muted-foreground">Total</span>
+                <span className="text-right">৳{Number(viewing.total).toLocaleString()}</span>
+                <span className="text-muted-foreground">Payment</span>
+                <span className="text-right capitalize">{viewing.payment_method ?? "cod"}</span>
+                <span className="text-muted-foreground">Date</span>
+                <span className="text-right">{format(new Date(viewing.created_at), "PPp")}</span>
+                <span className="text-muted-foreground">Customer</span>
+                <span className="text-right">{viewing.profile?.full_name ?? "—"}</span>
               </div>
-            )}
-            <div>
-              <p className="text-muted-foreground mb-2">Items</p>
-              {orderItems.map((item: any) => (
-                <div key={item.id} className="flex justify-between py-1 border-b border-border last:border-0">
-                  <span>{item.product?.name ?? "Unknown"} × {item.quantity}</span>
-                  <span>৳{Number(item.unit_price * item.quantity).toLocaleString()}</span>
+
+              {viewing.shipping_address && (
+                <div>
+                  <p className="text-muted-foreground mb-1">Shipping Address</p>
+                  <p className="text-xs">{formatAddress(viewing.shipping_address)}</p>
                 </div>
-              ))}
+              )}
+
+              {viewing.cancel_reason && (
+                <div className="p-3 border border-destructive/30 bg-destructive/5">
+                  <p className="text-xs font-medium text-destructive mb-1">Cancellation Reason</p>
+                  <p className="text-xs">{viewing.cancel_reason}</p>
+                  {viewing.cancel_note && <p className="text-xs text-muted-foreground mt-1">Note: {viewing.cancel_note}</p>}
+                </div>
+              )}
+
+              <div>
+                <p className="text-muted-foreground mb-2">Items</p>
+                {orderItems.map((item: any) => (
+                  <div key={item.id} className="flex justify-between py-1 border-b border-border last:border-0">
+                    <span>{item.product?.name ?? "Unknown"} × {item.quantity}</span>
+                    <span>৳{Number(item.unit_price * item.quantity).toLocaleString()}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Notes */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-muted-foreground">Internal Notes</p>
+                  <Button size="sm" variant="outline" onClick={() => setNoteDialog(viewing)}>Add Note</Button>
+                </div>
+                {orderNotes.map((n: any) => (
+                  <div key={n.id} className="border border-border p-2 mb-1 text-xs">
+                    <p>{n.note}</p>
+                    <p className="text-muted-foreground mt-1">{format(new Date(n.created_at), "PPp")}</p>
+                  </div>
+                ))}
+              </div>
             </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Cancel Dialog */}
+      <Dialog open={!!cancelDialog} onOpenChange={(v) => !v && setCancelDialog(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Cancel Order #{cancelDialog?.id?.slice(0, 8)}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Cancellation Reason *</Label>
+              <Textarea value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} placeholder="Required: Why is this order being cancelled?" rows={3} />
+            </div>
+            <div className="space-y-2">
+              <Label>Internal Note (optional)</Label>
+              <Textarea value={cancelNote} onChange={(e) => setCancelNote(e.target.value)} placeholder="Optional internal note..." rows={2} />
+            </div>
+            <Button onClick={handleCancel} variant="destructive" className="w-full">Confirm Cancellation</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Note Dialog */}
+      <Dialog open={!!noteDialog} onOpenChange={(v) => !v && setNoteDialog(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Add Internal Note</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <Textarea value={newNote} onChange={(e) => setNewNote(e.target.value)} placeholder="Write a note..." rows={3} />
+            <Button onClick={addNote} className="w-full">Add Note</Button>
           </div>
         </DialogContent>
       </Dialog>

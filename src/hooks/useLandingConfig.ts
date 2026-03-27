@@ -13,6 +13,7 @@ export const useLandingConfig = () => {
           "landing_products",
           "landing_leagues",
           "landing_promos",
+          "landing_deleted",
           "brand_logos",
         ]);
       const map: Record<string, any> = {};
@@ -25,6 +26,7 @@ export const useLandingConfig = () => {
         leagues: map.landing_leagues ?? null,
         promos: map.landing_promos ?? null,
         brandLogos: map.brand_logos ?? null,
+        deleted: map.landing_deleted ?? [],
       };
     },
   });
