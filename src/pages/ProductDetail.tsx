@@ -81,7 +81,7 @@ const ProductDetail = () => {
         {/* Info Panel */}
         <div className="space-y-6">
           {product.brand && (
-            <p className="text-xs text-muted-foreground uppercase tracking-widest">{product.brand}</p>
+            <p className="text-muted-foreground uppercase tracking-widest text-sm font-normal">{product.brand}</p>
           )}
           <h1 className="text-2xl md:text-3xl">{product.name}</h1>
           <div className="flex items-center gap-3">
