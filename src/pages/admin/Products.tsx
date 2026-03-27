@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 
 const AdminProducts = () => {
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const { toast } = useToast();
   const { data: categories = [] } = useCategories();
