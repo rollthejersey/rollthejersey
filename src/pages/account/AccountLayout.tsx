@@ -25,9 +25,9 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="animate-fade-in">
-      {/* Horizontal nav bar below primary navbar */}
+      {/* Centered horizontal nav bar */}
       <nav className="border-b border-border bg-background">
-        <div className="container mx-auto px-4 flex items-center gap-6 overflow-x-auto">
+        <div className="container mx-auto px-4 flex items-center justify-center gap-6 overflow-x-auto">
           {links.map((link) => (
             <Link
               key={link.to}
@@ -51,15 +51,17 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
           )}
           <button
             onClick={signOut}
-            className="whitespace-nowrap text-sm py-3 border-b-2 border-transparent text-destructive hover:text-destructive/80 font-normal ml-auto"
+            className="whitespace-nowrap text-sm py-3 border-b-2 border-transparent text-destructive hover:text-destructive/80 font-normal"
           >
             Sign Out
           </button>
         </div>
       </nav>
 
-      <div className="container mx-auto px-4 py-8">
-        {children}
+      <div className="container mx-auto px-4 py-8 flex justify-center">
+        <div className="w-full max-w-lg">
+          {children}
+        </div>
       </div>
     </div>
   );
