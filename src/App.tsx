@@ -85,6 +85,7 @@ const App = () => (
             <Route path="/admin/chatbot" element={<ProtectedRoute><AdminChatbot /></ProtectedRoute>} />
             <Route path="/admin/emails" element={<ProtectedRoute><AdminEmails /></ProtectedRoute>} />
             <Route path="/admin/settings" element={<ProtectedRoute><AdminSettings /></ProtectedRoute>} />
+            <Route path="/admin/notices" element={<ProtectedRoute><AdminNotices /></ProtectedRoute>} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>

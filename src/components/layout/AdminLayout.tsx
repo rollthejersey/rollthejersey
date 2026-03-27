@@ -21,6 +21,7 @@ const adminLinks = [
   { to: "/admin/reviews", label: "Reviews", icon: Star },
   { to: "/admin/blog", label: "Blog", icon: BookOpen },
   { to: "/admin/coupons", label: "Coupons", icon: Ticket },
+  { to: "/admin/notices", label: "Notices", icon: Megaphone },
   { to: "/admin/landing-page", label: "Landing Page", icon: Layout },
   { to: "/admin/navigation", label: "Navigation", icon: Navigation },
   { to: "/admin/footer", label: "Footer", icon: PanelBottom },
