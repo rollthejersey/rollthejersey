@@ -28,8 +28,11 @@ async function getCroppedImg(imageSrc: string, pixelCrop: { x: number; y: number
   canvas.width = pixelCrop.width;
   canvas.height = pixelCrop.height;
   const ctx = canvas.getContext("2d")!;
+  // Clear with transparent background to preserve PNG transparency
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(image, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, pixelCrop.width, pixelCrop.height);
-  return canvas.toDataURL("image/jpeg", 0.9);
+  // Use PNG to preserve transparency
+  return canvas.toDataURL("image/png");
 }
 
 const ImageUpload = ({ value, onChange, label }: ImageUploadProps) => {

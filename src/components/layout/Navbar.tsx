@@ -39,18 +39,19 @@ const Navbar = () => {
   return (
     <>
       <nav className="sticky top-0 z-50 w-full bg-background border-b border-border transition-all duration-200">
-        <div className="container mx-auto flex items-center justify-between h-16 px-4">
-          <button className="lg:hidden p-2 -ml-2" onClick={() => setMobileOpen(true)} aria-label="Menu">
-            <Menu className="h-5 w-5" />
-          </button>
+        <div className="w-full flex items-center justify-between h-16 px-6 lg:px-10">
+          <div className="flex items-center gap-3">
+            <button className="lg:hidden p-2 -ml-2" onClick={() => setMobileOpen(true)} aria-label="Menu">
+              <Menu className="h-5 w-5" />
+            </button>
 
-          <Link to="/" className="flex items-center gap-2">
-            {logoUrl ? (
-              <img src={logoUrl} alt="Logo" className="h-8 w-auto" />
-            ) : (
+            <Link to="/" className="flex items-center gap-3">
+              {logoUrl && (
+                <img src={logoUrl} alt="Logo" className="h-9 w-auto object-contain" />
+              )}
               <span className="text-lg font-semibold tracking-wider uppercase">Roll The Jersey</span>
-            )}
-          </Link>
+            </Link>
+          </div>
 
           <div className="hidden lg:flex items-center gap-8">
             {links.map((link: any) => (
