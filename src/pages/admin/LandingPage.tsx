@@ -16,6 +16,7 @@ const AdminLandingPage = () => {
   const [hero, setHero] = useState({ title: "", subtitle: "", image_url: "", button_text: "", button_link: "" });
   const [split, setSplit] = useState({ title: "", description: "", image_url: "", button_text: "", button_link: "" });
   const [cta, setCta] = useState({ title: "", description: "", button_text: "", button_link: "" });
+  const [logoUrl, setLogoUrl] = useState("");
 
   const { data: configs } = useQuery({
     queryKey: ["admin-site-config"],
@@ -32,12 +33,27 @@ const AdminLandingPage = () => {
       if (configs.hero) setHero(configs.hero);
       if (configs.split_section) setSplit(configs.split_section);
       if (configs.cta_section) setCta(configs.cta_section);
+      if (configs.logo) setLogoUrl(configs.logo?.url ?? "");
     }
   }, [configs]);
 
   const saveConfig = async (key: string, value: any) => {
-    const { error } = await (supabase as any).from("site_config").update({ value, updated_at: new Date().toISOString() }).eq("key", key);
-    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    // Try update first, if no rows affected then insert
+    const { error: updateError, count } = await (supabase as any)
+      .from("site_config")
+      .update({ value, updated_at: new Date().toISOString() })
+      .eq("key", key);
+    
+    if (updateError && updateError.code !== "PGRST116") {
+      // If key doesn't exist yet, insert it
+      const { error: insertError } = await (supabase as any)
+        .from("site_config")
+        .insert({ key, value, updated_at: new Date().toISOString() });
+      if (insertError) { toast({ title: "Error", description: insertError.message, variant: "destructive" }); return; }
+    } else if (updateError) {
+      toast({ title: "Error", description: updateError.message, variant: "destructive" }); return;
+    }
+    
     toast({ title: "Saved!" });
     qc.invalidateQueries({ queryKey: ["admin-site-config"] });
     qc.invalidateQueries({ queryKey: ["site-config"] });
@@ -49,6 +65,14 @@ const AdminLandingPage = () => {
       <p className="text-sm text-muted-foreground mb-8">Customize your storefront landing page sections</p>
 
       <div className="space-y-8">
+        {/* Logo Section */}
+        <div className="border border-border p-6 space-y-4">
+          <h3 className="font-medium">Website Logo</h3>
+          <p className="text-sm text-muted-foreground font-normal">Upload your store logo. It will replace the text logo in the navbar.</p>
+          <ImageUpload label="Logo" value={logoUrl} onChange={(url) => setLogoUrl(url)} />
+          <Button onClick={() => saveConfig("logo", { url: logoUrl })}><Save className="h-4 w-4 mr-2" />Save Logo</Button>
+        </div>
+
         {/* Hero Section */}
         <div className="border border-border p-6 space-y-4">
           <h3 className="font-medium">Hero Section</h3>

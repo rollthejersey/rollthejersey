@@ -2,10 +2,13 @@ import { Link } from "react-router-dom";
 import { Search, User, Heart, ShoppingBag, Menu } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
+import { useProfile } from "@/hooks/useProfile";
 import { useState } from "react";
 import MobileMenu from "./MobileMenu";
 import CartDrawer from "./CartDrawer";
+import SearchPopup from "@/components/SearchPopup";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const fallbackLinks = [
   { label: "Football", url: "/category/football" },
@@ -17,12 +20,21 @@ const fallbackLinks = [
 const Navbar = () => {
   const { user } = useAuth();
   const { cartCount } = useCart();
+  const { data: profile } = useProfile();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { data: navLinks } = useSiteConfig("nav_links");
+  const { data: logoConfig } = useSiteConfig("logo");
   const links = (navLinks as any[]) ?? fallbackLinks;
+  const logoUrl = (logoConfig as any)?.url;
 
   const categories = links.map((l) => ({ name: l.label, slug: l.url }));
+
+  const avatarUrl = profile?.avatar_url;
+  const initials = profile?.full_name
+    ? profile.full_name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2)
+    : user?.email?.[0]?.toUpperCase() ?? "U";
 
   return (
     <>
@@ -32,8 +44,12 @@ const Navbar = () => {
             <Menu className="h-5 w-5" />
           </button>
 
-          <Link to="/" className="text-lg font-semibold tracking-wider uppercase">
-            Roll The Jersey
+          <Link to="/" className="flex items-center gap-2">
+            {logoUrl ? (
+              <img src={logoUrl} alt="Logo" className="h-8 w-auto" />
+            ) : (
+              <span className="text-lg font-semibold tracking-wider uppercase">Roll The Jersey</span>
+            )}
           </Link>
 
           <div className="hidden lg:flex items-center gap-8">
@@ -49,11 +65,18 @@ const Navbar = () => {
           </div>
 
           <div className="flex items-center gap-4">
-            <Link to="/search" className="hidden sm:block" aria-label="Search">
+            <button onClick={() => setSearchOpen(true)} className="hidden sm:block" aria-label="Search">
               <Search className="h-5 w-5" />
-            </Link>
+            </button>
             <Link to={user ? "/account/profile" : "/auth"} aria-label="Account">
-              <User className="h-5 w-5" />
+              {user && avatarUrl ? (
+                <Avatar className="h-6 w-6">
+                  <AvatarImage src={avatarUrl} alt="Profile" />
+                  <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
+                </Avatar>
+              ) : (
+                <User className="h-5 w-5" />
+              )}
             </Link>
             <Link to={user ? "/account/wishlist" : "/auth"} className="hidden sm:block" aria-label="Wishlist">
               <Heart className="h-5 w-5" />
@@ -72,6 +95,7 @@ const Navbar = () => {
 
       <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} categories={categories} />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      <SearchPopup open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 };
