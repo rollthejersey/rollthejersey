@@ -140,7 +140,7 @@ const AdminProducts = () => {
                   <Switch checked={p.is_active} onCheckedChange={() => toggleActive(p.id, p.is_active)} />
                 </td>
                 <td className="p-3 text-right space-x-2">
-                  <button onClick={() => openEdit(p)}><Pencil className="h-4 w-4 inline" /></button>
+                  <button onClick={() => navigate(`/admin/products/${p.id}`)}><Pencil className="h-4 w-4 inline" /></button>
                   <button onClick={() => handleDelete(p.id)}><Trash2 className="h-4 w-4 inline text-destructive" /></button>
                 </td>
               </tr>
