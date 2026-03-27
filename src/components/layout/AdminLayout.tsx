@@ -71,6 +71,48 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="flex min-h-screen">
+      {/* Mobile overlay */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={() => setMobileOpen(false)} />
+      )}
+
+      {/* Mobile sidebar */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-60 border-r border-border bg-background flex flex-col md:hidden transform ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
+        style={{ transition: "transform 0.2s ease" }}
+      >
+        <div className="p-3 flex items-center justify-between px-6">
+          <p className="font-semibold uppercase tracking-[0.2em] text-muted-foreground text-base">Store Admin</p>
+          <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} className="h-7 w-7">
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+        <ScrollArea className="flex-1 px-2">
+          <nav className="space-y-0.5 pb-4 text-base">
+            {adminLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center gap-3 px-3 py-2 text-sm font-normal rounded-md transition-colors ${pathname === link.to ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
+              >
+                <link.icon className="h-4 w-4 shrink-0" />
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        </ScrollArea>
+        <div className="border-t border-border p-2 space-y-0.5">
+          <Link to="/" className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent font-normal">
+            <Store className="h-4 w-4 shrink-0" />Back to Store
+          </Link>
+          <button onClick={handleSignOut} className="flex items-center gap-3 px-3 py-2 text-sm rounded-md hover:bg-accent w-full text-left font-normal">
+            <LogOut className="h-4 w-4 shrink-0" />Sign Out
+          </button>
+        </div>
+      </aside>
+
+      {/* Desktop sidebar */}
       <aside className={`${collapsed ? "w-16" : "w-60"} border-r border-border bg-secondary/30 hidden md:flex md:flex-col`} style={{ transition: 'width 0.2s ease' }}>
         <div className={`p-3 flex items-center ${collapsed ? "justify-center" : "justify-between px-6"}`}>
           {!collapsed && <p className="font-semibold uppercase tracking-[0.2em] text-muted-foreground text-base">Store Admin</p>}
@@ -117,7 +159,17 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
           )}
         </div>
       </aside>
-      <div className="flex-1 p-6 md:p-8">{children}</div>
+
+      <div className="flex-1">
+        {/* Mobile header with hamburger */}
+        <div className="md:hidden flex items-center gap-3 p-4 border-b border-border">
+          <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)} className="h-8 w-8">
+            <Menu className="h-5 w-5" />
+          </Button>
+          <p className="font-semibold uppercase tracking-[0.2em] text-muted-foreground text-sm">Admin</p>
+        </div>
+        <div className="p-4 sm:p-6 md:p-8">{children}</div>
+      </div>
     </div>
   );
 };
