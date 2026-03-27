@@ -22,7 +22,7 @@ const Category = () => {
     <div className="container mx-auto px-4 py-8 animate-fade-in">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Home / {title}</p>
+          <p className="text-muted-foreground uppercase tracking-wide mb-1 text-sm font-normal">Home / {title}</p>
           <h1>{title} Jerseys</h1>
         </div>
         <Select value={sort} onValueChange={setSort}>

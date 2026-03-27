@@ -123,7 +123,7 @@ const Footer = () => {
         <div className="mt-8 pt-6 border-t border-background/10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-background/40 font-normal text-sm">© 2026 Roll The Jersey. All rights reserved.</p>
           <div className="flex items-center gap-3">
-            <span className="text-background/40 text-xs font-normal mr-2">We accept:</span>
+            <span className="text-background/40 font-normal mr-2 text-sm">We accept:</span>
             {paymentMethods.map((pm) => (
               <div key={pm.name} className="p-1.5 bg-background/10 rounded-sm" title={pm.name}>
                 <img src={pm.icon} alt={pm.name} className="h-4 w-auto brightness-0 invert" loading="lazy" />
