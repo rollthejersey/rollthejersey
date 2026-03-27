@@ -36,6 +36,7 @@ import AdminFilters from "./pages/admin/FiltersAdmin";
 import AdminChatbot from "./pages/admin/ChatbotAdmin";
 import AdminEmails from "./pages/admin/EmailsAdmin";
 import AdminSettings from "./pages/admin/SettingsAdmin";
+import AdminNotices from "./pages/admin/Notices";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
