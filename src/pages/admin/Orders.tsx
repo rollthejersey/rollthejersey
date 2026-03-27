@@ -35,16 +35,18 @@ const AdminOrders = () => {
   const { data: orders = [] } = useQuery({
     queryKey: ["admin-orders"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*, profile:profiles!orders_user_id_fkey1(full_name, phone)")
-        .order("created_at", { ascending: false });
-      if (error) {
-        // Fallback without join
-        const { data: d2 } = await supabase.from("orders").select("*").order("created_at", { ascending: false });
-        return d2 ?? [];
-      }
-      return data ?? [];
+      // Get orders
+      const { data: ordersData, error } = await supabase.from("orders").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      const orders = ordersData ?? [];
+      
+      // Get profiles for customer info
+      const userIds = [...new Set(orders.map((o: any) => o.user_id))];
+      const { data: profiles } = await supabase.from("profiles").select("user_id, full_name, phone").in("user_id", userIds.length > 0 ? userIds : ["none"]);
+      const profileMap: Record<string, any> = {};
+      (profiles ?? []).forEach((p: any) => { profileMap[p.user_id] = p; });
+      
+      return orders.map((o: any) => ({ ...o, profile: profileMap[o.user_id] ?? null }));
     },
   });
 
