@@ -35,7 +35,7 @@ const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{item.product?.name}</p>
-                    <p className="text-sm text-muted-foreground">৳{item.product?.price?.toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground font-normal">৳{item.product?.price?.toLocaleString()}</p>
                     <div className="flex items-center gap-2 mt-2">
                       <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="p-1">
                         <Minus className="h-3 w-3" />
@@ -58,7 +58,7 @@ const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
         {cartItems.length > 0 && (
           <div className="border-t border-border p-6 space-y-4">
             <div className="flex justify-between text-sm">
-              <span className="font-light">Subtotal</span>
+              <span className="font-normal">Subtotal</span>
               <span className="font-medium">৳{cartTotal.toLocaleString()}</span>
             </div>
             <Link to={user ? "/checkout" : "/auth"} onClick={onClose}>
