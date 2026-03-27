@@ -1,0 +1,31 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+export const useLandingConfig = () => {
+  return useQuery({
+    queryKey: ["site-config", "landing-all"],
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from("site_config")
+        .select("key, value")
+        .in("key", [
+          "landing_toggles",
+          "landing_products",
+          "landing_leagues",
+          "landing_promos",
+          "brand_logos",
+        ]);
+      const map: Record<string, any> = {};
+      (data ?? []).forEach((r: any) => {
+        map[r.key] = r.value;
+      });
+      return {
+        toggles: map.landing_toggles ?? {},
+        products: map.landing_products ?? {},
+        leagues: map.landing_leagues ?? null,
+        promos: map.landing_promos ?? null,
+        brandLogos: map.brand_logos ?? null,
+      };
+    },
+  });
+};

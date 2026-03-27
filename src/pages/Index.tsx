@@ -9,91 +9,97 @@ import ProductCarousel from "@/components/ProductCarousel";
 import NewsletterSection from "@/components/landing/NewsletterSection";
 import CtaBanner from "@/components/landing/CtaBanner";
 import { useProducts } from "@/hooks/useProducts";
+import { useLandingConfig } from "@/hooks/useLandingConfig";
 
 const Index = () => {
   const { data: products = [] } = useProducts();
+  const { data: cfg } = useLandingConfig();
 
-  // Slice products into different sections
-  // In production these would be filtered by tags/categories
+  const toggles = cfg?.toggles ?? {};
+  const picks = cfg?.products ?? {};
+
+  // Helper: get products by IDs, fallback to slice
+  const byIds = (ids: string[] | undefined, fallbackSlice: [number, number]) => {
+    if (ids && ids.length > 0) {
+      return products.filter((p) => ids.includes(p.id));
+    }
+    return products.slice(fallbackSlice[0], fallbackSlice[1]);
+  };
+
+  const offersProducts = byIds(picks.offers, [0, 4]).length > 0
+    ? byIds(picks.offers, [0, 4])
+    : products.filter((p) => p.compare_price && p.compare_price > p.price).slice(0, 4);
+  const bestSellers = byIds(picks.bestSeller, [0, 4]);
+  const exclusives = byIds(picks.exclusives, [4, 7]);
+  const featured = byIds(picks.featured, [0, 8]);
+  const retro = byIds(picks.retro, [2, 5]);
   const newArrivals = products.slice(0, 10);
-  const offersCorner = products.filter((p) => p.compare_price && p.compare_price > p.price).slice(0, 4);
-  const bestSellers = products.slice(0, 4);
-  const exclusives = products.slice(4, 7);
-  const featured = products.slice(0, 8);
-  const retro = products.slice(2, 5);
 
   return (
     <div className="animate-fade-in">
-      {/* Hero / Promo Banner */}
       <HeroBanner />
+      <BrandMarquee logos={cfg?.brandLogos} />
 
-      {/* Brand Marquee */}
-      <BrandMarquee />
+      {toggles.leagues !== false && <LeagueCategories leagues={cfg?.leagues} />}
 
-      {/* League Categories */}
-      <LeagueCategories />
+      {toggles.offers !== false && (
+        <ProductSection
+          label="💸 Deals"
+          title="Offers Corner"
+          products={offersProducts.length > 0 ? offersProducts : products.slice(0, 4)}
+          viewAllLink="/category/football"
+          columns={4}
+        />
+      )}
 
-      {/* Offers Corner */}
-      <ProductSection
-        label="💸 Deals"
-        title="Offers Corner"
-        products={offersCorner.length > 0 ? offersCorner : products.slice(0, 4)}
-        viewAllLink="/category/football"
-        columns={4}
-      />
+      <PromoBanners promos={cfg?.promos} />
 
-      {/* Best Deal Banners */}
-      <PromoBanners />
-
-      {/* New Arrivals Carousel */}
       <ProductCarousel title="New Arrivals" products={newArrivals} />
 
-      {/* Best Seller */}
-      <ProductSection
-        label="🔥 Popular"
-        title="Best Seller"
-        products={bestSellers}
-        viewAllLink="/category/football"
-        columns={4}
-      />
+      {toggles.bestSeller !== false && (
+        <ProductSection
+          label="🔥 Popular"
+          title="Best Seller"
+          products={bestSellers}
+          viewAllLink="/category/football"
+          columns={4}
+        />
+      )}
 
-      {/* Exclusives */}
-      <ProductSection
-        label="🎯 Limited"
-        title="Exclusives"
-        products={exclusives}
-        viewAllLink="/category/football"
-        columns={3}
-      />
+      {toggles.exclusives !== false && (
+        <ProductSection
+          label="🎯 Limited"
+          title="Exclusives"
+          products={exclusives}
+          viewAllLink="/category/football"
+          columns={3}
+        />
+      )}
 
-      {/* 50/50 Promo Split */}
       <PromoSection />
 
-      {/* Featured Collection */}
-      <ProductSection
-        label="🎒 Curated"
-        title="Featured Collection"
-        products={featured}
-        viewAllLink="/category/football"
-        columns={4}
-      />
+      {toggles.featured !== false && (
+        <ProductSection
+          label="🎒 Curated"
+          title="Featured Collection"
+          products={featured}
+          viewAllLink="/category/football"
+          columns={4}
+        />
+      )}
 
-      {/* Retro Classic */}
-      <ProductSection
-        label="🕰 Vintage"
-        title="Retro Classic"
-        products={retro}
-        viewAllLink="/category/retro"
-        columns={3}
-      />
+      {toggles.retro !== false && (
+        <ProductSection
+          label="🕰 Vintage"
+          title="Retro Classic"
+          products={retro}
+          viewAllLink="/category/retro"
+          columns={3}
+        />
+      )}
 
-      {/* Feature Strip */}
       <FeatureStrip />
-
-      {/* Newsletter */}
       <NewsletterSection />
-
-      {/* CTA */}
       <CtaBanner />
     </div>
   );

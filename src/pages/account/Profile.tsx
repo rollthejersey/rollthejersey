@@ -34,7 +34,6 @@ const Profile = () => {
   const [loading, setLoading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Crop state
   const [cropDialogOpen, setCropDialogOpen] = useState(false);
   const [cropImage, setCropImage] = useState("");
   const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -94,7 +93,6 @@ const Profile = () => {
         qc.invalidateQueries({ queryKey: ["profile"] });
       }
     } catch {
-      // Fallback if crop fails
       setAvatarUrl(cropImage);
       setCropDialogOpen(false);
       await supabase.from("profiles").update({ avatar_url: cropImage }).eq("user_id", user!.id);
@@ -121,32 +119,29 @@ const Profile = () => {
 
   return (
     <AccountLayout>
-      <h2 className="mb-6">Profile</h2>
+      <h2 className="mb-6 text-center">Profile</h2>
 
-      {/* Avatar Upload */}
-      <div className="mb-8 flex items-center gap-6">
+      {/* Centered Avatar */}
+      <div className="mb-8 flex flex-col items-center gap-3">
         <div
           className="relative group cursor-pointer"
           onClick={() => fileRef.current?.click()}
           onDragOver={(e) => e.preventDefault()}
           onDrop={handleDrop}
         >
-          <Avatar className="h-20 w-20">
+          <Avatar className="h-24 w-24">
             {avatarUrl ? <AvatarImage src={avatarUrl} alt="Profile picture" /> : null}
-            <AvatarFallback className="text-lg">{initials}</AvatarFallback>
+            <AvatarFallback className="text-xl">{initials}</AvatarFallback>
           </Avatar>
           <div className="absolute inset-0 flex items-center justify-center bg-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-full">
             <Camera className="h-5 w-5 text-background" />
           </div>
           <input ref={fileRef} type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
         </div>
-        <div>
-          <p className="font-medium text-base">Profile Picture</p>
-          <p className="text-sm text-muted-foreground font-normal">Click or drag & drop to upload</p>
-        </div>
+        <p className="text-sm text-muted-foreground font-normal">Click or drag & drop to upload</p>
       </div>
 
-      <form onSubmit={handleSave} className="max-w-md space-y-4">
+      <form onSubmit={handleSave} className="space-y-4">
         <div className="space-y-2">
           <Label>Email</Label>
           <Input value={user?.email ?? ""} disabled />
@@ -159,7 +154,9 @@ const Profile = () => {
           <Label>Phone</Label>
           <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
         </div>
-        <Button type="submit" disabled={loading}>{loading ? "Saving..." : "Save Changes"}</Button>
+        <Button type="submit" disabled={loading} className="w-full">
+          {loading ? "Saving..." : "Save Changes"}
+        </Button>
       </form>
 
       {/* Crop Dialog */}
