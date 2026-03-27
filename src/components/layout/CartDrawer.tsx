@@ -35,7 +35,7 @@ const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{item.product?.name}</p>
-                    <p className="text-sm text-muted-foreground">৳{item.product?.price?.toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground font-normal">৳{item.product?.price?.toLocaleString()}</p>
                     <div className="flex items-center gap-2 mt-2">
                       <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="p-1">
                         <Minus className="h-3 w-3" />
