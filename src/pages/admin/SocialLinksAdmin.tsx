@@ -89,19 +89,19 @@ const SocialLinksAdmin = () => {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl mb-1">Social Links</h1>
-          <p className="text-sm text-muted-foreground">Manage your social media links shown on the website</p>
+          <p className="text-muted-foreground font-normal text-base">Manage your social media links shown on the website</p>
         </div>
-        <Button onClick={openNew}><Plus className="h-4 w-4 mr-2" />Add Link</Button>
+        <Button onClick={openNew} className="text-sm"><Plus className="h-4 w-4 mr-2" />Add Link</Button>
       </div>
 
       <div className="border border-border">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Platform</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">URL</th>
-              <th className="text-center p-3 font-medium text-xs uppercase tracking-wide">Active</th>
-              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide w-24">Actions</th>
+              <th className="text-left p-3 font-medium uppercase tracking-wide text-sm">Platform</th>
+              <th className="text-left p-3 font-medium uppercase tracking-wide text-sm">URL</th>
+              <th className="text-center p-3 font-medium uppercase tracking-wide text-sm">Active</th>
+              <th className="text-right p-3 font-medium uppercase tracking-wide w-24 text-sm">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -124,7 +124,7 @@ const SocialLinksAdmin = () => {
               </tr>
             ))}
             {links.length === 0 && (
-              <tr><td colSpan={4} className="p-6 text-center text-muted-foreground text-sm">No social links yet. Add one above.</td></tr>
+              <tr><td colSpan={4} className="p-6 text-center text-muted-foreground text-xl">No social links yet. Add one above.</td></tr>
             )}
           </tbody>
         </table>
