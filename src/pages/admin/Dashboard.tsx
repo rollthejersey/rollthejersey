@@ -42,7 +42,7 @@ const Dashboard = () => {
       <h1 className="text-2xl mb-1">Overview</h1>
       <p className="text-muted-foreground mb-8 text-base font-normal">Your store at a glance</p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 mb-10">
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
