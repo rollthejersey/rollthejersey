@@ -141,7 +141,7 @@ const ImageUpload = ({ value, onChange, label }: ImageUploadProps) => {
       {/* Preview */}
       {value && (
         <div className="relative border border-border">
-          <img src={value} alt="Preview" className="w-full max-h-40 object-contain bg-secondary/30" />
+          <img src={value} alt="Preview" className="w-full max-h-40 object-contain" style={{ backgroundImage: 'repeating-conic-gradient(hsl(var(--muted)) 0% 25%, transparent 0% 50%)', backgroundSize: '16px 16px' }} />
         </div>
       )}
 
