@@ -33,7 +33,7 @@ const Checkout = () => {
         })),
       });
       await clearCart();
-      toast({ title: "Order placed!", description: "Your order has been confirmed." });
+      toast({ title: "Order placed!", description: "Your order has been placed. We will contact you within 24 hours." });
       navigate("/account/orders");
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });

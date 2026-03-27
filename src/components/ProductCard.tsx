@@ -3,6 +3,7 @@ import { Heart, ShoppingBag } from "lucide-react";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
+import { useToast } from "@/hooks/use-toast";
 
 interface ProductCardProps {
   id: string;
@@ -18,7 +19,30 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image }: Prod
   const { user } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
+  const { toast } = useToast();
   const wishlisted = user ? isInWishlist(id) : false;
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!user) {
+      toast({ title: "Please sign in", description: "You need to sign in to add items to your bag." });
+      return;
+    }
+    addToCart.mutate({ productId: id }, {
+      onSuccess: () => toast({ title: "Added to bag!", description: `${name} has been added to your bag.` }),
+    });
+  };
+
+  const handleToggleWishlist = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!user) {
+      toast({ title: "Please sign in", description: "You need to sign in to save items." });
+      return;
+    }
+    toggleWishlist.mutate(id, {
+      onSuccess: () => toast({ title: wishlisted ? "Removed from wishlist" : "Added to wishlist!", description: wishlisted ? `${name} removed.` : `${name} saved to your wishlist.` }),
+    });
+  };
 
   return (
     <div className="group relative">
@@ -45,21 +69,15 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image }: Prod
         </div>
       </Link>
       <div className="absolute top-2 right-2 md:top-3 md:right-3 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-        {user && (
-          <button
-            onClick={(e) => { e.preventDefault(); toggleWishlist.mutate(id); }}
-            className="p-1.5 md:p-2 bg-background/80 backdrop-blur-sm"
-            aria-label="Toggle wishlist"
-          >
-            <Heart className={`h-3.5 w-3.5 md:h-4 md:w-4 ${wishlisted ? "fill-foreground" : ""}`} />
-          </button>
-        )}
         <button
-          onClick={(e) => {
-            e.preventDefault();
-            if (!user) return;
-            addToCart.mutate({ productId: id });
-          }}
+          onClick={handleToggleWishlist}
+          className="p-1.5 md:p-2 bg-background/80 backdrop-blur-sm"
+          aria-label="Toggle wishlist"
+        >
+          <Heart className={`h-3.5 w-3.5 md:h-4 md:w-4 ${wishlisted ? "fill-foreground" : ""}`} />
+        </button>
+        <button
+          onClick={handleAddToCart}
           className="p-1.5 md:p-2 bg-background/80 backdrop-blur-sm"
           aria-label="Add to bag"
         >
