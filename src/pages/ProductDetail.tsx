@@ -49,7 +49,7 @@ const ProductDetail = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
-      <p className="text-muted-foreground uppercase tracking-wide mb-6 font-normal text-sm">
+      <p className="text-xs text-muted-foreground uppercase tracking-wide mb-6 font-normal">
         <Link to="/" className="hover:text-foreground">Home</Link>
         {product.category && (
           <> / <Link to={`/category/${product.category.slug}`} className="hover:text-foreground">{product.category.name}</Link></>
@@ -81,13 +81,13 @@ const ProductDetail = () => {
         {/* Info Panel */}
         <div className="space-y-6">
           {product.brand && (
-            <p className="text-muted-foreground uppercase tracking-widest text-sm font-normal">{product.brand}</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-widest font-normal">{product.brand}</p>
           )}
           <h1 className="text-2xl md:text-3xl">{product.name}</h1>
           <div className="flex items-center gap-3">
             <span className="text-xl font-medium">৳{product.price.toLocaleString()}</span>
             {product.compare_price && product.compare_price > product.price && (
-              <span className="text-lg font-light text-muted-foreground line-through">
+              <span className="text-lg text-muted-foreground line-through font-normal">
                 ৳{product.compare_price.toLocaleString()}
               </span>
             )}
