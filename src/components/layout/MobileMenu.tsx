@@ -23,7 +23,7 @@ const MobileMenu = ({ open, onClose, categories }: MobileMenuProps) => {
               key={cat.slug}
               to={`/category/${cat.slug}`}
               onClick={onClose}
-              className="text-sm font-light tracking-wide py-2 border-b border-border hover:text-muted-foreground transition-colors"
+              className="text-sm tracking-wide py-2 border-b border-border hover:text-muted-foreground transition-colors font-normal"
             >
               {cat.name}
             </Link>
@@ -31,10 +31,10 @@ const MobileMenu = ({ open, onClose, categories }: MobileMenuProps) => {
           <div className="mt-4 pt-4 border-t border-border flex flex-col gap-3">
             {user ? (
               <>
-                <Link to="/account/profile" onClick={onClose} className="text-sm font-light">My Account</Link>
-                <Link to="/account/orders" onClick={onClose} className="text-sm font-light">Orders</Link>
-                <Link to="/account/wishlist" onClick={onClose} className="text-sm font-light">Wishlist</Link>
-                <button onClick={() => { signOut(); onClose(); }} className="text-sm font-light text-left text-destructive">
+                <Link to="/account/profile" onClick={onClose} className="text-sm font-normal">My Account</Link>
+                <Link to="/account/orders" onClick={onClose} className="text-sm font-normal">Orders</Link>
+                <Link to="/account/wishlist" onClick={onClose} className="text-sm font-normal">Wishlist</Link>
+                <button onClick={() => { signOut(); onClose(); }} className="text-sm text-left text-destructive font-normal">
                   Sign Out
                 </button>
               </>
