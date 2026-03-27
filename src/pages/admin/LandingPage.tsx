@@ -38,20 +38,13 @@ const AdminLandingPage = () => {
   }, [configs]);
 
   const saveConfig = async (key: string, value: any) => {
-    // Try update first, if no rows affected then insert
-    const { error: updateError, count } = await (supabase as any)
+    const { error } = await (supabase as any)
       .from("site_config")
-      .update({ value, updated_at: new Date().toISOString() })
-      .eq("key", key);
+      .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: "key" });
     
-    if (updateError && updateError.code !== "PGRST116") {
-      // If key doesn't exist yet, insert it
-      const { error: insertError } = await (supabase as any)
-        .from("site_config")
-        .insert({ key, value, updated_at: new Date().toISOString() });
-      if (insertError) { toast({ title: "Error", description: insertError.message, variant: "destructive" }); return; }
-    } else if (updateError) {
-      toast({ title: "Error", description: updateError.message, variant: "destructive" }); return;
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+      return;
     }
     
     toast({ title: "Saved!" });
