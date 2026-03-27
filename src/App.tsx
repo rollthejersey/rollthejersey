@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import MainLayout from "@/components/layout/MainLayout";
+import RouteLoadingBar from "@/components/layout/RouteLoadingBar";
 
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
