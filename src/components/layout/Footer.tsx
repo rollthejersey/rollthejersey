@@ -101,7 +101,7 @@ const Footer = () => {
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div>
               <h4 className="text-sm uppercase tracking-widest font-medium text-background mb-1">Newsletter</h4>
-              <p className="text-background/50 text-xs font-normal">Subscribe for exclusive deals and new arrivals</p>
+              <p className="text-background/50 font-normal text-base">Subscribe for exclusive deals and new arrivals</p>
             </div>
             <form onSubmit={handleSubscribe} className="flex gap-2 w-full md:w-auto">
               <Input
