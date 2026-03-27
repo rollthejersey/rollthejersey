@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { Heart } from "lucide-react";
+import { Heart, ShoppingBag } from "lucide-react";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCart } from "@/hooks/useCart";
 
 interface ProductCardProps {
   id: string;
@@ -16,6 +17,7 @@ interface ProductCardProps {
 const ProductCard = ({ id, name, slug, brand, price, comparePrice, image }: ProductCardProps) => {
   const { user } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const { addToCart } = useCart();
   const wishlisted = user ? isInWishlist(id) : false;
 
   return (
@@ -29,28 +31,41 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image }: Prod
             loading="lazy"
           />
         </div>
-        <div className="mt-3 space-y-1">
-          {brand && <p className="text-muted-foreground uppercase tracking-wide font-normal text-sm">{brand}</p>}
-          <p className="font-medium leading-snug text-base">{name}</p>
-          <div className="flex items-center gap-2">
-            <span className="font-medium text-base">৳{price.toLocaleString()}</span>
+        <div className="mt-2 md:mt-3 space-y-0.5 md:space-y-1">
+          {brand && <p className="text-muted-foreground uppercase tracking-wide font-normal text-xs md:text-sm">{brand}</p>}
+          <p className="font-medium leading-snug text-xs md:text-base line-clamp-2">{name}</p>
+          <div className="flex items-center gap-1 md:gap-2">
+            <span className="font-medium text-xs md:text-base">৳{price.toLocaleString()}</span>
             {comparePrice && comparePrice > price && (
-              <span className="text-muted-foreground line-through text-base font-normal">
+              <span className="text-muted-foreground line-through text-xs md:text-base font-normal">
                 ৳{comparePrice.toLocaleString()}
               </span>
             )}
           </div>
         </div>
       </Link>
-      {user && (
+      <div className="absolute top-2 right-2 md:top-3 md:right-3 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+        {user && (
+          <button
+            onClick={(e) => { e.preventDefault(); toggleWishlist.mutate(id); }}
+            className="p-1.5 md:p-2 bg-background/80 backdrop-blur-sm"
+            aria-label="Toggle wishlist"
+          >
+            <Heart className={`h-3.5 w-3.5 md:h-4 md:w-4 ${wishlisted ? "fill-foreground" : ""}`} />
+          </button>
+        )}
         <button
-          onClick={(e) => { e.preventDefault(); toggleWishlist.mutate(id); }}
-          className="absolute top-3 right-3 p-2 bg-background/80 backdrop-blur-sm transition-opacity duration-200 opacity-0 group-hover:opacity-100"
-          aria-label="Toggle wishlist"
+          onClick={(e) => {
+            e.preventDefault();
+            if (!user) return;
+            addToCart.mutate({ productId: id });
+          }}
+          className="p-1.5 md:p-2 bg-background/80 backdrop-blur-sm"
+          aria-label="Add to bag"
         >
-          <Heart className={`h-4 w-4 ${wishlisted ? "fill-foreground" : ""}`} />
+          <ShoppingBag className="h-3.5 w-3.5 md:h-4 md:w-4" />
         </button>
-      )}
+      </div>
     </div>
   );
 };
