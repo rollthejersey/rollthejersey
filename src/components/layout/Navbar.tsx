@@ -11,10 +11,12 @@ import { useSiteConfig } from "@/hooks/useSiteConfig";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const fallbackLinks = [
-  { label: "Football", url: "/category/football" },
-  { label: "Cricket", url: "/category/cricket" },
-  { label: "Basketball", url: "/category/basketball" },
-  { label: "Retro", url: "/category/retro" },
+  { label: "Home", url: "/" },
+  { label: "Shop by Category", url: "/category/football" },
+  { label: "Offers", url: "/category/football" },
+  { label: "New Arrivals", url: "/category/football" },
+  { label: "Best Seller", url: "/category/football" },
+  { label: "Contact Us", url: "/pages/contact" },
 ];
 
 const Navbar = () => {
