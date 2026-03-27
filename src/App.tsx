@@ -49,6 +49,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <RouteLoadingBar />
           <Routes>
             {/* Auth (no layout) */}
             <Route path="/auth" element={<Auth />} />
