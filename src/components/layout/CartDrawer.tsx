@@ -58,7 +58,7 @@ const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
         {cartItems.length > 0 && (
           <div className="border-t border-border p-6 space-y-4">
             <div className="flex justify-between text-sm">
-              <span className="font-light">Subtotal</span>
+              <span className="font-normal">Subtotal</span>
               <span className="font-medium">৳{cartTotal.toLocaleString()}</span>
             </div>
             <Link to={user ? "/checkout" : "/auth"} onClick={onClose}>
