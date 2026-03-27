@@ -94,7 +94,7 @@ const ProductDetail = () => {
           </div>
 
           {/* Quantity */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 font-normal">
             <span className="text-sm uppercase tracking-wide">Quantity</span>
             <div className="flex items-center border border-border">
               <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-3 py-2">
