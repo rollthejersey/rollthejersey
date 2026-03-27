@@ -98,10 +98,10 @@ const SocialLinksAdmin = () => {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Platform</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">URL</th>
-              <th className="text-center p-3 font-medium text-xs uppercase tracking-wide">Active</th>
-              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide w-24">Actions</th>
+              <th className="text-left p-3 font-medium uppercase tracking-wide text-sm">Platform</th>
+              <th className="text-left p-3 font-medium uppercase tracking-wide text-sm">URL</th>
+              <th className="text-center p-3 font-medium uppercase tracking-wide text-sm">Active</th>
+              <th className="text-right p-3 font-medium uppercase tracking-wide w-24 text-sm">Actions</th>
             </tr>
           </thead>
           <tbody>
