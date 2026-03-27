@@ -49,7 +49,7 @@ const ProductDetail = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
-      <p className="text-xs text-muted-foreground uppercase tracking-wide mb-6">
+      <p className="text-muted-foreground uppercase tracking-wide mb-6 font-normal text-sm">
         <Link to="/" className="hover:text-foreground">Home</Link>
         {product.category && (
           <> / <Link to={`/category/${product.category.slug}`} className="hover:text-foreground">{product.category.name}</Link></>
