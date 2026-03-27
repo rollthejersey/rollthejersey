@@ -49,7 +49,7 @@ const ProductDetail = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
-      <p className="text-xs text-muted-foreground uppercase tracking-wide mb-6">
+      <p className="text-muted-foreground uppercase tracking-wide mb-6 font-normal text-sm">
         <Link to="/" className="hover:text-foreground">Home</Link>
         {product.category && (
           <> / <Link to={`/category/${product.category.slug}`} className="hover:text-foreground">{product.category.name}</Link></>
@@ -81,7 +81,7 @@ const ProductDetail = () => {
         {/* Info Panel */}
         <div className="space-y-6">
           {product.brand && (
-            <p className="text-xs text-muted-foreground uppercase tracking-widest">{product.brand}</p>
+            <p className="text-muted-foreground uppercase tracking-widest text-sm font-normal">{product.brand}</p>
           )}
           <h1 className="text-2xl md:text-3xl">{product.name}</h1>
           <div className="flex items-center gap-3">
@@ -94,7 +94,7 @@ const ProductDetail = () => {
           </div>
 
           {/* Quantity */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 font-normal">
             <span className="text-sm uppercase tracking-wide">Quantity</span>
             <div className="flex items-center border border-border">
               <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-3 py-2">
