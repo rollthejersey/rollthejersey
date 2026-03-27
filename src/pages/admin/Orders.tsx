@@ -169,19 +169,19 @@ const AdminOrders = () => {
           <tbody>
             {filtered.map((o: any) => (
               <tr key={o.id} className="border-b border-border last:border-0">
-                <td className="p-3 font-mono text-xs">{o.id.slice(0, 8)}</td>
-                <td className="p-3">{o.profile?.full_name ?? "—"}</td>
-                <td className="p-3 text-muted-foreground">{o.profile?.phone ?? "—"}</td>
-                <td className="p-3 text-muted-foreground text-xs max-w-[150px] truncate">{formatAddress(o.shipping_address)}</td>
-                <td className="p-3">
+                <td className="p-3 font-mono text-xs font-normal">{o.id.slice(0, 8)}</td>
+                <td className="p-3 font-normal">{o.profile?.full_name ?? "—"}</td>
+                <td className="p-3 text-muted-foreground font-normal">{o.profile?.phone ?? "—"}</td>
+                <td className="p-3 text-muted-foreground text-xs max-w-[150px] truncate font-normal">{formatAddress(o.shipping_address)}</td>
+                <td className="p-3 font-normal">
                   <Select value={o.status} onValueChange={(v) => updateStatus(o.id, v)}>
                     <SelectTrigger className="w-[130px] h-8 text-xs"><SelectValue /></SelectTrigger>
                     <SelectContent>{statuses.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
                 </td>
-                <td className="p-3 text-right">৳{Number(o.total).toLocaleString()}</td>
-                <td className="p-3 text-right text-muted-foreground">{format(new Date(o.created_at), "PP")}</td>
-                <td className="p-3 text-right">
+                <td className="p-3 text-right font-normal">৳{Number(o.total).toLocaleString()}</td>
+                <td className="p-3 text-right text-muted-foreground font-normal">{format(new Date(o.created_at), "PP")}</td>
+                <td className="p-3 text-right font-normal">
                   <button onClick={() => setViewing(o)} aria-label="View order"><Eye className="h-4 w-4 inline" /></button>
                 </td>
               </tr>
