@@ -38,6 +38,8 @@ import AdminChatbot from "./pages/admin/ChatbotAdmin";
 import AdminEmails from "./pages/admin/EmailsAdmin";
 import AdminSettings from "./pages/admin/SettingsAdmin";
 import AdminNotices from "./pages/admin/Notices";
+import AdminSocialLinks from "./pages/admin/SocialLinksAdmin";
+import AdminProductEdit from "./pages/admin/ProductEdit";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
