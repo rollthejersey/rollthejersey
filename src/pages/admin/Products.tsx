@@ -97,6 +97,7 @@ const AdminProducts = () => {
     e.preventDefault();
     const payload = {
       name: form.name, slug: form.slug || slugify(form.name), brand: form.brand || null,
+      league: form.league || null,
       price: Number(form.price),
       compare_price: form.compare_price ? Number(form.compare_price) : null,
       stock: Number(form.stock), category_id: form.category_id || null, description: form.description || null,
