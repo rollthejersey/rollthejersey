@@ -137,7 +137,7 @@ const AdminLeagues = () => {
                   )}
                 </td>
                 <td className="p-3 font-normal">{l.name}</td>
-                <td className="p-3 text-muted-foreground">{l.slug}</td>
+                <td className="p-3 text-muted-foreground">/leagues/{l.slug}</td>
                 <td className="p-3 text-right">
                   <div className="flex justify-end gap-1">
                     <Button variant="ghost" size="sm" onClick={() => openEdit(l)} aria-label={`Edit ${l.name}`}><Pencil className="h-3.5 w-3.5" /></Button>
@@ -161,7 +161,7 @@ const AdminLeagues = () => {
             </div>
             <div className="space-y-2">
               <Label>Slug <span className="text-muted-foreground text-xs">(auto)</span></Label>
-              <Input value={form.slug} readOnly className="bg-muted/30 cursor-default" tabIndex={-1} aria-label="League slug" />
+              <Input value={`leagues/${form.slug}`} readOnly className="bg-muted/30 cursor-default" tabIndex={-1} aria-label="League slug" />
             </div>
             <ImageUpload label="League Logo" value={form.logo_url} onChange={(url) => setForm({ ...form, logo_url: url })} />
           </div>
