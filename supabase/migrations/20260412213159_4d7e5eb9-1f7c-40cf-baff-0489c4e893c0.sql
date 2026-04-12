@@ -1,0 +1,1 @@
+ALTER TABLE public.static_pages ADD COLUMN map_embed_url text;

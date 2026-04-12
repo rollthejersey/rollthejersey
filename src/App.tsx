@@ -42,6 +42,7 @@ import AdminNotices from "./pages/admin/Notices";
 import AdminSocialLinks from "./pages/admin/SocialLinksAdmin";
 import AdminProductEdit from "./pages/admin/ProductEdit";
 import Shop from "./pages/Shop";
+import StaticPage from "./pages/StaticPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -66,6 +67,7 @@ const App = () => (
             <Route path="/product/:slug" element={<MainLayout><ProductDetail /></MainLayout>} />
             <Route path="/cart" element={<MainLayout><Cart /></MainLayout>} />
             <Route path="/checkout" element={<MainLayout><ProtectedRoute><Checkout /></ProtectedRoute></MainLayout>} />
+            <Route path="/pages/:slug" element={<StaticPage />} />
 
             {/* Account (protected) */}
             <Route path="/account/profile" element={<MainLayout><ProtectedRoute><Profile /></ProtectedRoute></MainLayout>} />

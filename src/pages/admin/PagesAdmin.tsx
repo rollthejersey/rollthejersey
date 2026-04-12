@@ -17,6 +17,7 @@ const defaultForm = {
   title: "", slug: "", content: "", is_published: true,
   language: "en", status: "published",
   meta_title: "", meta_description: "", meta_keywords: "", image_url: "",
+  map_embed_url: "",
 };
 
 const AdminPages = () => {
@@ -61,6 +62,7 @@ const AdminPages = () => {
       status: p.status ?? "published",
       meta_title: p.meta_title ?? "", meta_description: p.meta_description ?? "",
       meta_keywords: p.meta_keywords ?? "", image_url: p.image_url ?? "",
+      map_embed_url: p.map_embed_url ?? "",
     });
     setOpen(true);
   };
@@ -211,6 +213,17 @@ const AdminPages = () => {
 
             {/* Image */}
             <ImageUpload value={form.image_url} onChange={(v) => setForm({ ...form, image_url: v })} label="Page Image" />
+
+            {/* Google Maps Embed */}
+            <div className="border-t border-border pt-4">
+              <h3 className="text-sm font-medium uppercase tracking-widest mb-3">Google Maps Embed</h3>
+              <div><Label>Map Embed URL</Label><Input value={form.map_embed_url} onChange={(e) => setForm({ ...form, map_embed_url: e.target.value })} placeholder="Paste Google Maps embed URL (src from iframe)" /></div>
+              {form.map_embed_url && (
+                <div className="mt-3 border border-border rounded overflow-hidden">
+                  <iframe src={form.map_embed_url} width="100%" height="250" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="Map preview" />
+                </div>
+              )}
+            </div>
 
             {/* SEO Fields */}
             <div className="border-t border-border pt-4">
