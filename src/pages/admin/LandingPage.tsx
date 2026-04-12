@@ -54,7 +54,16 @@ const AdminLandingPage = () => {
   const [cta, setCta] = useState({ title: "", description: "", button_text: "", button_link: "" });
 
   const [toggles, setToggles] = useState<Record<string, boolean>>({
-    hero: true, marquee: true, promos: true, split: true, newsletter: true, cta: true, features: true, leagues: true,
+    hero: true,
+    marquee: true,
+    promos: true,
+    split: true,
+    newsletter: true,
+    cta: true,
+    features: true,
+    leagues: true,
+    customProductSections: true,
+    customSections: true,
   });
 
   const [deleted, setDeleted] = useState<string[]>([]);
@@ -123,6 +132,20 @@ const AdminLandingPage = () => {
   const saveToggles = (t: Record<string, boolean>) => { setToggles(t); save("landing_toggles", t); };
   const toggle = (key: string) => saveToggles({ ...toggles, [key]: !toggles[key] });
 
+  const ensureSectionVisible = (key: string) => {
+    const nextDeleted = deleted.filter((item) => item !== key);
+    const nextOrder = sectionOrder.includes(key) ? sectionOrder : [...sectionOrder, key];
+    const nextToggles = { ...toggles, [key]: true };
+
+    setDeleted(nextDeleted);
+    setSectionOrder(nextOrder);
+    setToggles(nextToggles);
+
+    save("landing_deleted", nextDeleted);
+    save("landing_section_order", nextOrder);
+    save("landing_toggles", nextToggles);
+  };
+
   const confirmDelete = () => {
     if (!deleteTarget) return;
     const newDeleted = [...deleted, deleteTarget.key];
@@ -183,7 +206,9 @@ const AdminLandingPage = () => {
     { key: "marquee", label: "Brand Marquee" },
     { key: "leagues", label: "League Categories" },
     { key: "promos", label: "Promo Banners" },
+    { key: "customProductSections", label: "Custom Product Sections" },
     { key: "split", label: "Split Promo" },
+    { key: "customSections", label: "Custom Sections" },
     { key: "features", label: "Feature Strip" },
     { key: "newsletter", label: "Newsletter" },
     { key: "cta", label: "CTA Banner" },
@@ -203,7 +228,7 @@ const AdminLandingPage = () => {
               <div key={b.key} className="flex items-center justify-between p-3 border border-border transition-all duration-200 hover:bg-secondary/30">
                 <span className="text-sm font-normal">{b.label}</span>
                 <div className="flex items-center gap-2">
-                  <Switch checked={toggles[b.key] !== false} onCheckedChange={() => toggle(b.key)} aria-label={`Toggle ${b.label}`} />
+                  <Switch checked={toggles[b.key] === true} onCheckedChange={() => toggle(b.key)} aria-label={`Toggle ${b.label}`} />
                   <button onClick={() => setDeleteTarget({ key: b.key, label: b.label })} className="text-destructive hover:text-destructive/80 transition-colors" aria-label={`Delete ${b.label}`}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -352,7 +377,14 @@ const AdminLandingPage = () => {
               ))}
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={addCustomProductSection}><Plus className="h-3 w-3 mr-1" />Add Product Section</Button>
-                <Button onClick={() => save("landing_custom_product_sections", customProductSections)}><Save className="h-4 w-4 mr-2" />Save Custom Product Sections</Button>
+                  <Button
+                    onClick={() => {
+                      ensureSectionVisible("customProductSections");
+                      save("landing_custom_product_sections", customProductSections);
+                    }}
+                  >
+                    <Save className="h-4 w-4 mr-2" />Save Custom Product Sections
+                  </Button>
               </div>
             </AccordionContent>
           </AccordionItem>
@@ -450,7 +482,14 @@ const AdminLandingPage = () => {
               ))}
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={addCustomSection}><Plus className="h-3 w-3 mr-1" />Add Custom Section</Button>
-                <Button onClick={() => save("landing_custom_sections", customSections)}><Save className="h-4 w-4 mr-2" />Save Custom Sections</Button>
+                <Button
+                  onClick={() => {
+                    ensureSectionVisible("customSections");
+                    save("landing_custom_sections", customSections);
+                  }}
+                >
+                  <Save className="h-4 w-4 mr-2" />Save Custom Sections
+                </Button>
               </div>
             </AccordionContent>
           </AccordionItem>
