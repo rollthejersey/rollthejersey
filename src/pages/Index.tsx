@@ -25,7 +25,7 @@ const Index = () => {
   const deleted = cfg?.deleted ?? [];
   const order = cfg?.sectionOrder ?? DEFAULT_ORDER;
 
-  const show = (key: string) => !deleted.includes(key) && toggles[key] !== false;
+  const show = (key: string) => !deleted.includes(key) && toggles[key] === true;
 
   const customSections = (cfg?.customSections ?? []).filter((s: any) => s.enabled);
   const customProductSections = (cfg?.customProductSections ?? []).filter((s: any) => s.enabled);
