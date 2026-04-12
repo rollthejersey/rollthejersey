@@ -343,17 +343,22 @@ const AdminLandingPage = () => {
             <AccordionItem value="leagues" className="border border-border px-4">
               <AccordionTrigger className="text-sm font-medium">League Categories</AccordionTrigger>
               <AccordionContent className="space-y-4 pt-2">
-                {leagues.map((league, i) => (
-                  <div key={i} className="border border-border p-4 space-y-3">
+              {leagues.map((league, i) => (
+                  <div key={i} className="border border-border p-4 space-y-3 animate-fade-in">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2"><GripVertical className="h-4 w-4 text-muted-foreground" /><span className="text-sm font-medium">League {i + 1}</span></div>
+                      <div className="flex items-center gap-2">
+                        <div className="flex flex-col gap-0.5">
+                          <button onClick={() => moveLeague(i, "up")} disabled={i === 0} className="p-0.5 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label="Move up"><ArrowUp className="h-3 w-3" /></button>
+                          <button onClick={() => moveLeague(i, "down")} disabled={i === leagues.length - 1} className="p-0.5 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label="Move down"><ArrowDown className="h-3 w-3" /></button>
+                        </div>
+                        <span className="text-sm font-medium">League {i + 1}</span>
+                      </div>
                       <Button variant="ghost" size="sm" onClick={() => removeLeague(i)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
-                      <div><Label>Name</Label><Input value={league.name} onChange={(e) => updateLeague(i, "name", e.target.value)} /></div>
-                      <div><Label>Subtitle</Label><Input value={league.subtitle ?? ""} onChange={(e) => updateLeague(i, "subtitle", e.target.value)} /></div>
+                      <div><Label>Name</Label><Input value={league.name} onChange={(e) => updateLeague(i, "name", e.target.value)} aria-label="League name" /></div>
+                      <div><Label>Link Slug</Label><Input value={league.slug} onChange={(e) => updateLeague(i, "slug", e.target.value)} placeholder="premier-league" aria-label="League slug" /></div>
                     </div>
-                    <div><Label>Link Slug</Label><Input value={league.slug} onChange={(e) => updateLeague(i, "slug", e.target.value)} placeholder="premier-league" /></div>
                     <ImageUpload label="League Logo" value={league.logo} onChange={(url) => updateLeague(i, "logo", url)} />
                   </div>
                 ))}
