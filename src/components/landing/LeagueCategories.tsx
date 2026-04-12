@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface League {
   id: string;
@@ -26,84 +25,39 @@ const LeagueCategories = () => {
     },
   });
 
-  const [current, setCurrent] = useState(0);
-  const touchStart = useRef(0);
-
-  const showCarousel = leagues.length > 6;
-  const pageSize = 6;
-  const totalPages = Math.max(1, Math.ceil(leagues.length / pageSize));
-
-  const next = useCallback(() => setCurrent((p) => (p + 1) % totalPages), [totalPages]);
-  const prev = useCallback(() => setCurrent((p) => (p - 1 + totalPages) % totalPages), [totalPages]);
-
-  useEffect(() => {
-    if (!showCarousel) return;
-    const id = setInterval(next, 5000);
-    return () => clearInterval(id);
-  }, [showCarousel, next]);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   if (leagues.length === 0) return null;
 
-  const handleTouchStart = (e: React.TouchEvent) => { touchStart.current = e.touches[0].clientX; };
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    const diff = touchStart.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 50) diff > 0 ? next() : prev();
-  };
-
-  const visibleLeagues = showCarousel
-    ? leagues.slice(current * pageSize, current * pageSize + pageSize)
-    : leagues;
-
   return (
-    <section className="py-12 md:py-16">
+    <section className="py-10 md:py-14">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-8 md:mb-10">
-          <p className="uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal text-[clamp(0.65rem,1vw,0.85rem)]">Browse</p>
-          <h2 className="text-[clamp(1.25rem,3vw,2.25rem)]">Shop Your Favorite League</h2>
+        <div className="text-center mb-6 md:mb-8">
+          <p className="uppercase tracking-[0.3em] text-muted-foreground mb-1.5 font-normal text-[clamp(0.6rem,0.9vw,0.8rem)]">Browse</p>
+          <h2 className="text-[clamp(1.1rem,2.5vw,2rem)]">Shop Your Favorite League</h2>
         </div>
 
-        <div className="relative">
-          {showCarousel && (
-            <>
-              <button onClick={prev} className="absolute -left-4 top-1/2 -translate-y-1/2 z-10 p-2 bg-background border border-border hover:bg-secondary transition-colors" aria-label="Previous leagues">
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button onClick={next} className="absolute -right-4 top-1/2 -translate-y-1/2 z-10 p-2 bg-background border border-border hover:bg-secondary transition-colors" aria-label="Next leagues">
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </>
-          )}
-
-          <div
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-            className="flex flex-wrap justify-center gap-6 md:gap-10 transition-opacity duration-300"
-          >
-            {visibleLeagues.map((league) => (
-              <Link
-                key={league.id}
-                to={league.slug ? `/category/${league.slug}` : "#"}
-                className="group flex flex-col items-center gap-3"
-              >
-                <div className="w-28 h-28 md:w-32 md:h-32 mx-auto rounded-full border-2 border-foreground/20 overflow-hidden transition-all duration-200 group-hover:border-foreground/40">
-                  {league.logo_url ? (
-                    <img src={league.logo_url} alt={league.name} className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" loading="lazy" />
-                  ) : (
-                    <div className="w-full h-full bg-muted/50 flex items-center justify-center text-muted-foreground text-xs">No Logo</div>
-                  )}
-                </div>
-                <span className="text-[11px] md:text-xs uppercase tracking-[0.15em] font-normal text-center leading-tight text-foreground">{league.name}</span>
-              </Link>
-            ))}
-          </div>
-
-          {showCarousel && totalPages > 1 && (
-            <div className="flex justify-center gap-2 mt-6">
-              {Array.from({ length: totalPages }).map((_, i) => (
-                <button key={i} onClick={() => setCurrent(i)} className={`w-2 h-2 transition-all duration-200 ${i === current ? "bg-foreground w-6" : "bg-muted-foreground/40"}`} aria-label={`Go to page ${i + 1}`} />
-              ))}
-            </div>
-          )}
+        <div
+          ref={scrollRef}
+          className="flex gap-5 md:gap-8 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2 -mx-4 px-4"
+          style={{ WebkitOverflowScrolling: "touch" }}
+        >
+          {leagues.map((league) => (
+            <Link
+              key={league.id}
+              to={league.slug ? `/category/${league.slug}` : "#"}
+              className="group flex flex-col items-center gap-2 snap-start shrink-0"
+            >
+              <div className="w-20 h-20 md:w-28 md:h-28 mx-auto rounded-full border-2 border-foreground/20 overflow-hidden transition-all duration-200 group-hover:border-foreground/40">
+                {league.logo_url ? (
+                  <img src={league.logo_url} alt={league.name} className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" loading="lazy" />
+                ) : (
+                  <div className="w-full h-full bg-muted/50 flex items-center justify-center text-muted-foreground text-xs">No Logo</div>
+                )}
+              </div>
+              <span className="text-[9px] md:text-xs uppercase tracking-[0.1em] font-normal text-center leading-tight text-foreground max-w-[5rem] md:max-w-[7rem]">{league.name}</span>
+            </Link>
+          ))}
         </div>
       </div>
     </section>
