@@ -77,7 +77,7 @@ const LeagueCategories = () => {
           <div
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="grid grid-cols-3 md:grid-cols-6 gap-4 md:gap-6 transition-opacity duration-300"
+            className="flex flex-wrap justify-center gap-6 md:gap-10 transition-opacity duration-300"
           >
             {visibleLeagues.map((league) => (
               <Link
