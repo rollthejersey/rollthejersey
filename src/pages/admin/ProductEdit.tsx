@@ -180,7 +180,7 @@ const ProductEdit = () => {
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label>League</Label>
-              <Select value={form.league} onValueChange={(v) => setForm({ ...form, league: v === "__none__" ? "" : v })}>
+              <Select value={form.league || "__none__"} onValueChange={(v) => setForm({ ...form, league: v === "__none__" ? "" : v })}>
                 <SelectTrigger aria-label="Select league"><SelectValue placeholder="Select league" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">No league</SelectItem>
