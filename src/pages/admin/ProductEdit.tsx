@@ -102,10 +102,11 @@ const ProductEdit = () => {
 
   const handleSave = async () => {
     setSaving(true);
-    const payload = {
+    const payload: Record<string, any> = {
       name: form.name, slug: form.slug || slugify(form.name), brand: form.brand || null,
       price: Number(form.price), compare_price: form.compare_price ? Number(form.compare_price) : null,
       stock: Number(form.stock), category_id: form.category_id || null,
+      league: form.league || null,
       description: form.description || null, is_active: form.is_active,
       images: form.images.filter(Boolean),
     };
