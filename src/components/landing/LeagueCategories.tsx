@@ -85,11 +85,11 @@ const LeagueCategories = () => {
                 to={league.slug ? `/category/${league.slug}` : "#"}
                 className="group flex flex-col items-center gap-3"
               >
-                <div className="w-full aspect-square border border-border bg-secondary/50 hover:bg-secondary/80 flex items-center justify-center p-4 md:p-5 transition-all duration-200 group-hover:border-foreground/20">
+                <div className="w-full aspect-square border border-border overflow-hidden transition-all duration-200 group-hover:border-foreground/20">
                   {league.logo_url ? (
-                    <img src={league.logo_url} alt={league.name} className="w-16 h-16 md:w-20 md:h-20 object-contain transition-transform duration-200 group-hover:scale-110" loading="lazy" />
+                    <img src={league.logo_url} alt={league.name} className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" loading="lazy" />
                   ) : (
-                    <div className="w-16 h-16 md:w-20 md:h-20 bg-muted/50 flex items-center justify-center text-muted-foreground text-xs">No Logo</div>
+                    <div className="w-full h-full bg-muted/50 flex items-center justify-center text-muted-foreground text-xs">No Logo</div>
                   )}
                 </div>
                 <span className="text-[11px] md:text-xs uppercase tracking-[0.15em] font-normal text-center leading-tight text-foreground">{league.name}</span>
