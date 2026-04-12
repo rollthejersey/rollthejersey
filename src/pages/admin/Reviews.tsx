@@ -3,6 +3,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -10,7 +14,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { format } from "date-fns";
 import { Star, Eye, Check, X, Pencil, Trash2, Flag } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { Badge } from "@/components/ui/badge";
 
 const AdminReviews = () => {
   const qc = useQueryClient();
@@ -20,6 +23,7 @@ const AdminReviews = () => {
   const [editBody, setEditBody] = useState("");
   const [modNote, setModNote] = useState("");
   const [filter, setFilter] = useState("all");
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
   const { data: reviews = [] } = useQuery({
     queryKey: ["admin-reviews"],
@@ -44,11 +48,12 @@ const AdminReviews = () => {
     qc.invalidateQueries({ queryKey: ["admin-reviews"] });
   };
 
-  const deleteReview = async (id: string) => {
-    if (!confirm("Delete this review permanently?")) return;
-    await (supabase as any).from("reviews").delete().eq("id", id);
+  const confirmDeleteReview = async () => {
+    if (!deleteTarget) return;
+    await (supabase as any).from("reviews").delete().eq("id", deleteTarget);
     toast({ title: "Review deleted" });
     qc.invalidateQueries({ queryKey: ["admin-reviews"] });
+    setDeleteTarget(null);
   };
 
   const handleSaveEdit = () => {
@@ -121,7 +126,7 @@ const AdminReviews = () => {
                     <button onClick={() => updateReview(r.id, { status: "approved", flagged: false })} aria-label="Approve"><Check className="h-4 w-4 text-green-600" /></button>
                     <button onClick={() => updateReview(r.id, { status: "rejected" })} aria-label="Reject"><X className="h-4 w-4 text-red-600" /></button>
                     <button onClick={() => { setEditing(r); setEditBody(r.body ?? ""); setModNote(r.moderator_note ?? ""); }} aria-label="Edit"><Pencil className="h-4 w-4" /></button>
-                    <button onClick={() => deleteReview(r.id)} aria-label="Delete"><Trash2 className="h-4 w-4 text-destructive" /></button>
+                    <button onClick={() => setDeleteTarget(r.id)} aria-label="Delete"><Trash2 className="h-4 w-4 text-destructive" /></button>
                   </div>
                 </td>
               </tr>
@@ -189,6 +194,24 @@ const AdminReviews = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(v) => !v && setDeleteTarget(null)}>
+        <AlertDialogContent className="animate-scale-in">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to delete this review?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove the review. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDeleteReview} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Yes, Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 };
