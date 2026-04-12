@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import ImageUpload from "@/components/admin/ImageUpload";
+import MultiImageUpload from "@/components/admin/MultiImageUpload";
 import { useCategories } from "@/hooks/useProducts";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
@@ -51,14 +51,6 @@ const ProductEdit = () => {
       });
     }
   }, [product]);
-
-  const addImage = () => setForm({ ...form, images: [...form.images, ""] });
-  const updateImage = (i: number, val: string) => {
-    const imgs = [...form.images]; imgs[i] = val; setForm({ ...form, images: imgs });
-  };
-  const removeImage = (i: number) => {
-    setForm({ ...form, images: form.images.filter((_, idx) => idx !== i) });
-  };
 
   const addSize = () => {
     if (sizeInput.trim()) {
@@ -139,7 +131,7 @@ const ProductEdit = () => {
               {sizes.map((s, i) => (
                 <span key={i} className="flex items-center gap-1 border border-border px-3 py-1 text-sm">
                   {s}
-                  <button onClick={() => removeSize(i)} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-3 w-3" /></button>
+                  <button onClick={() => removeSize(i)} className="text-muted-foreground hover:text-destructive" aria-label={`Remove size ${s}`}><Trash2 className="h-3 w-3" /></button>
                 </span>
               ))}
             </div>
@@ -150,23 +142,19 @@ const ProductEdit = () => {
             </div>
           </div>
 
-          {/* Images with upload & cropper */}
+          {/* Images with Supabase Storage upload */}
           <div className="space-y-3">
             <Label>Product Images</Label>
-            {form.images.map((img, i) => (
-              <div key={i} className="flex items-start gap-3">
-                <div className="flex-1">
-                  <ImageUpload value={img} onChange={(val) => updateImage(i, val)} label={`Image ${i + 1}`} />
-                </div>
-                <Button variant="ghost" size="icon" onClick={() => removeImage(i)} className="mt-8"><Trash2 className="h-4 w-4" /></Button>
-              </div>
-            ))}
-            <Button type="button" variant="outline" onClick={addImage}><Plus className="h-4 w-4 mr-2" />Add Image</Button>
+            <MultiImageUpload
+              value={form.images}
+              onChange={(imgs) => setForm({ ...form, images: imgs })}
+              folder="products"
+            />
           </div>
 
           <div className="flex items-center gap-3">
-            <Switch checked={form.is_active} onCheckedChange={(v) => setForm({ ...form, is_active: v })} />
-            <Label>Active</Label>
+            <Switch checked={form.is_active} onCheckedChange={(v) => setForm({ ...form, is_active: v })} id="active-toggle" />
+            <Label htmlFor="active-toggle">Active</Label>
           </div>
 
           <div className="flex gap-3 pt-4 border-t border-border">

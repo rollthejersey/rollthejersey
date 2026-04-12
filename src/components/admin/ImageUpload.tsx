@@ -1,17 +1,22 @@
 import { useState, useCallback, useRef } from "react";
 import Cropper from "react-easy-crop";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Upload, X, Crop, Square, RectangleHorizontal, Move } from "lucide-react";
+import { Upload, X, Crop, Square, RectangleHorizontal, Move, Loader2 } from "lucide-react";
 
 interface ImageUploadProps {
   value: string;
   onChange: (url: string) => void;
   label?: string;
+  bucket?: string;
+  folder?: string;
 }
 
 type AspectMode = "free" | "square" | "rectangle";
+
+const SUPABASE_URL = "https://efubffrsnjeiqttqxlfd.supabase.co";
 
 const createImage = (url: string): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
@@ -22,20 +27,30 @@ const createImage = (url: string): Promise<HTMLImageElement> =>
     img.src = url;
   });
 
-async function getCroppedImg(imageSrc: string, pixelCrop: { x: number; y: number; width: number; height: number }) {
+async function getCroppedImg(imageSrc: string, pixelCrop: { x: number; y: number; width: number; height: number }): Promise<Blob> {
   const image = await createImage(imageSrc);
   const canvas = document.createElement("canvas");
   canvas.width = pixelCrop.width;
   canvas.height = pixelCrop.height;
   const ctx = canvas.getContext("2d")!;
-  // Clear with transparent background to preserve PNG transparency
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(image, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, pixelCrop.width, pixelCrop.height);
-  // Use PNG to preserve transparency
-  return canvas.toDataURL("image/png");
+  return new Promise((resolve) => canvas.toBlob((b) => resolve(b!), "image/webp", 0.9));
 }
 
-const ImageUpload = ({ value, onChange, label }: ImageUploadProps) => {
+async function uploadToSupabase(file: Blob | File, bucket: string, folder: string): Promise<string> {
+  const ext = file instanceof File ? file.name.split(".").pop() ?? "webp" : "webp";
+  const fileName = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await supabase.storage.from(bucket).upload(fileName, file, {
+    cacheControl: "3600",
+    upsert: false,
+    contentType: file instanceof File ? file.type : "image/webp",
+  });
+  if (error) throw error;
+  return `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${fileName}`;
+}
+
+const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploads" }: ImageUploadProps) => {
   const [cropOpen, setCropOpen] = useState(false);
   const [cropSrc, setCropSrc] = useState("");
   const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -43,6 +58,7 @@ const ImageUpload = ({ value, onChange, label }: ImageUploadProps) => {
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<any>(null);
   const [aspectMode, setAspectMode] = useState<AspectMode>("free");
   const [isDragOver, setIsDragOver] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const aspect = aspectMode === "square" ? 1 : aspectMode === "rectangle" ? 16 / 9 : undefined;
@@ -56,6 +72,8 @@ const ImageUpload = ({ value, onChange, label }: ImageUploadProps) => {
     const reader = new FileReader();
     reader.onload = () => {
       setCropSrc(reader.result as string);
+      setCrop({ x: 0, y: 0 });
+      setZoom(1);
       setCropOpen(true);
     };
     reader.readAsDataURL(file);
@@ -79,22 +97,41 @@ const ImageUpload = ({ value, onChange, label }: ImageUploadProps) => {
 
   const handleSaveCrop = async () => {
     if (!croppedAreaPixels || !cropSrc) return;
+    setUploading(true);
     try {
-      const croppedUrl = await getCroppedImg(cropSrc, croppedAreaPixels);
-      onChange(croppedUrl);
+      const croppedBlob = await getCroppedImg(cropSrc, croppedAreaPixels);
+      const publicUrl = await uploadToSupabase(croppedBlob, bucket, folder);
+      onChange(publicUrl);
       setCropOpen(false);
       setCropSrc("");
-    } catch {
-      // If cropping fails (e.g. CORS), use the original
+    } catch (err: any) {
+      console.error("Upload failed:", err);
+      // Fallback: try uploading original as data URL
       onChange(cropSrc);
       setCropOpen(false);
       setCropSrc("");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleDirectUpload = async (file: File) => {
+    setUploading(true);
+    try {
+      const publicUrl = await uploadToSupabase(file, bucket, folder);
+      onChange(publicUrl);
+    } catch (err: any) {
+      console.error("Direct upload failed:", err);
+    } finally {
+      setUploading(false);
     }
   };
 
   const openCropExisting = () => {
     if (value) {
       setCropSrc(value);
+      setCrop({ x: 0, y: 0 });
+      setZoom(1);
       setCropOpen(true);
     }
   };
@@ -108,15 +145,16 @@ const ImageUpload = ({ value, onChange, label }: ImageUploadProps) => {
         <Input
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Paste image URL or drag & drop below"
+          placeholder="Upload image or paste URL"
           className="flex-1"
+          aria-label={label ? `${label} URL` : "Image URL"}
         />
         {value && (
           <>
-            <Button type="button" variant="outline" size="icon" onClick={openCropExisting} title="Crop">
+            <Button type="button" variant="outline" size="icon" onClick={openCropExisting} title="Crop" aria-label="Crop image">
               <Crop className="h-4 w-4" />
             </Button>
-            <Button type="button" variant="outline" size="icon" onClick={() => onChange("")} title="Remove image">
+            <Button type="button" variant="outline" size="icon" onClick={() => onChange("")} title="Remove image" aria-label="Remove image">
               <X className="h-4 w-4" />
             </Button>
           </>
@@ -129,19 +167,38 @@ const ImageUpload = ({ value, onChange, label }: ImageUploadProps) => {
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onClick={() => inputRef.current?.click()}
-        className={`border-2 border-dashed rounded-none p-4 text-center cursor-pointer transition-colors ${
+        role="button"
+        tabIndex={0}
+        aria-label="Upload image area"
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") inputRef.current?.click(); }}
+        className={`border-2 border-dashed rounded-none p-4 text-center cursor-pointer transition-colors duration-200 ${
           isDragOver ? "border-primary bg-primary/5" : "border-border hover:border-muted-foreground/50"
         }`}
       >
-        <Upload className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
-        <p className="text-xs text-muted-foreground">Drag & drop an image here, or click to browse</p>
-        <input ref={inputRef} type="file" accept="image/*" onChange={handleFileInput} className="hidden" />
+        {uploading ? (
+          <div className="flex items-center justify-center gap-2">
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            <p className="text-xs text-muted-foreground">Uploading...</p>
+          </div>
+        ) : (
+          <>
+            <Upload className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
+            <p className="text-xs text-muted-foreground">Drag & drop an image here, or click to browse</p>
+          </>
+        )}
+        <input ref={inputRef} type="file" accept="image/*" onChange={handleFileInput} className="hidden" aria-hidden="true" />
       </div>
 
       {/* Preview */}
       {value && (
         <div className="relative border border-border">
-          <img src={value} alt="Preview" className="w-full max-h-40 object-contain" style={{ backgroundImage: 'repeating-conic-gradient(hsl(var(--muted)) 0% 25%, transparent 0% 50%)', backgroundSize: '16px 16px' }} />
+          <img
+            src={value}
+            alt="Preview"
+            className="w-full max-h-40 object-contain"
+            loading="lazy"
+            style={{ backgroundImage: 'repeating-conic-gradient(hsl(var(--muted)) 0% 25%, transparent 0% 50%)', backgroundSize: '16px 16px' }}
+          />
         </div>
       )}
 
@@ -151,29 +208,14 @@ const ImageUpload = ({ value, onChange, label }: ImageUploadProps) => {
           <DialogHeader><DialogTitle>Crop Image</DialogTitle></DialogHeader>
 
           {/* Aspect ratio controls */}
-          <div className="flex gap-2 mb-2">
-            <Button
-              type="button"
-              variant={aspectMode === "free" ? "default" : "outline"}
-              size="sm"
-              onClick={() => setAspectMode("free")}
-            >
+          <div className="flex gap-2 mb-2" role="radiogroup" aria-label="Aspect ratio">
+            <Button type="button" variant={aspectMode === "free" ? "default" : "outline"} size="sm" onClick={() => setAspectMode("free")} aria-pressed={aspectMode === "free"}>
               <Move className="h-3 w-3 mr-1" />Free
             </Button>
-            <Button
-              type="button"
-              variant={aspectMode === "square" ? "default" : "outline"}
-              size="sm"
-              onClick={() => setAspectMode("square")}
-            >
+            <Button type="button" variant={aspectMode === "square" ? "default" : "outline"} size="sm" onClick={() => setAspectMode("square")} aria-pressed={aspectMode === "square"}>
               <Square className="h-3 w-3 mr-1" />Square
             </Button>
-            <Button
-              type="button"
-              variant={aspectMode === "rectangle" ? "default" : "outline"}
-              size="sm"
-              onClick={() => setAspectMode("rectangle")}
-            >
+            <Button type="button" variant={aspectMode === "rectangle" ? "default" : "outline"} size="sm" onClick={() => setAspectMode("rectangle")} aria-pressed={aspectMode === "rectangle"}>
               <RectangleHorizontal className="h-3 w-3 mr-1" />Rectangle
             </Button>
           </div>
@@ -204,12 +246,15 @@ const ImageUpload = ({ value, onChange, label }: ImageUploadProps) => {
               value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))}
               className="flex-1"
+              aria-label="Zoom level"
             />
           </div>
 
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setCropOpen(false)}>Cancel</Button>
-            <Button type="button" onClick={handleSaveCrop}>Apply Crop</Button>
+            <Button type="button" onClick={handleSaveCrop} disabled={uploading}>
+              {uploading ? <><Loader2 className="h-4 w-4 mr-1 animate-spin" />Uploading...</> : "Apply & Upload"}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
