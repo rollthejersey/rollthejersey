@@ -7,14 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { format } from "date-fns";
-import { Eye, Pencil, ShieldCheck, ShieldOff, Ban, Clock, Search } from "lucide-react";
+import { Eye, Pencil, ShieldCheck, ShieldOff, Ban, Clock, Search, Mail, Phone, MapPin, ShoppingBag, Heart, List } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+const PAGE_SIZE = 20;
 
 const AdminCustomers = () => {
   const qc = useQueryClient();
@@ -24,6 +25,7 @@ const AdminCustomers = () => {
   const [editing, setEditing] = useState<any>(null);
   const [form, setForm] = useState({ full_name: "", phone: "" });
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
 
   // Action dialog
   const [actionDialog, setActionDialog] = useState<{ type: string; target: any } | null>(null);
@@ -69,6 +71,9 @@ const AdminCustomers = () => {
     (p.phone ?? "").includes(search)
   );
 
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const paginated = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
   const openEdit = (p: any) => { setEditing(p); setForm({ full_name: p.full_name ?? "", phone: p.phone ?? "" }); };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -113,6 +118,13 @@ const AdminCustomers = () => {
 
   const isAdmin = (uid: string) => customerDetail?.roles?.some((r: any) => r.role === "admin" && r.user_id === uid);
 
+  const statusBadge = (status: string) => {
+    const cls = status === "blocked" ? "bg-destructive/10 text-destructive" :
+                status === "suspended" ? "bg-yellow-500/10 text-yellow-700" :
+                "bg-green-500/10 text-green-700";
+    return <span className={`text-xs px-2 py-0.5 ${cls}`}>{status ?? "active"}</span>;
+  };
+
   return (
     <AdminLayout>
       <h1 className="text-2xl mb-1">Customers</h1>
@@ -121,12 +133,13 @@ const AdminCustomers = () => {
       <div className="flex items-center gap-3 mb-4">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search by name or phone..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
+          <Input placeholder="Search by name or phone..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} className="pl-9" aria-label="Search customers" />
         </div>
+        <span className="text-xs text-muted-foreground">{filtered.length} customers</span>
       </div>
 
       <div className="border border-border">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm" aria-label="Customers table">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Customer</th>
@@ -137,40 +150,47 @@ const AdminCustomers = () => {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((p: any) => (
-              <tr key={p.id} className="border-b border-border last:border-0">
+            {paginated.map((p: any) => (
+              <tr key={p.id} className="border-b border-border last:border-0 transition-colors hover:bg-secondary/30">
                 <td className="p-3">
                   <div className="flex items-center gap-2">
-                    <Avatar className="h-7 w-7">
-                      {p.avatar_url ? <AvatarImage src={p.avatar_url} /> : null}
+                    <Avatar className="h-8 w-8">
+                      {p.avatar_url ? <AvatarImage src={p.avatar_url} alt={p.full_name ?? "User"} /> : null}
                       <AvatarFallback className="text-xs">{(p.full_name ?? "U")[0]?.toUpperCase()}</AvatarFallback>
                     </Avatar>
-                    <span>{p.full_name || "—"}</span>
+                    <div>
+                      <span className="font-medium">{p.full_name || "—"}</span>
+                    </div>
                   </div>
                 </td>
                 <td className="p-3 text-muted-foreground">{p.phone || "—"}</td>
-                <td className="p-3">
-                  <span className={`text-xs px-2 py-0.5 rounded ${
-                    p.status === "blocked" ? "bg-red-100 text-red-800" :
-                    p.status === "suspended" ? "bg-yellow-100 text-yellow-800" :
-                    "bg-green-100 text-green-800"
-                  }`}>{p.status ?? "active"}</span>
-                </td>
+                <td className="p-3">{statusBadge(p.status ?? "active")}</td>
                 <td className="p-3 text-right text-muted-foreground">{format(new Date(p.created_at), "PP")}</td>
                 <td className="p-3 text-right">
                   <div className="flex items-center justify-end gap-1">
-                    <button onClick={() => setViewing(p)} aria-label="View customer"><Eye className="h-4 w-4" /></button>
-                    <button onClick={() => openEdit(p)} aria-label="Edit customer"><Pencil className="h-4 w-4" /></button>
+                    <button onClick={() => setViewing(p)} aria-label={`View ${p.full_name ?? "customer"}`} className="p-1 hover:bg-secondary rounded-sm transition-colors"><Eye className="h-4 w-4" /></button>
+                    <button onClick={() => openEdit(p)} aria-label={`Edit ${p.full_name ?? "customer"}`} className="p-1 hover:bg-secondary rounded-sm transition-colors"><Pencil className="h-4 w-4" /></button>
                   </div>
                 </td>
               </tr>
             ))}
-            {filtered.length === 0 && (
+            {paginated.length === 0 && (
               <tr><td colSpan={5} className="p-6 text-center text-muted-foreground">No customers found</td></tr>
             )}
           </tbody>
         </table>
       </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between mt-4">
+          <span className="text-xs text-muted-foreground">Page {page + 1} of {totalPages}</span>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous</Button>
+            <Button size="sm" variant="outline" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>Next</Button>
+          </div>
+        </div>
+      )}
 
       {/* Customer Detail View */}
       <Dialog open={!!viewing} onOpenChange={(v) => !v && setViewing(null)}>
@@ -181,36 +201,51 @@ const AdminCustomers = () => {
               {/* Header */}
               <div className="flex items-center gap-4">
                 <Avatar className="h-16 w-16">
-                  {viewing.avatar_url ? <AvatarImage src={viewing.avatar_url} /> : null}
+                  {viewing.avatar_url ? <AvatarImage src={viewing.avatar_url} alt={viewing.full_name ?? "User"} /> : null}
                   <AvatarFallback className="text-lg">{(viewing.full_name ?? "U")[0]?.toUpperCase()}</AvatarFallback>
                 </Avatar>
-                <div>
+                <div className="space-y-0.5">
                   <h3 className="font-medium text-lg">{viewing.full_name || "—"}</h3>
-                  <p className="text-sm text-muted-foreground">{viewing.phone || "No phone"}</p>
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <Phone className="h-3 w-3" />{viewing.phone || "No phone"}
+                  </div>
                   <p className="text-xs text-muted-foreground">Joined {format(new Date(viewing.created_at), "PPP")}</p>
                   {viewing.last_active_at && <p className="text-xs text-muted-foreground">Last active {format(new Date(viewing.last_active_at), "PPp")}</p>}
+                  <div className="pt-1">{statusBadge(viewing.status ?? "active")}
+                    {isAdmin(viewing.user_id) && <Badge className="ml-2 text-xs" variant="secondary">Admin</Badge>}
+                  </div>
                 </div>
               </div>
 
               {/* Admin Actions */}
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => setActionDialog({ type: "promote", target: viewing })}>
-                  <ShieldCheck className="h-3 w-3 mr-1" />Promote to Admin
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setActionDialog({ type: "demote", target: viewing })}>
-                  <ShieldOff className="h-3 w-3 mr-1" />Demote
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setActionDialog({ type: "block", target: viewing })}>
+                {!isAdmin(viewing.user_id) && (
+                  <Button size="sm" variant="outline" onClick={() => setActionDialog({ type: "promote", target: viewing })} aria-label="Promote to admin">
+                    <ShieldCheck className="h-3 w-3 mr-1" />Promote
+                  </Button>
+                )}
+                {isAdmin(viewing.user_id) && (
+                  <Button size="sm" variant="outline" onClick={() => setActionDialog({ type: "demote", target: viewing })} aria-label="Demote from admin">
+                    <ShieldOff className="h-3 w-3 mr-1" />Demote
+                  </Button>
+                )}
+                <Button size="sm" variant="outline" onClick={() => setActionDialog({ type: "block", target: viewing })} aria-label="Block customer">
                   <Ban className="h-3 w-3 mr-1" />Block
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => setActionDialog({ type: "suspend", target: viewing })}>
+                <Button size="sm" variant="outline" onClick={() => setActionDialog({ type: "suspend", target: viewing })} aria-label="Suspend customer">
                   <Clock className="h-3 w-3 mr-1" />Suspend
                 </Button>
                 {(viewing.status === "blocked" || viewing.status === "suspended") && (
                   <Button size="sm" variant="outline" onClick={async () => {
                     await supabase.from("profiles").update({ status: "active" } as any).eq("id", viewing.id);
+                    await (supabase as any).from("customer_actions").insert({
+                      target_user_id: viewing.user_id, action: "reactivate",
+                      reason: "Admin reactivated", start_date: new Date().toISOString(),
+                      performed_by: user?.id,
+                    });
                     toast({ title: "Customer reactivated" });
                     qc.invalidateQueries({ queryKey: ["admin-customers"] });
+                    qc.invalidateQueries({ queryKey: ["admin-customer-detail"] });
                     setViewing({ ...viewing, status: "active" });
                   }}>Reactivate</Button>
                 )}
@@ -218,19 +253,19 @@ const AdminCustomers = () => {
 
               <Tabs defaultValue="orders" className="w-full">
                 <TabsList className="w-full grid grid-cols-5">
-                  <TabsTrigger value="orders">Orders ({customerDetail?.orders?.length ?? 0})</TabsTrigger>
-                  <TabsTrigger value="addresses">Addresses</TabsTrigger>
-                  <TabsTrigger value="wishlist">Wishlist</TabsTrigger>
-                  <TabsTrigger value="cart">Cart</TabsTrigger>
-                  <TabsTrigger value="log">Activity</TabsTrigger>
+                  <TabsTrigger value="orders"><ShoppingBag className="h-3 w-3 mr-1" />Orders ({customerDetail?.orders?.length ?? 0})</TabsTrigger>
+                  <TabsTrigger value="addresses"><MapPin className="h-3 w-3 mr-1" />Addresses</TabsTrigger>
+                  <TabsTrigger value="wishlist"><Heart className="h-3 w-3 mr-1" />Wishlist</TabsTrigger>
+                  <TabsTrigger value="cart"><ShoppingBag className="h-3 w-3 mr-1" />Cart</TabsTrigger>
+                  <TabsTrigger value="log"><List className="h-3 w-3 mr-1" />Activity</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="orders" className="space-y-2 mt-4">
                   {(customerDetail?.orders ?? []).map((o: any) => (
-                    <div key={o.id} className="border border-border p-3 text-sm">
+                    <div key={o.id} className="border border-border p-3 text-sm transition-colors hover:bg-secondary/20">
                       <div className="flex justify-between">
                         <span className="font-mono text-xs">{o.id.slice(0, 8)}</span>
-                        <span className="capitalize">{o.status}</span>
+                        <Badge variant="secondary" className="text-xs capitalize">{o.status}</Badge>
                       </div>
                       <div className="flex justify-between mt-1 text-muted-foreground">
                         <span>৳{Number(o.total).toLocaleString()}</span>
@@ -258,7 +293,7 @@ const AdminCustomers = () => {
                 <TabsContent value="wishlist" className="space-y-2 mt-4">
                   {(customerDetail?.wishlist ?? []).map((w: any) => (
                     <div key={w.id} className="border border-border p-3 text-sm flex items-center gap-3">
-                      <img src={(w.product?.images as any)?.[0] ?? "/placeholder.svg"} alt="" className="h-10 w-10 object-contain" />
+                      <img src={(w.product?.images as any)?.[0] ?? "/placeholder.svg"} alt="" className="h-10 w-10 object-contain" loading="lazy" />
                       <span>{w.product?.name ?? "Unknown"}</span>
                     </div>
                   ))}
@@ -269,10 +304,13 @@ const AdminCustomers = () => {
                   {(customerDetail?.cart ?? []).map((c: any) => (
                     <div key={c.id} className="border border-border p-3 text-sm flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <img src={(c.product?.images as any)?.[0] ?? "/placeholder.svg"} alt="" className="h-10 w-10 object-contain" />
-                        <span>{c.product?.name ?? "Unknown"}</span>
+                        <img src={(c.product?.images as any)?.[0] ?? "/placeholder.svg"} alt="" className="h-10 w-10 object-contain" loading="lazy" />
+                        <div>
+                          <span>{c.product?.name ?? "Unknown"}</span>
+                          <p className="text-xs text-muted-foreground">৳{Number(c.product?.price ?? 0).toLocaleString()}</p>
+                        </div>
                       </div>
-                      <span>× {c.quantity}</span>
+                      <span className="text-muted-foreground">× {c.quantity}</span>
                     </div>
                   ))}
                   {(customerDetail?.cart ?? []).length === 0 && <p className="text-sm text-muted-foreground text-center py-4">Cart is empty</p>}
