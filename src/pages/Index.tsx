@@ -38,9 +38,38 @@ const Index = () => {
       case "promos": return show("promos") ? <PromoBanners key={key} promos={cfg?.promos} /> : null;
       case "split": return show("split") ? <PromoSection key={key} /> : null;
       case "customProductSections":
-// ... keep existing code
+        return show("customProductSections") ? (
+          <>
+            {customProductSections.map((s: any) => {
+              const sectionProducts = products.filter((p) => s.productIds?.includes(p.id));
+              return (
+                <ProductSection
+                  key={s.id}
+                  label={s.label}
+                  title={s.title || s.name}
+                  products={sectionProducts}
+                  viewAllLink={s.viewAllLink}
+                  columns={s.columns ?? 4}
+                />
+              );
+            })}
+          </>
+        ) : null;
       case "customSections":
-// ... keep existing code
+        return show("customSections") ? (
+          <>
+            {customSections.map((s: any) => (
+              <CustomSection
+                key={s.id}
+                title={s.title || s.name}
+                subtitle={s.subtitle}
+                image={s.image}
+                ctaText={s.ctaText}
+                ctaLink={s.ctaLink}
+              />
+            ))}
+          </>
+        ) : null;
       case "features": return show("features") ? <FeatureStrip key={key} /> : null;
       case "newsletter": return show("newsletter") ? <NewsletterSection key={key} /> : null;
       case "cta": return show("cta") ? <CtaBanner key={key} /> : null;
