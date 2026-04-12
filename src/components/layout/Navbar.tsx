@@ -10,14 +10,7 @@ import SearchPopup from "@/components/SearchPopup";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
-const fallbackLinks = [
-  { label: "Home", url: "/" },
-  { label: "Shop by Category", url: "/category/football" },
-  { label: "Offers", url: "/category/football" },
-  { label: "New Arrivals", url: "/category/football" },
-  { label: "Best Seller", url: "/category/football" },
-  { label: "Contact Us", url: "/pages/contact" },
-];
+const fallbackLinks: { label: string; url: string }[] = [];
 
 const Navbar = () => {
   const { user } = useAuth();
