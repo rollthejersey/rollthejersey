@@ -62,6 +62,7 @@ const AdminPages = () => {
       status: p.status ?? "published",
       meta_title: p.meta_title ?? "", meta_description: p.meta_description ?? "",
       meta_keywords: p.meta_keywords ?? "", image_url: p.image_url ?? "",
+      map_embed_url: p.map_embed_url ?? "",
     });
     setOpen(true);
   };
