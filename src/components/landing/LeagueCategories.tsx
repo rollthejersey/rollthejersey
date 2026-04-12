@@ -45,7 +45,7 @@ const LeagueCategories = () => {
           {leagues.map((league) => (
             <Link
               key={league.id}
-              to={league.slug ? `/category/${league.slug}` : "#"}
+              to={league.slug ? `/league/${league.slug}` : "#"}
               className="group flex flex-col items-center gap-2 snap-start shrink-0"
             >
               <div className="w-20 h-20 md:w-28 md:h-28 mx-auto rounded-full border-2 border-foreground/20 overflow-hidden transition-all duration-200 group-hover:border-foreground/40">
