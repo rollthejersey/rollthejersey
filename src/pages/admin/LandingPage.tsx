@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -68,7 +69,6 @@ const AdminLandingPage = () => {
 
   const [deleted, setDeleted] = useState<string[]>([]);
 
-  const [leagues, setLeagues] = useState<{ name: string; subtitle: string; slug: string; logo: string }[]>([]);
   const [promos, setPromos] = useState<{ title: string; subtitle: string; image: string; link: string; buttonText: string }[]>([]);
   const [brandLogos, setBrandLogos] = useState<string[]>([]);
   const [customSections, setCustomSections] = useState<CustomSection[]>([]);
@@ -108,7 +108,6 @@ const AdminLandingPage = () => {
     if (configs.logo) setLogoUrl(configs.logo?.url ?? "");
     if (configs.landing_toggles) setToggles((prev) => ({ ...prev, ...configs.landing_toggles }));
     if (configs.landing_deleted) setDeleted(configs.landing_deleted);
-    if (configs.landing_leagues) setLeagues(configs.landing_leagues);
     if (configs.landing_promos) setPromos(configs.landing_promos);
     if (configs.brand_logos) setBrandLogos(configs.brand_logos);
     if (configs.landing_custom_sections) setCustomSections(configs.landing_custom_sections);
@@ -173,17 +172,15 @@ const AdminLandingPage = () => {
     setDeleteTarget(null);
   };
 
-  // League helpers
-  const addLeague = () => setLeagues([...leagues, { name: "", subtitle: "", slug: "", logo: "" }]);
-  const updateLeague = (i: number, field: string, val: string) => { const n = [...leagues]; (n[i] as any)[field] = val; setLeagues(n); };
-  const removeLeague = (i: number) => setLeagues(leagues.filter((_, idx) => idx !== i));
-  const moveLeague = (i: number, dir: "up" | "down") => {
-    const arr = [...leagues];
-    const swapIdx = dir === "up" ? i - 1 : i + 1;
-    if (swapIdx < 0 || swapIdx >= arr.length) return;
-    [arr[i], arr[swapIdx]] = [arr[swapIdx], arr[i]];
-    setLeagues(arr);
-  };
+  // Leagues now managed via Admin → Leagues page (leagues DB table)
+  const { data: dbLeagues = [] } = useQuery({
+    queryKey: ["admin-leagues"],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("leagues").select("*").eq("is_active", true).order("sort_order");
+      if (error) throw error;
+      return data as { id: string; name: string; slug: string; logo_url: string | null }[];
+    },
+  });
 
   // Promo helpers
   const addPromo = () => setPromos([...promos, { title: "", subtitle: "", image: "", link: "", buttonText: "" }]);
@@ -338,34 +335,24 @@ const AdminLandingPage = () => {
             </AccordionItem>
           )}
 
-          {/* ── League Categories ── */}
+          {/* ── League Categories (read-only, managed via Leagues page) ── */}
           {!isDeleted("leagues") && (
             <AccordionItem value="leagues" className="border border-border px-4">
               <AccordionTrigger className="text-sm font-medium">League Categories</AccordionTrigger>
               <AccordionContent className="space-y-4 pt-2">
-              {leagues.map((league, i) => (
-                  <div key={i} className="border border-border p-4 space-y-3 animate-fade-in">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="flex flex-col gap-0.5">
-                          <button onClick={() => moveLeague(i, "up")} disabled={i === 0} className="p-0.5 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label="Move up"><ArrowUp className="h-3 w-3" /></button>
-                          <button onClick={() => moveLeague(i, "down")} disabled={i === leagues.length - 1} className="p-0.5 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label="Move down"><ArrowDown className="h-3 w-3" /></button>
-                        </div>
-                        <span className="text-sm font-medium">League {i + 1}</span>
+                <p className="text-sm text-muted-foreground">Leagues are managed from the <Link to="/admin/leagues" className="underline font-medium text-foreground">Leagues page</Link>. Changes there automatically update this section.</p>
+                {dbLeagues.length === 0 && <p className="text-sm text-muted-foreground">No active leagues yet.</p>}
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+                  {dbLeagues.map((l) => (
+                    <div key={l.id} className="flex flex-col items-center gap-2">
+                      <div className="w-16 h-16 rounded-full border-2 border-border overflow-hidden">
+                        {l.logo_url ? <img src={l.logo_url} alt={l.name} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-muted/50" />}
                       </div>
-                      <Button variant="ghost" size="sm" onClick={() => removeLeague(i)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                      <span className="text-[10px] uppercase tracking-wider text-center">{l.name}</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div><Label>Name</Label><Input value={league.name} onChange={(e) => updateLeague(i, "name", e.target.value)} aria-label="League name" /></div>
-                      <div><Label>Link Slug</Label><Input value={league.slug} onChange={(e) => updateLeague(i, "slug", e.target.value)} placeholder="premier-league" aria-label="League slug" /></div>
-                    </div>
-                    <ImageUpload label="League Logo" value={league.logo} onChange={(url) => updateLeague(i, "logo", url)} />
-                  </div>
-                ))}
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={addLeague}><Plus className="h-3 w-3 mr-1" />Add League</Button>
-                  <Button onClick={() => saveSectionConfig("leagues", "landing_leagues", leagues)}><Save className="h-4 w-4 mr-2" />Save Leagues</Button>
+                  ))}
                 </div>
+                <Button variant="outline" size="sm" asChild><Link to="/admin/leagues">Manage Leagues</Link></Button>
               </AccordionContent>
             </AccordionItem>
           )}
