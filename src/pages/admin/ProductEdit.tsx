@@ -173,7 +173,7 @@ const ProductEdit = () => {
             </div>
             <div className="space-y-2">
               <Label>Slug <span className="text-muted-foreground text-xs">(auto-generated)</span></Label>
-              <Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className="bg-muted/30" aria-label="Product slug" />
+              <Input value={`products/${form.slug}`} readOnly className="bg-muted/30" aria-label="Product slug" />
             </div>
           </div>
 
