@@ -177,6 +177,13 @@ const AdminLandingPage = () => {
   const addLeague = () => setLeagues([...leagues, { name: "", subtitle: "", slug: "", logo: "" }]);
   const updateLeague = (i: number, field: string, val: string) => { const n = [...leagues]; (n[i] as any)[field] = val; setLeagues(n); };
   const removeLeague = (i: number) => setLeagues(leagues.filter((_, idx) => idx !== i));
+  const moveLeague = (i: number, dir: "up" | "down") => {
+    const arr = [...leagues];
+    const swapIdx = dir === "up" ? i - 1 : i + 1;
+    if (swapIdx < 0 || swapIdx >= arr.length) return;
+    [arr[i], arr[swapIdx]] = [arr[swapIdx], arr[i]];
+    setLeagues(arr);
+  };
 
   // Promo helpers
   const addPromo = () => setPromos([...promos, { title: "", subtitle: "", image: "", link: "", buttonText: "" }]);
