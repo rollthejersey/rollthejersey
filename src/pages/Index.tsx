@@ -8,6 +8,7 @@ import FeatureStrip from "@/components/landing/FeatureStrip";
 import ProductCarousel from "@/components/ProductCarousel";
 import NewsletterSection from "@/components/landing/NewsletterSection";
 import CtaBanner from "@/components/landing/CtaBanner";
+import CustomSection from "@/components/landing/CustomSection";
 import { useProducts } from "@/hooks/useProducts";
 import { useLandingConfig } from "@/hooks/useLandingConfig";
 
@@ -37,6 +38,8 @@ const Index = () => {
   const featured = byIds(picks.featured, [0, 8]);
   const retro = byIds(picks.retro, [2, 5]);
   const newArrivals = products.slice(0, 10);
+
+  const customSections = (cfg?.customSections ?? []).filter((s: any) => s.enabled);
 
   return (
     <div className="animate-fade-in">
@@ -100,6 +103,18 @@ const Index = () => {
           columns={3}
         />
       )}
+
+      {/* Custom Sections */}
+      {customSections.map((sec: any) => (
+        <CustomSection
+          key={sec.id}
+          title={sec.title}
+          subtitle={sec.subtitle}
+          image={sec.image}
+          ctaText={sec.ctaText}
+          ctaLink={sec.ctaLink}
+        />
+      ))}
 
       {show("features") && <FeatureStrip />}
       {show("newsletter") && <NewsletterSection />}

@@ -1,0 +1,48 @@
+import { Link } from "react-router-dom";
+
+interface CustomSectionProps {
+  title: string;
+  subtitle: string;
+  image: string;
+  ctaText: string;
+  ctaLink: string;
+}
+
+const CustomSection = ({ title, subtitle, image, ctaText, ctaLink }: CustomSectionProps) => {
+  return (
+    <section className="py-12 md:py-16 px-6 md:px-12 animate-fade-in">
+      <div className="max-w-7xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-8 items-center">
+          {image && (
+            <div className="overflow-hidden border border-border">
+              <img
+                src={image}
+                alt={title}
+                className="w-full h-auto object-contain max-h-[400px] transition-transform duration-500 hover:scale-105"
+                loading="lazy"
+              />
+            </div>
+          )}
+          <div className={image ? "" : "md:col-span-2 text-center"}>
+            {subtitle && (
+              <p className="uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal text-sm">
+                {subtitle}
+              </p>
+            )}
+            <h2 className="text-2xl md:text-3xl mb-4">{title}</h2>
+            {ctaText && ctaLink && (
+              <Link
+                to={ctaLink}
+                className="inline-block uppercase tracking-widest text-sm border border-foreground px-6 py-3 hover:bg-foreground hover:text-background transition-colors"
+              >
+                {ctaText}
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default CustomSection;
