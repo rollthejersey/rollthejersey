@@ -51,10 +51,10 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
     const linkContent = (
       <Link
         to={to}
-        className={`flex items-center gap-3 px-3 py-2 text-lg font-normal rounded-md transition-colors ${active ? "bg-primary text-primary-foreground" : "hover:bg-accent"} ${collapsed ? "justify-center" : ""}`}
+        className={`flex items-center gap-3 px-3 py-2 text-lg font-normal rounded-md transition-all duration-300 ease-in-out ${active ? "bg-primary text-primary-foreground" : "hover:bg-accent"} ${collapsed ? "justify-center" : ""}`}
       >
         <Icon className="h-4 w-4 shrink-0" />
-        {!collapsed && label}
+        <span className={`whitespace-nowrap transition-all duration-300 ease-in-out overflow-hidden ${collapsed ? "w-0 opacity-0" : "w-auto opacity-100"}`}>{label}</span>
       </Link>
     );
 
