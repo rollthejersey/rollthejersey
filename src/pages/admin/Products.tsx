@@ -12,12 +12,34 @@ import { useToast } from "@/hooks/use-toast";
 import { useCategories } from "@/hooks/useProducts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import MultiImageUpload from "@/components/admin/MultiImageUpload";
+
+const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 const AdminProducts = () => {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { toast } = useToast();
   const { data: categories = [] } = useCategories();
+
+  const { data: brands = [] } = useQuery({
+    queryKey: ["admin-brands"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("brands").select("*").order("name");
+      if (error) throw error;
+      return data as { id: string; name: string }[];
+    },
+  });
+
+  const { data: leagues = [] } = useQuery({
+    queryKey: ["admin-leagues"],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("leagues").select("*").order("sort_order");
+      if (error) throw error;
+      return data as { id: string; name: string }[];
+    },
+  });
+
   const { data: products = [], isLoading } = useQuery({
     queryKey: ["admin-products"],
     queryFn: async () => {
@@ -29,20 +51,24 @@ const AdminProducts = () => {
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
-  const [form, setForm] = useState({ name: "", slug: "", brand: "", price: "", compare_price: "", stock: "", category_id: "", description: "", images: "", is_active: true });
+  const [form, setForm] = useState({
+    name: "", slug: "", brand: "", league: "", price: "", compare_price: "", stock: "",
+    category_id: "", description: "", images: [] as string[], is_active: true,
+  });
 
   const openNew = () => {
     setEditing(null);
-    setForm({ name: "", slug: "", brand: "", price: "", compare_price: "", stock: "", category_id: "", description: "", images: "", is_active: true });
+    setForm({ name: "", slug: "", brand: "", league: "", price: "", compare_price: "", stock: "", category_id: "", description: "", images: [], is_active: true });
     setOpen(true);
   };
 
   const openEdit = (p: any) => {
     setEditing(p);
     setForm({
-      name: p.name, slug: p.slug, brand: p.brand ?? "", price: String(p.price), compare_price: String(p.compare_price ?? ""),
+      name: p.name, slug: p.slug, brand: p.brand ?? "", league: (p as any).league ?? "",
+      price: String(p.price), compare_price: String(p.compare_price ?? ""),
       stock: String(p.stock), category_id: p.category_id ?? "", description: p.description ?? "",
-      images: (p.images ?? []).join(", "), is_active: p.is_active,
+      images: Array.isArray(p.images) ? (p.images as string[]) : [], is_active: p.is_active,
     });
     setOpen(true);
   };
@@ -50,10 +76,11 @@ const AdminProducts = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const payload = {
-      name: form.name, slug: form.slug, brand: form.brand || null, price: Number(form.price),
+      name: form.name, slug: form.slug || slugify(form.name), brand: form.brand || null,
+      price: Number(form.price),
       compare_price: form.compare_price ? Number(form.compare_price) : null,
       stock: Number(form.stock), category_id: form.category_id || null, description: form.description || null,
-      images: form.images.split(",").map((s) => s.trim()).filter(Boolean),
+      images: form.images.filter(Boolean),
       is_active: form.is_active,
     };
     if (editing) {
@@ -87,11 +114,34 @@ const AdminProducts = () => {
             <DialogHeader><DialogTitle>{editing ? "Edit Product" : "New Product"}</DialogTitle></DialogHeader>
             <form onSubmit={handleSave} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-<div className="space-y-2"><Label>Name</Label><Input value={form.name} onChange={(e) => { const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""); setForm({ ...form, name: e.target.value, slug: editing ? form.slug : slugify(e.target.value) }); }} required /></div>
+                <div className="space-y-2">
+                  <Label>Name</Label>
+                  <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value, slug: editing ? form.slug : slugify(e.target.value) })} required />
+                </div>
                 <div className="space-y-2"><Label>Slug</Label><Input value={form.slug} readOnly className="bg-muted" /></div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2"><Label>Brand</Label><Input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} /></div>
+
+              <div className="grid grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label>League</Label>
+                  <Select value={form.league} onValueChange={(v) => setForm({ ...form, league: v === "__none__" ? "" : v })}>
+                    <SelectTrigger><SelectValue placeholder="Select league" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">No league</SelectItem>
+                      {leagues.map((l) => <SelectItem key={l.id} value={l.name}>{l.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Brand</Label>
+                  <Select value={form.brand} onValueChange={(v) => setForm({ ...form, brand: v === "__none__" ? "" : v })}>
+                    <SelectTrigger><SelectValue placeholder="Select brand" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">No brand</SelectItem>
+                      {brands.map((b) => <SelectItem key={b.id} value={b.name}>{b.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <div className="space-y-2">
                   <Label>Category</Label>
                   <Select value={form.category_id} onValueChange={(v) => setForm({ ...form, category_id: v })}>
@@ -100,13 +150,20 @@ const AdminProducts = () => {
                   </Select>
                 </div>
               </div>
+
               <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-2"><Label>Price (BDT)</Label><Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required /></div>
-                <div className="space-y-2"><Label>Compare Price</Label><Input type="number" value={form.compare_price} onChange={(e) => setForm({ ...form, compare_price: e.target.value })} /></div>
+                <div className="space-y-2"><Label>Discounted Price</Label><Input type="number" value={form.compare_price} onChange={(e) => setForm({ ...form, compare_price: e.target.value })} /></div>
                 <div className="space-y-2"><Label>Stock</Label><Input type="number" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} required /></div>
               </div>
+
               <div className="space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-              <div className="space-y-2"><Label>Image URLs (comma-separated)</Label><Input value={form.images} onChange={(e) => setForm({ ...form, images: e.target.value })} /></div>
+
+              <div className="space-y-3">
+                <Label>Product Images</Label>
+                <MultiImageUpload value={form.images} onChange={(imgs) => setForm({ ...form, images: imgs })} folder="products" />
+              </div>
+
               <div className="flex items-center gap-3">
                 <Switch checked={form.is_active} onCheckedChange={(v) => setForm({ ...form, is_active: v })} />
                 <Label>Active</Label>
