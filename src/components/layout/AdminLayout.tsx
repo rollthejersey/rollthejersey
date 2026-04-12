@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Package, FolderOpen, Tag, ShoppingCart, Users,
   Star, BookOpen, Ticket, Layout, Navigation, PanelBottom,
   FileText, Image, Filter, Mail, Settings,
-  Store, LogOut, PanelLeftClose, PanelLeftOpen, Megaphone, Share2, Menu, X,
+  Store, LogOut, PanelLeftClose, PanelLeftOpen, Megaphone, Share2, Menu, X, Trophy,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ const adminLinks = [
   { to: "/admin/products", label: "Products", icon: Package },
   { to: "/admin/categories", label: "Categories", icon: FolderOpen },
   { to: "/admin/brands", label: "Brands", icon: Tag },
+  { to: "/admin/leagues", label: "Leagues", icon: Trophy },
   { to: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { to: "/admin/customers", label: "Customers", icon: Users },
   { to: "/admin/reviews", label: "Reviews", icon: Star },
