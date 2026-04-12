@@ -13,25 +13,25 @@ interface Props {
 }
 
 const LeagueCategories = ({ leagues }: Props) => {
-  if (!leagues || leagues.length === 0) return null;
-
-  const showCarousel = leagues.length > 6;
   const [current, setCurrent] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
   const touchStart = useRef(0);
 
+  const safeLeagues = leagues ?? [];
+  const showCarousel = safeLeagues.length > 6;
   const pageSize = 6;
-  const totalPages = Math.ceil(leagues.length / pageSize);
+  const totalPages = Math.max(1, Math.ceil(safeLeagues.length / pageSize));
 
   const next = useCallback(() => setCurrent((p) => (p + 1) % totalPages), [totalPages]);
   const prev = useCallback(() => setCurrent((p) => (p - 1 + totalPages) % totalPages), [totalPages]);
 
-  // Auto-advance carousel
   useEffect(() => {
     if (!showCarousel) return;
     const id = setInterval(next, 5000);
     return () => clearInterval(id);
   }, [showCarousel, next]);
+
+  if (safeLeagues.length === 0) return null;
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStart.current = e.touches[0].clientX;
@@ -42,8 +42,8 @@ const LeagueCategories = ({ leagues }: Props) => {
   };
 
   const visibleLeagues = showCarousel
-    ? leagues.slice(current * pageSize, current * pageSize + pageSize)
-    : leagues;
+    ? safeLeagues.slice(current * pageSize, current * pageSize + pageSize)
+    : safeLeagues;
 
   return (
     <section className="py-12 md:py-16">
@@ -87,7 +87,6 @@ const LeagueCategories = ({ leagues }: Props) => {
                 to={league.slug ? `/category/${league.slug}` : "#"}
                 className="group flex flex-col items-center gap-3"
               >
-                {/* Logo box */}
                 <div className="w-full aspect-square border border-border bg-secondary/50 hover:bg-secondary/80 flex items-center justify-center p-4 md:p-5 transition-all duration-200 group-hover:border-foreground/20">
                   {league.logo ? (
                     <img
@@ -102,7 +101,6 @@ const LeagueCategories = ({ leagues }: Props) => {
                     </div>
                   )}
                 </div>
-                {/* Name outside box */}
                 <span className="text-[11px] md:text-xs uppercase tracking-[0.15em] font-normal text-center leading-tight text-foreground">
                   {league.name}
                 </span>
@@ -110,7 +108,6 @@ const LeagueCategories = ({ leagues }: Props) => {
             ))}
           </div>
 
-          {/* Carousel dots */}
           {showCarousel && totalPages > 1 && (
             <div className="flex justify-center gap-2 mt-6">
               {Array.from({ length: totalPages }).map((_, i) => (
