@@ -352,7 +352,7 @@ const AdminLandingPage = () => {
                     </div>
                   ))}
                 </div>
-                <Button variant="outline" size="sm" asChild><Link to="/admin/leagues">Manage Leagues</Link></Button>
+                <Link to="/admin/leagues"><Button variant="outline" size="sm">Manage Leagues</Button></Link>
               </AccordionContent>
             </AccordionItem>
           )}
