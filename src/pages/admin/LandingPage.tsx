@@ -8,14 +8,32 @@ import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Save, Plus, Trash2, GripVertical, X } from "lucide-react";
+import { Save, Plus, Trash2, GripVertical } from "lucide-react";
 import ImageUpload from "@/components/admin/ImageUpload";
 import ProductPicker from "@/components/admin/ProductPicker";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+interface CustomSection {
+  id: string;
+  name: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  ctaText: string;
+  ctaLink: string;
+  enabled: boolean;
+}
 
 const AdminLandingPage = () => {
   const qc = useQueryClient();
   const { toast } = useToast();
+
+  // Delete confirmation state
+  const [deleteTarget, setDeleteTarget] = useState<{ key: string; label: string } | null>(null);
 
   // ── State ──
   const [logoUrl, setLogoUrl] = useState("");
@@ -48,6 +66,9 @@ const AdminLandingPage = () => {
   // Brand logos
   const [brandLogos, setBrandLogos] = useState<string[]>([]);
 
+  // Custom sections
+  const [customSections, setCustomSections] = useState<CustomSection[]>([]);
+
   // ── Load ──
   const { data: configs } = useQuery({
     queryKey: ["admin-site-config"],
@@ -66,7 +87,7 @@ const AdminLandingPage = () => {
     if (configs.cta_section) setCta(configs.cta_section);
     if (configs.logo) setLogoUrl(configs.logo?.url ?? "");
 
-    if (configs.landing_toggles) setToggles({ ...toggles, ...configs.landing_toggles });
+    if (configs.landing_toggles) setToggles((prev) => ({ ...prev, ...configs.landing_toggles }));
     if (configs.landing_deleted) setDeleted(configs.landing_deleted);
 
     if (configs.landing_products) {
@@ -81,6 +102,7 @@ const AdminLandingPage = () => {
     if (configs.landing_leagues) setLeagues(configs.landing_leagues);
     if (configs.landing_promos) setPromos(configs.landing_promos);
     if (configs.brand_logos) setBrandLogos(configs.brand_logos);
+    if (configs.landing_custom_sections) setCustomSections(configs.landing_custom_sections);
   }, [configs]);
 
   const save = async (key: string, value: any) => {
@@ -103,12 +125,13 @@ const AdminLandingPage = () => {
 
   const toggle = (key: string) => saveToggles({ ...toggles, [key]: !toggles[key] });
 
-  const deleteBlock = (key: string) => {
-    if (!confirm(`Permanently delete this block? This cannot be undone.`)) return;
-    const newDeleted = [...deleted, key];
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    const newDeleted = [...deleted, deleteTarget.key];
     setDeleted(newDeleted);
     save("landing_deleted", newDeleted);
     toast({ title: "Block deleted" });
+    setDeleteTarget(null);
   };
 
   const saveProducts = () => save("landing_products", {
@@ -136,6 +159,24 @@ const AdminLandingPage = () => {
     const n = [...brandLogos]; n[i] = val; setBrandLogos(n);
   };
   const removeBrandLogo = (i: number) => setBrandLogos(brandLogos.filter((_, idx) => idx !== i));
+
+  // Custom section helpers
+  const addCustomSection = () => {
+    setCustomSections([...customSections, {
+      id: crypto.randomUUID(),
+      name: "",
+      title: "",
+      subtitle: "",
+      image: "",
+      ctaText: "",
+      ctaLink: "",
+      enabled: true,
+    }]);
+  };
+  const updateCustomSection = (i: number, field: string, val: any) => {
+    const n = [...customSections]; (n[i] as any)[field] = val; setCustomSections(n);
+  };
+  const removeCustomSection = (i: number) => setCustomSections(customSections.filter((_, idx) => idx !== i));
 
   const isDeleted = (key: string) => deleted.includes(key);
 
@@ -167,7 +208,7 @@ const AdminLandingPage = () => {
         <Section title="Section Visibility" desc="Toggle and delete landing page blocks.">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {blocks.filter(b => !isDeleted(b.key)).map((b) => (
-              <div key={b.key} className="flex items-center justify-between p-3 border border-border">
+              <div key={b.key} className="flex items-center justify-between p-3 border border-border transition-all duration-200 hover:bg-secondary/30">
                 <span className="text-sm font-normal">{b.label}</span>
                 <div className="flex items-center gap-2">
                   <Switch
@@ -175,7 +216,11 @@ const AdminLandingPage = () => {
                     onCheckedChange={() => toggle(b.key)}
                     aria-label={`Toggle ${b.label}`}
                   />
-                  <button onClick={() => deleteBlock(b.key)} className="text-destructive hover:text-destructive/80" aria-label={`Delete ${b.label}`}>
+                  <button
+                    onClick={() => setDeleteTarget({ key: b.key, label: b.label })}
+                    className="text-destructive hover:text-destructive/80 transition-colors"
+                    aria-label={`Delete ${b.label}`}
+                  >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -344,8 +389,67 @@ const AdminLandingPage = () => {
             </AccordionItem>
           )}
 
+          {/* ── Custom Sections ── */}
+          <AccordionItem value="custom" className="border border-border px-4">
+            <AccordionTrigger className="text-sm font-medium">Custom Sections</AccordionTrigger>
+            <AccordionContent className="space-y-4 pt-2">
+              {customSections.map((sec, i) => (
+                <div key={sec.id} className="border border-border p-4 space-y-3 transition-all duration-200">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <GripVertical className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm font-medium">{sec.name || `Section ${i + 1}`}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={sec.enabled}
+                        onCheckedChange={(v) => updateCustomSection(i, "enabled", v)}
+                        aria-label={`Toggle ${sec.name}`}
+                      />
+                      <Button variant="ghost" size="sm" onClick={() => removeCustomSection(i)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div><Label>Section Name</Label><Input value={sec.name} onChange={(e) => updateCustomSection(i, "name", e.target.value)} placeholder="e.g. Summer Sale" /></div>
+                    <div><Label>Title</Label><Input value={sec.title} onChange={(e) => updateCustomSection(i, "title", e.target.value)} /></div>
+                  </div>
+                  <div><Label>Subtitle</Label><Input value={sec.subtitle} onChange={(e) => updateCustomSection(i, "subtitle", e.target.value)} /></div>
+                  <ImageUpload label="Section Image" value={sec.image} onChange={(url) => updateCustomSection(i, "image", url)} />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div><Label>CTA Text</Label><Input value={sec.ctaText} onChange={(e) => updateCustomSection(i, "ctaText", e.target.value)} /></div>
+                    <div><Label>CTA Link</Label><Input value={sec.ctaLink} onChange={(e) => updateCustomSection(i, "ctaLink", e.target.value)} placeholder="/category/sale" /></div>
+                  </div>
+                </div>
+              ))}
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={addCustomSection}><Plus className="h-3 w-3 mr-1" />Add Custom Section</Button>
+                <Button onClick={() => save("landing_custom_sections", customSections)}><Save className="h-4 w-4 mr-2" />Save Custom Sections</Button>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+
         </Accordion>
       </div>
+
+      {/* ── Delete Confirmation Dialog ── */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(v) => !v && setDeleteTarget(null)}>
+        <AlertDialogContent className="animate-scale-in">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to delete this section?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove the <strong>{deleteTarget?.label}</strong> block from your landing page. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Yes, Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 };
