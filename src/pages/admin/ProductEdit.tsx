@@ -33,16 +33,12 @@ const ProductEdit = () => {
     },
   });
 
-  // Fetch leagues from site_config
   const { data: leagues = [] } = useQuery({
-    queryKey: ["admin-leagues-list"],
+    queryKey: ["admin-leagues"],
     queryFn: async () => {
-      const { data } = await (supabase as any)
-        .from("site_config")
-        .select("value")
-        .eq("key", "landing_leagues")
-        .single();
-      return (data?.value as { name: string; slug: string; logo: string }[]) ?? [];
+      const { data, error } = await (supabase as any).from("leagues").select("*").order("sort_order");
+      if (error) throw error;
+      return data as { id: string; name: string }[];
     },
   });
 
@@ -55,7 +51,6 @@ const ProductEdit = () => {
   const [sizes, setSizes] = useState<string[]>([]);
   const [sizeInput, setSizeInput] = useState("");
   const [saving, setSaving] = useState(false);
-  const [autoSlug, setAutoSlug] = useState(true);
 
   const { data: product } = useQuery({
     queryKey: ["admin-product", id],
@@ -77,31 +72,22 @@ const ProductEdit = () => {
         description: product.description ?? "", is_active: product.is_active,
         images: Array.isArray(product.images) ? (product.images as string[]) : [],
       });
-      setAutoSlug(false);
     }
   }, [product]);
 
-  // Auto-generate slug from name
   const handleNameChange = (name: string) => {
-    const next = { ...form, name };
-    if (autoSlug || isNew) {
-      next.slug = slugify(name);
-    }
-    setForm(next);
+    setForm(prev => ({ ...prev, name, slug: isNew ? slugify(name) : prev.slug }));
   };
 
   const addSize = () => {
-    if (sizeInput.trim()) {
-      setSizes([...sizes, sizeInput.trim()]);
-      setSizeInput("");
-    }
+    if (sizeInput.trim()) { setSizes([...sizes, sizeInput.trim()]); setSizeInput(""); }
   };
   const removeSize = (i: number) => setSizes(sizes.filter((_, idx) => idx !== i));
 
   const handleSave = async () => {
     setSaving(true);
     const payload = {
-      name: form.name, slug: form.slug, brand: form.brand || null,
+      name: form.name, slug: form.slug || slugify(form.name), brand: form.brand || null,
       price: Number(form.price), compare_price: form.compare_price ? Number(form.compare_price) : null,
       stock: Number(form.stock), category_id: form.category_id || null,
       description: form.description || null, is_active: form.is_active,
@@ -143,12 +129,22 @@ const ProductEdit = () => {
             </div>
             <div className="space-y-2">
               <Label>Slug <span className="text-muted-foreground text-xs">(auto-generated)</span></Label>
-              <Input value={form.slug} readOnly className="bg-muted/30 cursor-default" tabIndex={-1} aria-label="Product slug" />
+              <Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className="bg-muted/30" aria-label="Product slug" />
             </div>
           </div>
 
-          {/* Brand + Category + League dropdowns */}
+          {/* League + Brand + Category */}
           <div className="grid grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <Label>League</Label>
+              <Select value={form.league} onValueChange={(v) => setForm({ ...form, league: v === "__none__" ? "" : v })}>
+                <SelectTrigger aria-label="Select league"><SelectValue placeholder="Select league" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">No league</SelectItem>
+                  {leagues.map((l) => <SelectItem key={l.id} value={l.name}>{l.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="space-y-2">
               <Label>Brand</Label>
               <Select value={form.brand} onValueChange={(v) => setForm({ ...form, brand: v === "__none__" ? "" : v })}>
@@ -164,16 +160,6 @@ const ProductEdit = () => {
               <Select value={form.category_id} onValueChange={(v) => setForm({ ...form, category_id: v })}>
                 <SelectTrigger aria-label="Select category"><SelectValue placeholder="Select" /></SelectTrigger>
                 <SelectContent>{categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>League</Label>
-              <Select value={form.league} onValueChange={(v) => setForm({ ...form, league: v === "__none__" ? "" : v })}>
-                <SelectTrigger aria-label="Select league"><SelectValue placeholder="Select league" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">No league</SelectItem>
-                  {leagues.map((l, i) => <SelectItem key={`${l.name}-${i}`} value={l.name}>{l.name}</SelectItem>)}
-                </SelectContent>
               </Select>
             </div>
           </div>
@@ -211,11 +197,7 @@ const ProductEdit = () => {
           {/* Images */}
           <div className="space-y-3">
             <Label>Product Images</Label>
-            <MultiImageUpload
-              value={form.images}
-              onChange={(imgs) => setForm({ ...form, images: imgs })}
-              folder="products"
-            />
+            <MultiImageUpload value={form.images} onChange={(imgs) => setForm({ ...form, images: imgs })} folder="products" />
           </div>
 
           <div className="flex items-center gap-3">

@@ -25,6 +25,7 @@ import AdminOrders from "./pages/admin/Orders";
 import AdminCategories from "./pages/admin/Categories";
 import AdminCustomers from "./pages/admin/Customers";
 import AdminBrands from "./pages/admin/Brands";
+import AdminLeagues from "./pages/admin/Leagues";
 import AdminReviews from "./pages/admin/Reviews";
 import AdminBlog from "./pages/admin/Blog";
 import AdminCoupons from "./pages/admin/Coupons";
@@ -79,6 +80,7 @@ const App = () => (
             <Route path="/admin/categories" element={<ProtectedRoute><AdminCategories /></ProtectedRoute>} />
             <Route path="/admin/customers" element={<ProtectedRoute><AdminCustomers /></ProtectedRoute>} />
             <Route path="/admin/brands" element={<ProtectedRoute><AdminBrands /></ProtectedRoute>} />
+            <Route path="/admin/leagues" element={<ProtectedRoute><AdminLeagues /></ProtectedRoute>} />
             <Route path="/admin/reviews" element={<ProtectedRoute><AdminReviews /></ProtectedRoute>} />
             <Route path="/admin/blog" element={<ProtectedRoute><AdminBlog /></ProtectedRoute>} />
             <Route path="/admin/coupons" element={<ProtectedRoute><AdminCoupons /></ProtectedRoute>} />

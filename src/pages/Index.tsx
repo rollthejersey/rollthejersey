@@ -34,7 +34,7 @@ const Index = () => {
     switch (key) {
       case "hero": return show("hero") ? <HeroBanner key={key} /> : null;
       case "marquee": return show("marquee") ? <BrandMarquee key={key} logos={cfg?.brandLogos} /> : null;
-      case "leagues": return show("leagues") ? <LeagueCategories key={key} leagues={cfg?.leagues} /> : null;
+      case "leagues": return show("leagues") ? <LeagueCategories key={key} /> : null;
       case "promos": return show("promos") ? <PromoBanners key={key} promos={cfg?.promos} /> : null;
       case "split": return show("split") ? <PromoSection key={key} /> : null;
       case "customProductSections":
