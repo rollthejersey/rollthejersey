@@ -9,6 +9,7 @@ interface Product {
   price: number;
   compare_price: number | null;
   images: string[];
+  stock?: number;
 }
 
 interface ProductSectionProps {
@@ -44,6 +45,7 @@ const ProductSection = ({ label, title, products, viewAllLink, columns = 4 }: Pr
               comparePrice={p.compare_price}
               image={(p.images?.[0] as string) ?? "/placeholder.svg"}
               images={p.images as string[]}
+              stock={p.stock}
             />
           ))}
         </div>
