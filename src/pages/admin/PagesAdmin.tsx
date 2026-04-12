@@ -17,6 +17,7 @@ const defaultForm = {
   title: "", slug: "", content: "", is_published: true,
   language: "en", status: "published",
   meta_title: "", meta_description: "", meta_keywords: "", image_url: "",
+  map_embed_url: "",
 };
 
 const AdminPages = () => {
