@@ -737,6 +737,7 @@ export type Database = {
           image_url: string | null
           is_published: boolean
           language: string
+          map_embed_url: string | null
           meta_description: string | null
           meta_keywords: string | null
           meta_title: string | null
@@ -752,6 +753,7 @@ export type Database = {
           image_url?: string | null
           is_published?: boolean
           language?: string
+          map_embed_url?: string | null
           meta_description?: string | null
           meta_keywords?: string | null
           meta_title?: string | null
@@ -767,6 +769,7 @@ export type Database = {
           image_url?: string | null
           is_published?: boolean
           language?: string
+          map_embed_url?: string | null
           meta_description?: string | null
           meta_keywords?: string | null
           meta_title?: string | null
