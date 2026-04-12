@@ -6,6 +6,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const INTERVAL = 5000;
 
+function getMediaType(url: string): "image" | "video" | "gif" {
+  const lower = url.toLowerCase();
+  if (lower.includes(".gif")) return "gif";
+  if (lower.includes(".mp4") || lower.includes(".webm") || lower.includes(".mov")) return "video";
+  return "image";
+}
+
 const HeroBanner = () => {
   const { data: hero } = useSiteConfig("hero");
   const h = hero as any;
@@ -54,19 +61,37 @@ const HeroBanner = () => {
         }
       }}
     >
-      {/* Images */}
+      {/* Media */}
       <div className="relative h-[70vh] md:h-[80vh]">
-        {images.map((img, i) => (
-          <img
-            key={i}
-            src={img}
-            alt={`Hero slide ${i + 1}`}
-            loading={i === 0 ? "eager" : "lazy"}
-            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
-              i === current ? "opacity-100 z-[1]" : "opacity-0 z-0"
-            }`}
-          />
-        ))}
+        {images.map((src, i) => {
+          const type = getMediaType(src);
+          if (type === "video") {
+            return (
+              <video
+                key={i}
+                src={src}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
+                  i === current ? "opacity-100 z-[1]" : "opacity-0 z-0"
+                }`}
+              />
+            );
+          }
+          return (
+            <img
+              key={i}
+              src={src}
+              alt={`Hero slide ${i + 1}`}
+              loading={i === 0 ? "eager" : "lazy"}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
+                i === current ? "opacity-100 z-[1]" : "opacity-0 z-0"
+              }`}
+            />
+          );
+        })}
       </div>
 
       {/* Overlay */}
