@@ -549,6 +549,7 @@ export type Database = {
           id: string
           images: Json
           is_active: boolean
+          league: string | null
           name: string
           price: number
           slug: string
@@ -563,6 +564,7 @@ export type Database = {
           id?: string
           images?: Json
           is_active?: boolean
+          league?: string | null
           name: string
           price: number
           slug: string
@@ -577,6 +579,7 @@ export type Database = {
           id?: string
           images?: Json
           is_active?: boolean
+          league?: string | null
           name?: string
           price?: number
           slug?: string
