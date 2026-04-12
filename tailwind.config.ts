@@ -14,7 +14,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['"Josefin Sans"', 'system-ui', 'sans-serif'],
+        sans: ['"Viga"', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
