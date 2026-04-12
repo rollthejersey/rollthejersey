@@ -20,6 +20,7 @@ const AdminCategories = () => {
   const [form, setForm] = useState({ name: "", slug: "", description: "", image_url: "" });
 
   const slugify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  const prefixedSlug = (slug: string) => `categories/${slug}`;
 
   const openNew = () => {
     setEditing(null);
