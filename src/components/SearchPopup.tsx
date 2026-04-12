@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { Input } from "@/components/ui/input";
 
 interface SearchResult {
   id: string;
@@ -25,7 +24,6 @@ const SearchPopup = ({ open, onClose }: SearchPopupProps) => {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
-  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (open) {
@@ -79,55 +77,55 @@ const SearchPopup = ({ open, onClose }: SearchPopupProps) => {
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-[100] bg-foreground/40 backdrop-blur-sm animate-in fade-in duration-200" onClick={onClose} />
-      
-      {/* Search box */}
-      <div ref={containerRef} className="fixed top-20 left-1/2 -translate-x-1/2 z-[101] w-full max-w-lg animate-in slide-in-from-top-4 fade-in duration-200">
-        <div className="mx-4 bg-background border border-border shadow-2xl">
-          <div className="flex items-center border-b border-border px-4">
+      <div
+        className="fixed inset-0 z-[100] bg-foreground/30 backdrop-blur-md transition-opacity duration-300"
+        onClick={onClose}
+      />
+
+      {/* Search container */}
+      <div className="fixed inset-x-0 top-0 z-[101] flex justify-center pt-20 px-4 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="w-full max-w-xl">
+          {/* Search input */}
+          <div className="flex items-center gap-3 bg-background/95 backdrop-blur-sm border border-border shadow-lg px-4 h-12">
             <Search className="h-4 w-4 text-muted-foreground shrink-0" />
-            <Input
+            <input
               ref={inputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search products..."
-              className="border-0 focus-visible:ring-0 text-base font-normal"
+              className="flex-1 bg-transparent text-sm font-normal text-foreground placeholder:text-muted-foreground outline-none"
             />
-            {query && (
-              <button onClick={() => setQuery("")} className="p-1">
-                <X className="h-4 w-4 text-muted-foreground" />
-              </button>
-            )}
-            <button onClick={onClose} className="p-1 ml-1">
-              <X className="h-4 w-4" />
+            <button onClick={onClose} className="shrink-0 p-1 hover:opacity-70 transition-opacity">
+              <X className="h-4 w-4 text-muted-foreground" />
             </button>
           </div>
 
+          {/* Results dropdown */}
           {query.trim() && (
-            <div className="max-h-[400px] overflow-y-auto">
+            <div className="bg-background border border-t-0 border-border shadow-lg max-h-[360px] overflow-y-auto">
               {loading && (
-                <p className="p-6 text-center text-sm text-muted-foreground font-normal">Searching...</p>
+                <p className="py-8 text-center text-sm text-muted-foreground font-normal">Searching...</p>
               )}
               {!loading && results.length === 0 && (
-                <p className="p-6 text-center text-sm text-muted-foreground font-normal">No products found</p>
+                <p className="py-8 text-center text-sm text-muted-foreground font-normal">No products found</p>
               )}
               {!loading && results.map((product) => (
                 <button
                   key={product.id}
                   onClick={() => handleSelect(product.slug)}
-                  className="flex items-center gap-4 w-full p-4 hover:bg-secondary/50 transition-colors text-left border-b border-border last:border-0"
+                  className="flex items-center gap-4 w-full px-4 py-3 hover:bg-secondary/60 transition-colors text-left border-b border-border last:border-0"
                 >
                   <img
                     src={getImageUrl(product.images)}
                     alt={product.name}
-                    className="h-14 w-14 object-cover bg-secondary/30"
+                    className="h-12 w-12 object-cover bg-secondary/30"
                   />
                   <div className="flex-1 min-w-0">
                     {product.brand && (
-                      <p className="text-muted-foreground uppercase tracking-wide text-xs font-normal">{product.brand}</p>
+                      <p className="text-muted-foreground uppercase tracking-widest text-[10px] font-normal">{product.brand}</p>
                     )}
                     <p className="font-medium text-sm truncate">{product.name}</p>
-                    <p className="text-sm font-normal">৳{product.price.toLocaleString()}</p>
+                    <p className="text-sm font-normal text-muted-foreground">৳{product.price.toLocaleString()}</p>
                   </div>
                 </button>
               ))}
