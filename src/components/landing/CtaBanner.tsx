@@ -4,12 +4,9 @@ import { useSiteConfig } from "@/hooks/useSiteConfig";
 
 const CtaBanner = () => {
   const { data: ctaData } = useSiteConfig("cta_section");
-  const cta = (ctaData as any) ?? {
-    title: "Join the Club",
-    description: "Create your account to track orders, save your favorites, and get early access to drops.",
-    button_text: "Create Account",
-    button_link: "/auth",
-  };
+  const cta = ctaData as any;
+
+  if (!cta) return null;
 
   return (
     <section className="py-20 md:py-28 bg-foreground text-background">
