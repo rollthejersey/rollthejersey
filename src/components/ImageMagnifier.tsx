@@ -13,7 +13,7 @@ const ImageMagnifier = ({
   alt,
   className = "",
   magnifierSize = 180,
-  zoomLevel = 2.5,
+  zoomLevel = 5,
 }: ImageMagnifierProps) => {
   const [showMagnifier, setShowMagnifier] = useState(false);
   const [magnifierPos, setMagnifierPos] = useState({ x: 0, y: 0 });
