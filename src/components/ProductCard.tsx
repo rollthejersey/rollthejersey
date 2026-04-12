@@ -16,9 +16,11 @@ interface ProductCardProps {
   comparePrice: number | null;
   image: string;
   images?: string[];
+  stock?: number;
 }
 
-const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images }: ProductCardProps) => {
+const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images, stock }: ProductCardProps) => {
+  const outOfStock = stock !== undefined && stock <= 0;
   const { user } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
@@ -69,9 +71,16 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
             <img
               src={displayImage}
               alt={name}
-              className="w-full h-full object-cover transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105"
+              className={`w-full h-full object-cover transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105 ${outOfStock ? "opacity-50" : ""}`}
               loading="lazy"
             />
+            {outOfStock && (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="bg-background/90 backdrop-blur-sm text-foreground text-xs md:text-sm font-medium px-3 py-1.5 uppercase tracking-wider">
+                  Out of Stock
+                </span>
+              </div>
+            )}
           </div>
           <div className="mt-2 md:mt-3 space-y-0.5 md:space-y-1">
             {brand && <p className="text-muted-foreground uppercase tracking-wide font-normal text-[clamp(0.6rem,1.1vw,0.85rem)]">{brand}</p>}

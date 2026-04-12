@@ -144,6 +144,11 @@ const AdminProducts = () => {
     qc.invalidateQueries({ queryKey: ["admin-products"] });
   };
 
+  const toggleStock = async (id: string, currentStock: number) => {
+    await supabase.from("products").update({ stock: currentStock > 0 ? 0 : 1 }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["admin-products"] });
+  };
+
   const handleDelete = async (id: string) => {
     await supabase.from("products").delete().eq("id", id);
     qc.invalidateQueries({ queryKey: ["admin-products"] });
@@ -279,6 +284,7 @@ const AdminProducts = () => {
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Category</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Price</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Stock</th>
+              <th className="text-center p-3 font-medium text-xs uppercase tracking-wide">In Stock</th>
               <th className="text-center p-3 font-medium text-xs uppercase tracking-wide">Active</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
             </tr>
@@ -291,6 +297,9 @@ const AdminProducts = () => {
                 <td className="p-3 text-right">৳{Number(p.price).toLocaleString()}</td>
                 <td className="p-3 text-right">{p.stock}</td>
                 <td className="p-3 text-center">
+                  <Switch checked={p.stock > 0} onCheckedChange={() => toggleStock(p.id, p.stock)} />
+                </td>
+                <td className="p-3 text-center">
                   <Switch checked={p.is_active} onCheckedChange={() => toggleActive(p.id, p.is_active)} />
                 </td>
                 <td className="p-3 text-right space-x-2">
@@ -300,7 +309,7 @@ const AdminProducts = () => {
               </tr>
             ))}
             {products.length === 0 && (
-              <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">No products yet</td></tr>
+              <tr><td colSpan={7} className="p-6 text-center text-muted-foreground">No products yet</td></tr>
             )}
           </tbody>
         </table>
