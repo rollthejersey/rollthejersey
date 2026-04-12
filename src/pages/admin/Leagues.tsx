@@ -137,7 +137,7 @@ const AdminLeagues = () => {
                   )}
                 </td>
                 <td className="p-3 font-normal">{l.name}</td>
-                <td className="p-3 text-muted-foreground">{l.slug}</td>
+                <td className="p-3 text-muted-foreground">/leagues/{l.slug}</td>
                 <td className="p-3 text-right">
                   <div className="flex justify-end gap-1">
                     <Button variant="ghost" size="sm" onClick={() => openEdit(l)} aria-label={`Edit ${l.name}`}><Pencil className="h-3.5 w-3.5" /></Button>
