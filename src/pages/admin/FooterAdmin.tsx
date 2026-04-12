@@ -15,6 +15,7 @@ const AdminFooter = () => {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [sections, setSections] = useState<FooterSection[]>([]);
+  const [logoUrl, setLogoUrl] = useState("");
 
   const { data: config } = useQuery({
     queryKey: ["site-config", "footer_sections"],
@@ -24,7 +25,16 @@ const AdminFooter = () => {
     },
   });
 
+  const { data: logoConfig } = useQuery({
+    queryKey: ["site-config", "footer_logo"],
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("site_config").select("value").eq("key", "footer_logo").single();
+      return data?.value ?? "";
+    },
+  });
+
   useEffect(() => { if (config) setSections(config); }, [config]);
+  useEffect(() => { if (logoConfig) setLogoUrl(logoConfig); }, [logoConfig]);
 
   const addSection = () => setSections([...sections, { title: "", links: [] }]);
   const removeSection = (i: number) => setSections(sections.filter((_, idx) => idx !== i));
@@ -42,10 +52,13 @@ const AdminFooter = () => {
   };
 
   const handleSave = async () => {
-    const { error } = await (supabase as any).from("site_config").update({ value: sections, updated_at: new Date().toISOString() }).eq("key", "footer_sections");
+    const now = new Date().toISOString();
+    const { error: e1 } = await (supabase as any).from("site_config").upsert({ key: "footer_sections", value: sections, updated_at: now }, { onConflict: "key" });
+    const { error: e2 } = await (supabase as any).from("site_config").upsert({ key: "footer_logo", value: logoUrl, updated_at: now }, { onConflict: "key" });
+    const error = e1 || e2;
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
     toast({ title: "Footer saved!" });
-    qc.invalidateQueries({ queryKey: ["site-config", "footer_sections"] });
+    qc.invalidateQueries({ queryKey: ["site-config"] });
   };
 
   return (
@@ -59,6 +72,13 @@ const AdminFooter = () => {
           <Button variant="outline" onClick={addSection}><Plus className="h-4 w-4 mr-2" />Add Section</Button>
           <Button onClick={handleSave}><Save className="h-4 w-4 mr-2" />Save</Button>
         </div>
+      </div>
+
+      {/* Logo URL */}
+      <div className="border border-border p-6 space-y-2 mb-6">
+        <Label className="text-xs uppercase tracking-wider">Footer Logo URL</Label>
+        <Input value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://... or leave empty for text" />
+        <p className="text-xs text-muted-foreground">Paste a logo image URL. Leave empty to show store name as text.</p>
       </div>
 
       <div className="space-y-6">
