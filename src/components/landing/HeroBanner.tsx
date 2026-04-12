@@ -62,13 +62,13 @@ const HeroBanner = () => {
       }}
     >
       {/* Media */}
-      <div className="relative flex w-full items-start justify-center bg-foreground">
+      <div className="relative flex w-full items-start justify-center bg-foreground min-h-[60vw] sm:min-h-0">
         {images.map((src, i) => {
           const type = getMediaType(src);
           const visibilityClass = i === current
             ? "opacity-100 relative z-[1]"
             : "opacity-0 absolute inset-0 z-0 pointer-events-none";
-          const mediaClass = `mx-auto w-full max-h-[calc(100vh-4rem)] object-contain object-top transition-opacity duration-700 ease-in-out ${visibilityClass}`;
+          const mediaClass = `mx-auto w-full max-h-[calc(100vh-4rem)] object-cover sm:object-contain object-top transition-opacity duration-700 ease-in-out ${visibilityClass}`;
 
           if (type === "video") {
             return (
