@@ -60,14 +60,14 @@ const Index = () => {
       case "promos": return show("promos") ? <PromoBanners key={key} promos={cfg?.promos} /> : null;
       case "newArrivals": return show("newArrivals") ? <ProductCarousel key={key} title="New Arrivals" products={newArrivals} /> : null;
       case "bestSeller": return show("bestSeller") ? (
-        <ProductSection key={key} label="🔥 Popular" title="Best Seller" products={bestSellers} viewAllLink="/category/football" columns={4} />
+        <ProductSection key={key} label="​" title="Best Seller" products={bestSellers} viewAllLink="/category/football" columns={4} />
       ) : null;
       case "exclusives": return show("exclusives") ? (
         <ProductSection key={key} label="🎯 Limited" title="Exclusives" products={exclusives} viewAllLink="/category/football" columns={3} />
       ) : null;
       case "split": return show("split") ? <PromoSection key={key} /> : null;
       case "featured": return show("featured") ? (
-        <ProductSection key={key} label="🎒 Curated" title="Featured Collection" products={featured} viewAllLink="/category/football" columns={4} />
+        <ProductSection key={key} label="​" title="Featured Collection" products={featured} viewAllLink="/category/football" columns={4} />
       ) : null;
       case "retro": return show("retro") ? (
         <ProductSection key={key} label="🕰 Vintage" title="Retro Classic" products={retro} viewAllLink="/category/retro" columns={3} />
