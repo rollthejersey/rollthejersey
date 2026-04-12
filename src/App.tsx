@@ -67,6 +67,7 @@ const App = () => (
             <Route path="/product/:slug" element={<MainLayout><ProductDetail /></MainLayout>} />
             <Route path="/cart" element={<MainLayout><Cart /></MainLayout>} />
             <Route path="/checkout" element={<MainLayout><ProtectedRoute><Checkout /></ProtectedRoute></MainLayout>} />
+            <Route path="/pages/:slug" element={<StaticPage />} />
 
             {/* Account (protected) */}
             <Route path="/account/profile" element={<MainLayout><ProtectedRoute><Profile /></ProtectedRoute></MainLayout>} />
