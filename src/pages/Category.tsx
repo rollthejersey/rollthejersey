@@ -19,11 +19,11 @@ const Category = () => {
   const title = slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : "All";
 
   return (
-    <div className="container mx-auto px-4 py-8 animate-fade-in">
-      <div className="flex items-center justify-between mb-8">
+    <div className="container mx-auto px-4 py-6 md:py-8 animate-fade-in">
+      <div className="flex items-center justify-between mb-6 md:mb-8">
         <div>
-          <p className="text-muted-foreground uppercase tracking-wide mb-1 text-sm font-normal">Home / {title}</p>
-          <h1>{title} Jerseys</h1>
+          <p className="text-muted-foreground uppercase tracking-wide mb-1 text-[clamp(0.65rem,1.2vw,0.875rem)] font-normal">Home / {title}</p>
+          <h1 className="text-[clamp(1.1rem,3vw,2.25rem)]">{title} Jerseys</h1>
         </div>
         <Select value={sort} onValueChange={setSort}>
           <SelectTrigger className="w-[160px]">
