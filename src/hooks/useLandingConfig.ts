@@ -16,6 +16,8 @@ export const useLandingConfig = () => {
           "landing_deleted",
           "brand_logos",
           "landing_custom_sections",
+          "landing_custom_product_sections",
+          "landing_section_order",
         ]);
       const map: Record<string, any> = {};
       (data ?? []).forEach((r: any) => {
@@ -29,6 +31,8 @@ export const useLandingConfig = () => {
         brandLogos: map.brand_logos ?? null,
         deleted: map.landing_deleted ?? [],
         customSections: map.landing_custom_sections ?? [],
+        customProductSections: map.landing_custom_product_sections ?? [],
+        sectionOrder: map.landing_section_order ?? null,
       };
     },
   });
