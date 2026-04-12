@@ -29,7 +29,7 @@ const adminLinks = [
   { to: "/admin/pages", label: "Pages", icon: FileText },
   { to: "/admin/media", label: "Media", icon: Image },
   { to: "/admin/filters", label: "Filters", icon: Filter },
-  { to: "/admin/chatbot", label: "Chatbot", icon: MessageCircle },
+  
   { to: "/admin/emails", label: "Emails", icon: Mail },
   { to: "/admin/settings", label: "Settings", icon: Settings },
 ];
