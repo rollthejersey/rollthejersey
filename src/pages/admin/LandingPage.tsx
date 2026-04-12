@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Save, Plus, Trash2, GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import ImageUpload from "@/components/admin/ImageUpload";
-import MultiImageUpload from "@/components/admin/MultiImageUpload";
+import HeroMediaUpload from "@/components/admin/HeroMediaUpload";
 import ProductPicker from "@/components/admin/ProductPicker";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import {
@@ -54,19 +54,10 @@ const AdminLandingPage = () => {
   const [cta, setCta] = useState({ title: "", description: "", button_text: "", button_link: "" });
 
   const [toggles, setToggles] = useState<Record<string, boolean>>({
-    offers: true, bestSeller: true, exclusives: true, featured: true, leagues: true, retro: true,
-    hero: true, marquee: true, promos: true, split: true, newsletter: true, cta: true, features: true, newArrivals: true,
+    hero: true, marquee: true, promos: true, split: true, newsletter: true, cta: true, features: true, leagues: true,
   });
 
   const [deleted, setDeleted] = useState<string[]>([]);
-
-  // Built-in product picks
-  const [offerProducts, setOfferProducts] = useState<string[]>([]);
-  const [bestSellerProducts, setBestSellerProducts] = useState<string[]>([]);
-  const [exclusiveProducts, setExclusiveProducts] = useState<string[]>([]);
-  const [featuredProducts, setFeaturedProducts] = useState<string[]>([]);
-  const [retroProducts, setRetroProducts] = useState<string[]>([]);
-  const [newArrivalProducts, setNewArrivalProducts] = useState<string[]>([]);
 
   const [leagues, setLeagues] = useState<{ name: string; subtitle: string; slug: string; logo: string }[]>([]);
   const [promos, setPromos] = useState<{ title: string; subtitle: string; image: string; link: string; buttonText: string }[]>([]);
@@ -76,9 +67,8 @@ const AdminLandingPage = () => {
 
   // Section ordering
   const [sectionOrder, setSectionOrder] = useState<string[]>([
-    "hero", "marquee", "leagues", "offers", "promos", "newArrivals",
-    "bestSeller", "exclusives", "split", "featured", "retro",
-    "customProductSections", "customSections", "features", "newsletter", "cta",
+    "hero", "marquee", "leagues", "promos",
+    "customProductSections", "split", "customSections", "features", "newsletter", "cta",
   ]);
 
   // ── Load ──
@@ -109,15 +99,6 @@ const AdminLandingPage = () => {
     if (configs.logo) setLogoUrl(configs.logo?.url ?? "");
     if (configs.landing_toggles) setToggles((prev) => ({ ...prev, ...configs.landing_toggles }));
     if (configs.landing_deleted) setDeleted(configs.landing_deleted);
-    if (configs.landing_products) {
-      const lp = configs.landing_products;
-      setOfferProducts(lp.offers ?? []);
-      setBestSellerProducts(lp.bestSeller ?? []);
-      setExclusiveProducts(lp.exclusives ?? []);
-      setFeaturedProducts(lp.featured ?? []);
-      setRetroProducts(lp.retro ?? []);
-      setNewArrivalProducts(lp.newArrivals ?? []);
-    }
     if (configs.landing_leagues) setLeagues(configs.landing_leagues);
     if (configs.landing_promos) setPromos(configs.landing_promos);
     if (configs.brand_logos) setBrandLogos(configs.brand_logos);
@@ -150,12 +131,6 @@ const AdminLandingPage = () => {
     toast({ title: "Block deleted" });
     setDeleteTarget(null);
   };
-
-  const saveProducts = () => save("landing_products", {
-    offers: offerProducts, bestSeller: bestSellerProducts,
-    exclusives: exclusiveProducts, featured: featuredProducts,
-    retro: retroProducts, newArrivals: newArrivalProducts,
-  });
 
   // League helpers
   const addLeague = () => setLeagues([...leagues, { name: "", subtitle: "", slug: "", logo: "" }]);
@@ -207,14 +182,8 @@ const AdminLandingPage = () => {
     { key: "hero", label: "Hero Banner" },
     { key: "marquee", label: "Brand Marquee" },
     { key: "leagues", label: "League Categories" },
-    { key: "offers", label: "Offers Corner" },
     { key: "promos", label: "Promo Banners" },
-    { key: "newArrivals", label: "New Arrivals" },
-    { key: "bestSeller", label: "Best Seller" },
-    { key: "exclusives", label: "Exclusives" },
     { key: "split", label: "Split Promo" },
-    { key: "featured", label: "Featured Collection" },
-    { key: "retro", label: "Retro Classic" },
     { key: "features", label: "Feature Strip" },
     { key: "newsletter", label: "Newsletter" },
     { key: "cta", label: "CTA Banner" },
@@ -288,8 +257,8 @@ const AdminLandingPage = () => {
                   <div><Label>Subtitle</Label><Input value={hero.subtitle} onChange={(e) => setHero({ ...hero, subtitle: e.target.value })} /></div>
                 </div>
                 <div>
-                  <Label className="mb-2 block">Hero Images (carousel if multiple)</Label>
-                  <MultiImageUpload value={hero.images} onChange={(imgs) => setHero({ ...hero, images: imgs })} folder="hero" />
+                  <Label className="mb-2 block">Hero Media (images, GIFs, videos — carousel if multiple)</Label>
+                  <HeroMediaUpload value={hero.images} onChange={(imgs) => setHero({ ...hero, images: imgs })} folder="hero" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div><Label>Button Text</Label><Input value={hero.button_text} onChange={(e) => setHero({ ...hero, button_text: e.target.value })} /></div>
@@ -345,20 +314,6 @@ const AdminLandingPage = () => {
               </AccordionContent>
             </AccordionItem>
           )}
-
-          {/* ── Built-in Product Sections ── */}
-          <AccordionItem value="products" className="border border-border px-4">
-            <AccordionTrigger className="text-sm font-medium">Product Sections</AccordionTrigger>
-            <AccordionContent className="space-y-4 pt-2">
-              {!isDeleted("newArrivals") && <ProductPicker label="New Arrivals Products" selectedIds={newArrivalProducts} onChange={setNewArrivalProducts} />}
-              {!isDeleted("offers") && <ProductPicker label="Offers Corner Products" selectedIds={offerProducts} onChange={setOfferProducts} />}
-              {!isDeleted("bestSeller") && <ProductPicker label="Best Seller Products" selectedIds={bestSellerProducts} onChange={setBestSellerProducts} />}
-              {!isDeleted("exclusives") && <ProductPicker label="Exclusives Products" selectedIds={exclusiveProducts} onChange={setExclusiveProducts} />}
-              {!isDeleted("featured") && <ProductPicker label="Featured Collection Products" selectedIds={featuredProducts} onChange={setFeaturedProducts} />}
-              {!isDeleted("retro") && <ProductPicker label="Retro Classic Products" selectedIds={retroProducts} onChange={setRetroProducts} />}
-              <Button onClick={saveProducts}><Save className="h-4 w-4 mr-2" />Save Product Selections</Button>
-            </AccordionContent>
-          </AccordionItem>
 
           {/* ── Custom Product Sections ── */}
           <AccordionItem value="custom-product-sections" className="border border-border px-4">

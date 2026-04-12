@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Upload, X, Crop, Square, RectangleHorizontal, Move, Loader2 } from "lucide-react";
+import { Upload, X, Crop, Square, RectangleHorizontal, Move, Loader2, SkipForward } from "lucide-react";
 
 interface ImageUploadProps {
   value: string;
@@ -53,6 +53,7 @@ async function uploadToSupabase(file: Blob | File, bucket: string, folder: strin
 const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploads" }: ImageUploadProps) => {
   const [cropOpen, setCropOpen] = useState(false);
   const [cropSrc, setCropSrc] = useState("");
+  const [cropFile, setCropFile] = useState<File | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<any>(null);
@@ -72,6 +73,7 @@ const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploa
     const reader = new FileReader();
     reader.onload = () => {
       setCropSrc(reader.result as string);
+      setCropFile(file);
       setCrop({ x: 0, y: 0 });
       setZoom(1);
       setCropOpen(true);
@@ -104,24 +106,29 @@ const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploa
       onChange(publicUrl);
       setCropOpen(false);
       setCropSrc("");
+      setCropFile(null);
     } catch (err: any) {
       console.error("Upload failed:", err);
-      // Fallback: try uploading original as data URL
       onChange(cropSrc);
       setCropOpen(false);
       setCropSrc("");
+      setCropFile(null);
     } finally {
       setUploading(false);
     }
   };
 
-  const handleDirectUpload = async (file: File) => {
+  const handleSkipCrop = async () => {
+    if (!cropFile) return;
     setUploading(true);
     try {
-      const publicUrl = await uploadToSupabase(file, bucket, folder);
+      const publicUrl = await uploadToSupabase(cropFile, bucket, folder);
       onChange(publicUrl);
+      setCropOpen(false);
+      setCropSrc("");
+      setCropFile(null);
     } catch (err: any) {
-      console.error("Direct upload failed:", err);
+      console.error("Skip crop upload failed:", err);
     } finally {
       setUploading(false);
     }
@@ -130,6 +137,7 @@ const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploa
   const openCropExisting = () => {
     if (value) {
       setCropSrc(value);
+      setCropFile(null);
       setCrop({ x: 0, y: 0 });
       setZoom(1);
       setCropOpen(true);
@@ -252,6 +260,11 @@ const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploa
 
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setCropOpen(false)}>Cancel</Button>
+            {cropFile && (
+              <Button type="button" variant="secondary" onClick={handleSkipCrop} disabled={uploading}>
+                <SkipForward className="h-4 w-4 mr-1" />Skip Crop
+              </Button>
+            )}
             <Button type="button" onClick={handleSaveCrop} disabled={uploading}>
               {uploading ? <><Loader2 className="h-4 w-4 mr-1 animate-spin" />Uploading...</> : "Apply & Upload"}
             </Button>
