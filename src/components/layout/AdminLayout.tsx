@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   LayoutDashboard, Package, FolderOpen, Tag, ShoppingCart, Users,
   Star, BookOpen, Ticket, Layout, Navigation, PanelBottom,
-  FileText, Image, Filter, MessageCircle, Mail, Settings,
+  FileText, Image, Filter, Mail, Settings,
   Store, LogOut, PanelLeftClose, PanelLeftOpen, Megaphone, Share2, Menu, X,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -29,7 +29,7 @@ const adminLinks = [
   { to: "/admin/pages", label: "Pages", icon: FileText },
   { to: "/admin/media", label: "Media", icon: Image },
   { to: "/admin/filters", label: "Filters", icon: Filter },
-  { to: "/admin/chatbot", label: "Chatbot", icon: MessageCircle },
+  
   { to: "/admin/emails", label: "Emails", icon: Mail },
   { to: "/admin/settings", label: "Settings", icon: Settings },
 ];

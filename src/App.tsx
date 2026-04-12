@@ -34,7 +34,7 @@ import AdminFooter from "./pages/admin/FooterAdmin";
 import AdminPages from "./pages/admin/PagesAdmin";
 import AdminMedia from "./pages/admin/Media";
 import AdminFilters from "./pages/admin/FiltersAdmin";
-import AdminChatbot from "./pages/admin/ChatbotAdmin";
+
 import AdminEmails from "./pages/admin/EmailsAdmin";
 import AdminSettings from "./pages/admin/SettingsAdmin";
 import AdminNotices from "./pages/admin/Notices";
@@ -86,7 +86,7 @@ const App = () => (
             <Route path="/admin/pages" element={<ProtectedRoute><AdminPages /></ProtectedRoute>} />
             <Route path="/admin/media" element={<ProtectedRoute><AdminMedia /></ProtectedRoute>} />
             <Route path="/admin/filters" element={<ProtectedRoute><AdminFilters /></ProtectedRoute>} />
-            <Route path="/admin/chatbot" element={<ProtectedRoute><AdminChatbot /></ProtectedRoute>} />
+            
             <Route path="/admin/emails" element={<ProtectedRoute><AdminEmails /></ProtectedRoute>} />
             <Route path="/admin/settings" element={<ProtectedRoute><AdminSettings /></ProtectedRoute>} />
             <Route path="/admin/notices" element={<ProtectedRoute><AdminNotices /></ProtectedRoute>} />
