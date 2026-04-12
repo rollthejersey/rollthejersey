@@ -15,6 +15,7 @@ const ProductDetail = () => {
   const { user } = useAuth();
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
   const { toast } = useToast();
 
   if (isLoading) {
@@ -37,14 +38,22 @@ const ProductDetail = () => {
   }
 
   const images = (product.images as string[]) ?? [];
+  const variants = product.variants ?? [];
+  const selectedVariant = variants.find((v: any) => v.id === selectedVariantId);
+  const displayPrice = selectedVariant?.price ?? product.price;
+  const displayStock = selectedVariant ? selectedVariant.stock : product.stock;
 
   const handleAddToCart = () => {
     if (!user) {
       toast({ title: "Sign in required", description: "Please sign in to add items to your bag.", variant: "destructive" });
       return;
     }
-    addToCart.mutate({ productId: product.id, quantity });
-    toast({ title: "Added to bag", description: `${product.name} × ${quantity}` });
+    if (variants.length > 0 && !selectedVariantId) {
+      toast({ title: "Select a variant", description: "Please choose a size/option before adding to bag.", variant: "destructive" });
+      return;
+    }
+    addToCart.mutate({ productId: product.id, variantId: selectedVariantId ?? undefined, quantity });
+    toast({ title: "Added to bag", description: `${product.name}${selectedVariant ? ` — ${selectedVariant.name}` : ""} × ${quantity}` });
   };
 
   return (
@@ -85,13 +94,38 @@ const ProductDetail = () => {
           )}
           <h1 className="text-2xl md:text-3xl">{product.name}</h1>
           <div className="flex items-center gap-3">
-            <span className="text-xl font-medium">৳{product.price.toLocaleString()}</span>
-            {product.compare_price && product.compare_price > product.price && (
+            <span className="text-xl font-medium">৳{displayPrice.toLocaleString()}</span>
+            {product.compare_price && product.compare_price > displayPrice && (
               <span className="text-lg text-muted-foreground line-through font-normal">
                 ৳{product.compare_price.toLocaleString()}
               </span>
             )}
           </div>
+
+          {/* Variant Selection */}
+          {variants.length > 0 && (
+            <div className="space-y-3">
+              <span className="text-sm uppercase tracking-wide font-normal">Size / Variant</span>
+              <div className="flex flex-wrap gap-2">
+                {variants.map((v: any) => (
+                  <button
+                    key={v.id}
+                    onClick={() => setSelectedVariantId(v.id === selectedVariantId ? null : v.id)}
+                    disabled={v.stock <= 0}
+                    className={`px-4 py-2 border text-sm transition-colors ${
+                      v.id === selectedVariantId
+                        ? "border-foreground bg-foreground text-background"
+                        : v.stock <= 0
+                        ? "border-border text-muted-foreground opacity-50 cursor-not-allowed line-through"
+                        : "border-border hover:border-foreground"
+                    }`}
+                  >
+                    {v.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Quantity */}
           <div className="flex items-center gap-4 font-normal">
@@ -107,18 +141,18 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          <Button onClick={handleAddToCart} className="w-full" size="lg" arrow disabled={product.stock <= 0}>
-            {product.stock <= 0 ? "Out of Stock" : "Add to Bag"}
+          <Button onClick={handleAddToCart} className="w-full" size="lg" arrow disabled={displayStock <= 0}>
+            {displayStock <= 0 ? "Out of Stock" : "Add to Bag"}
           </Button>
 
-          {product.stock > 0 && product.stock <= 5 && (
-            <p className="text-xs text-destructive">Only {product.stock} left in stock</p>
+          {displayStock > 0 && displayStock <= 5 && (
+            <p className="text-xs text-destructive">Only {displayStock} left in stock</p>
           )}
 
           <Accordion type="single" collapsible className="w-full">
             <AccordionItem value="description">
               <AccordionTrigger className="text-sm uppercase tracking-wide">Description</AccordionTrigger>
-              <AccordionContent className="text-sm font-light text-muted-foreground leading-relaxed">
+              <AccordionContent className="text-sm font-light text-muted-foreground leading-relaxed whitespace-pre-wrap">
                 {product.description || "No description available."}
               </AccordionContent>
             </AccordionItem>
