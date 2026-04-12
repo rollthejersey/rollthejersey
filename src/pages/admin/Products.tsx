@@ -162,7 +162,7 @@ const AdminProducts = () => {
                   <Label>Name</Label>
                   <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value, slug: editing ? form.slug : slugify(e.target.value) })} required />
                 </div>
-                <div className="space-y-2"><Label>Slug</Label><Input value={form.slug} readOnly className="bg-muted" /></div>
+                <div className="space-y-2"><Label>Slug</Label><Input value={`products/${form.slug}`} readOnly className="bg-muted" /></div>
               </div>
 
               <div className="grid grid-cols-3 gap-4">

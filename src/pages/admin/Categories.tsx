@@ -63,7 +63,7 @@ const AdminCategories = () => {
             <DialogHeader><DialogTitle>{editing ? "Edit Category" : "New Category"}</DialogTitle></DialogHeader>
             <form onSubmit={handleSave} className="space-y-4">
 <div className="space-y-2"><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value, slug: editing ? form.slug : slugify(e.target.value) })} required /></div>
-              <div className="space-y-2"><Label>Slug</Label><Input value={form.slug} readOnly className="bg-muted" /></div>
+              <div className="space-y-2"><Label>Slug</Label><Input value={prefixedSlug(form.slug)} readOnly className="bg-muted" /></div>
               <div className="space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
               <ImageUpload label="Image" value={form.image_url} onChange={(url) => setForm({ ...form, image_url: url })} />
               <Button type="submit" className="w-full">{editing ? "Update" : "Create"}</Button>
@@ -85,7 +85,7 @@ const AdminCategories = () => {
             {categories.map((c) => (
               <tr key={c.id} className="border-b border-border last:border-0">
                 <td className="p-3 font-medium">{c.name}</td>
-                <td className="p-3 text-muted-foreground">/{c.slug}</td>
+                <td className="p-3 text-muted-foreground">/categories/{c.slug}</td>
                 <td className="p-3 text-muted-foreground text-xs">{c.description || "—"}</td>
                 <td className="p-3 text-right space-x-2">
                   <button onClick={() => openEdit(c)}><Pencil className="h-4 w-4 inline" /></button>

@@ -161,7 +161,7 @@ const AdminLeagues = () => {
             </div>
             <div className="space-y-2">
               <Label>Slug <span className="text-muted-foreground text-xs">(auto)</span></Label>
-              <Input value={form.slug} readOnly className="bg-muted/30 cursor-default" tabIndex={-1} aria-label="League slug" />
+              <Input value={`leagues/${form.slug}`} readOnly className="bg-muted/30 cursor-default" tabIndex={-1} aria-label="League slug" />
             </div>
             <ImageUpload label="League Logo" value={form.logo_url} onChange={(url) => setForm({ ...form, logo_url: url })} />
           </div>
