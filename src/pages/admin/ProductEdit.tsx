@@ -21,6 +21,14 @@ const ProductEdit = () => {
   const qc = useQueryClient();
   const { toast } = useToast();
   const { data: categories = [] } = useCategories();
+  const { data: brands = [] } = useQuery({
+    queryKey: ["admin-brands"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("brands").select("*").order("name");
+      if (error) throw error;
+      return data as { id: string; name: string }[];
+    },
+  });
   const isNew = id === "new";
 
   const [form, setForm] = useState({
