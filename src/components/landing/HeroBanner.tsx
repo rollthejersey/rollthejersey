@@ -38,7 +38,6 @@ const HeroBanner = () => {
     go((current - 1 + images.length) % images.length, "prev");
   }, [current, images.length, go]);
 
-  // Auto-rotate
   useEffect(() => {
     if (images.length <= 1) return;
     timerRef.current = setInterval(next, INTERVAL);
@@ -49,7 +48,7 @@ const HeroBanner = () => {
 
   return (
     <section
-      className="relative w-full bg-foreground"
+      className="relative w-full overflow-hidden"
       role="region"
       aria-roledescription="carousel"
       aria-label="Hero banner"
@@ -61,14 +60,14 @@ const HeroBanner = () => {
         }
       }}
     >
-      {/* Media */}
-      <div className="relative flex w-full items-start justify-center bg-foreground min-h-[60vw] sm:min-h-0">
+      {/* Media — fills entire section */}
+      <div className="relative w-full aspect-[16/9] sm:aspect-[21/9]">
         {images.map((src, i) => {
           const type = getMediaType(src);
           const visibilityClass = i === current
-            ? "opacity-100 relative z-[1]"
-            : "opacity-0 absolute inset-0 z-0 pointer-events-none";
-          const mediaClass = `mx-auto w-full max-h-[calc(100vh-4rem)] object-cover sm:object-contain object-top transition-opacity duration-700 ease-in-out ${visibilityClass}`;
+            ? "opacity-100 z-[1]"
+            : "opacity-0 z-0 pointer-events-none";
+          const mediaClass = `absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${visibilityClass}`;
 
           if (type === "video") {
             return (
@@ -94,64 +93,63 @@ const HeroBanner = () => {
             />
           );
         })}
-      </div>
 
-      {/* Overlay */}
-      <div className="absolute inset-0 bg-foreground/40 z-[2]" />
+        {/* Overlay */}
+        <div className="absolute inset-0 bg-foreground/40 z-[2]" />
 
-      {/* Content */}
-      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6">
-        <h1 className="text-background text-[clamp(1.25rem,4vw,3.5rem)] tracking-tight max-w-4xl leading-[1.1] font-normal">
-          {h.title}
-        </h1>
-        {h.subtitle && (
-          <p className="text-background/70 mt-2 sm:mt-3 text-[clamp(0.7rem,1.5vw,1.1rem)] max-w-lg font-normal leading-relaxed">
-            {h.subtitle}
-          </p>
+        {/* All content inside the image */}
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6">
+          <h1 className="text-background text-[clamp(1.25rem,4vw,3.5rem)] tracking-tight max-w-4xl leading-[1.1] font-normal">
+            {h.title}
+          </h1>
+          {h.subtitle && (
+            <p className="text-background/70 mt-2 sm:mt-3 text-[clamp(0.7rem,1.5vw,1.1rem)] max-w-lg font-normal leading-relaxed">
+              {h.subtitle}
+            </p>
+          )}
+          {h.button_link && (
+            <Link to={h.button_link} className="mt-4 sm:mt-6">
+              <Button size="sm" className="bg-background text-foreground hover:bg-background/90 text-[clamp(0.65rem,1.2vw,0.85rem)] h-9 px-5" arrow>
+                {h.button_text || "Shop Now"}
+              </Button>
+            </Link>
+          )}
+        </div>
+
+        {/* Nav arrows */}
+        {images.length > 1 && (
+          <>
+            <button
+              onClick={prev}
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-background/20 hover:bg-background/40 backdrop-blur-sm p-2 rounded-full transition-all duration-200"
+              aria-label="Previous slide"
+            >
+              <ChevronLeft className="h-5 w-5 text-background" />
+            </button>
+            <button
+              onClick={next}
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-background/20 hover:bg-background/40 backdrop-blur-sm p-2 rounded-full transition-all duration-200"
+              aria-label="Next slide"
+            >
+              <ChevronRight className="h-5 w-5 text-background" />
+            </button>
+
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+              {images.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => go(i, i > current ? "next" : "prev")}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    i === current ? "w-6 bg-background" : "w-2 bg-background/40"
+                  }`}
+                  aria-label={`Go to slide ${i + 1}`}
+                  aria-current={i === current}
+                />
+              ))}
+            </div>
+          </>
         )}
-        {h.button_link && (
-          <Link to={h.button_link} className="mt-4 sm:mt-6">
-            <Button size="sm" className="bg-background text-foreground hover:bg-background/90 text-[clamp(0.65rem,1.2vw,0.85rem)] h-9 px-5" arrow>
-              {h.button_text || "Shop Now"}
-            </Button>
-          </Link>
-        )}
       </div>
-
-      {/* Nav arrows */}
-      {images.length > 1 && (
-        <>
-          <button
-            onClick={prev}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-background/20 hover:bg-background/40 backdrop-blur-sm p-2 rounded-full transition-all duration-200"
-            aria-label="Previous slide"
-          >
-            <ChevronLeft className="h-5 w-5 text-background" />
-          </button>
-          <button
-            onClick={next}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-background/20 hover:bg-background/40 backdrop-blur-sm p-2 rounded-full transition-all duration-200"
-            aria-label="Next slide"
-          >
-            <ChevronRight className="h-5 w-5 text-background" />
-          </button>
-
-          {/* Dots */}
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex gap-2">
-            {images.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => go(i, i > current ? "next" : "prev")}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  i === current ? "w-6 bg-background" : "w-2 bg-background/40"
-                }`}
-                aria-label={`Go to slide ${i + 1}`}
-                aria-current={i === current}
-              />
-            ))}
-          </div>
-        </>
-      )}
     </section>
   );
 };
