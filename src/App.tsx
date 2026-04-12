@@ -12,6 +12,7 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
 import Category from "./pages/Category";
+import League from "./pages/League";
 import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
@@ -63,6 +64,7 @@ const App = () => (
             {/* Storefront with MainLayout */}
             <Route path="/" element={<MainLayout><Index /></MainLayout>} />
             <Route path="/category/:slug" element={<MainLayout><Category /></MainLayout>} />
+            <Route path="/league/:slug" element={<MainLayout><League /></MainLayout>} />
             <Route path="/shop" element={<MainLayout><Shop /></MainLayout>} />
             <Route path="/product/:slug" element={<MainLayout><ProductDetail /></MainLayout>} />
             <Route path="/cart" element={<MainLayout><Cart /></MainLayout>} />
