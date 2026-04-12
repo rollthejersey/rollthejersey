@@ -7,6 +7,7 @@ import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
+import ImageMagnifier from "@/components/ImageMagnifier";
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
