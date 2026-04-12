@@ -40,6 +40,7 @@ import AdminSettings from "./pages/admin/SettingsAdmin";
 import AdminNotices from "./pages/admin/Notices";
 import AdminSocialLinks from "./pages/admin/SocialLinksAdmin";
 import AdminProductEdit from "./pages/admin/ProductEdit";
+import Shop from "./pages/Shop";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
