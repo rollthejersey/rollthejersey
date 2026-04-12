@@ -75,7 +75,7 @@ const ProductEdit = () => {
         name: product.name, slug: product.slug, brand: product.brand ?? "",
         price: String(product.price), compare_price: String(product.compare_price ?? ""),
         stock: String(product.stock), category_id: product.category_id ?? "",
-        league: (product as any).league ?? "",
+        league: product.league ?? "",
         description: product.description ?? "", is_active: product.is_active,
         images: Array.isArray(product.images) ? (product.images as string[]) : [],
       });
