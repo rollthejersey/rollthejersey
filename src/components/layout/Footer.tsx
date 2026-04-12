@@ -44,7 +44,7 @@ const Footer = () => {
               <div className="flex gap-3 mb-6">
                 {socialLinks.map((link: any) => (
                   <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" className="p-2 bg-background/10 hover:bg-background/20 transition-colors">
-                    <img src={platformIcons[link.platform] ?? ""} alt={link.platform} className="h-4 w-4 brightness-0 invert" />
+                    <img src={platformIcons[link.platform] ?? ""} alt={link.platform} className="h-5 w-5" />
                   </a>
                 ))}
               </div>
