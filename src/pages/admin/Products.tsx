@@ -6,6 +6,7 @@ import AdminLayout from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus, Trash2, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -15,6 +16,16 @@ import { Switch } from "@/components/ui/switch";
 import MultiImageUpload from "@/components/admin/MultiImageUpload";
 
 const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
+interface Variant {
+  name: string;
+  sku: string;
+  price: string;
+  stock: string;
+  options: Record<string, string>;
+}
+
+const emptyVariant = (): Variant => ({ name: "", sku: "", price: "", stock: "0", options: {} });
 
 const AdminProducts = () => {
   const navigate = useNavigate();
@@ -55,10 +66,12 @@ const AdminProducts = () => {
     name: "", slug: "", brand: "", league: "", price: "", compare_price: "", stock: "",
     category_id: "", description: "", images: [] as string[], is_active: true,
   });
+  const [variants, setVariants] = useState<Variant[]>([]);
 
   const openNew = () => {
     setEditing(null);
     setForm({ name: "", slug: "", brand: "", league: "", price: "", compare_price: "", stock: "", category_id: "", description: "", images: [], is_active: true });
+    setVariants([]);
     setOpen(true);
   };
 
@@ -70,7 +83,14 @@ const AdminProducts = () => {
       stock: String(p.stock), category_id: p.category_id ?? "", description: p.description ?? "",
       images: Array.isArray(p.images) ? (p.images as string[]) : [], is_active: p.is_active,
     });
+    setVariants([]);
     setOpen(true);
+  };
+
+  const addVariant = () => setVariants([...variants, emptyVariant()]);
+  const removeVariant = (i: number) => setVariants(variants.filter((_, idx) => idx !== i));
+  const updateVariant = (i: number, field: keyof Variant, value: string) => {
+    setVariants(variants.map((v, idx) => idx === i ? { ...v, [field]: value } : v));
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -83,13 +103,37 @@ const AdminProducts = () => {
       images: form.images.filter(Boolean),
       is_active: form.is_active,
     };
+
+    let productId: string | null = null;
+
     if (editing) {
       const { error } = await supabase.from("products").update(payload).eq("id", editing.id);
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+      productId = editing.id;
     } else {
-      const { error } = await supabase.from("products").insert(payload);
+      const { data, error } = await supabase.from("products").insert(payload).select("id").single();
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+      productId = data.id;
     }
+
+    // Save variants
+    if (productId && variants.length > 0) {
+      const variantPayloads = variants
+        .filter((v) => v.name.trim())
+        .map((v) => ({
+          product_id: productId!,
+          name: v.name,
+          sku: v.sku || null,
+          price: v.price ? Number(v.price) : null,
+          stock: Number(v.stock) || 0,
+          options: v.options,
+        }));
+      if (variantPayloads.length > 0) {
+        const { error } = await supabase.from("product_variants").insert(variantPayloads);
+        if (error) { toast({ title: "Variant error", description: error.message, variant: "destructive" }); }
+      }
+    }
+
     setOpen(false);
     qc.invalidateQueries({ queryKey: ["admin-products"] });
   };
@@ -110,7 +154,7 @@ const AdminProducts = () => {
         <h1 className="text-2xl">Products</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild><Button onClick={openNew} size="sm"><Plus className="h-4 w-4 mr-1" /> Add Product</Button></DialogTrigger>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader><DialogTitle>{editing ? "Edit Product" : "New Product"}</DialogTitle></DialogHeader>
             <form onSubmit={handleSave} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
@@ -157,7 +201,59 @@ const AdminProducts = () => {
                 <div className="space-y-2"><Label>Stock</Label><Input type="number" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} required /></div>
               </div>
 
-              <div className="space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+              <div className="space-y-2">
+                <Label>Description</Label>
+                <Textarea
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  rows={6}
+                  className="font-mono text-sm leading-relaxed resize-y"
+                  placeholder="Write product description here..."
+                />
+              </div>
+
+              {/* Variants */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <Label className="text-base">Variants</Label>
+                  <Button type="button" variant="outline" size="sm" onClick={addVariant}>
+                    <Plus className="h-3 w-3 mr-1" /> Add Variant
+                  </Button>
+                </div>
+                {variants.length === 0 && (
+                  <p className="text-sm text-muted-foreground">No variants added. Click "Add Variant" to add sizes, colors, etc.</p>
+                )}
+                {variants.map((v, i) => (
+                  <div key={i} className="border border-border rounded-md p-3 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium">Variant {i + 1}</span>
+                      <button type="button" onClick={() => removeVariant(i)} className="text-muted-foreground hover:text-destructive">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <Label className="text-xs">Name (e.g. XL, Red)</Label>
+                        <Input value={v.name} onChange={(e) => updateVariant(i, "name", e.target.value)} placeholder="e.g. XL" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs">SKU</Label>
+                        <Input value={v.sku} onChange={(e) => updateVariant(i, "sku", e.target.value)} placeholder="Optional" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <Label className="text-xs">Price (override)</Label>
+                        <Input type="number" value={v.price} onChange={(e) => updateVariant(i, "price", e.target.value)} placeholder="Same as product" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs">Stock</Label>
+                        <Input type="number" value={v.stock} onChange={(e) => updateVariant(i, "stock", e.target.value)} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
 
               <div className="space-y-3">
                 <Label>Product Images</Label>
