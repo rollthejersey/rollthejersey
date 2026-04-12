@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   LayoutDashboard, Package, FolderOpen, Tag, ShoppingCart, Users,
   Star, BookOpen, Ticket, Layout, Navigation, PanelBottom,
-  FileText, Image, Filter, MessageCircle, Mail, Settings,
+  FileText, Image, Filter, Mail, Settings,
   Store, LogOut, PanelLeftClose, PanelLeftOpen, Megaphone, Share2, Menu, X,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
