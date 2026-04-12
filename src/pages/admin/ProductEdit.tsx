@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import MultiImageUpload from "@/components/admin/MultiImageUpload";
 import { useCategories } from "@/hooks/useProducts";
 import { useToast } from "@/hooks/use-toast";
+
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 
 const ProductEdit = () => {
@@ -20,6 +21,14 @@ const ProductEdit = () => {
   const qc = useQueryClient();
   const { toast } = useToast();
   const { data: categories = [] } = useCategories();
+  const { data: brands = [] } = useQuery({
+    queryKey: ["admin-brands"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("brands").select("*").order("name");
+      if (error) throw error;
+      return data as { id: string; name: string }[];
+    },
+  });
   const isNew = id === "new";
 
   const [form, setForm] = useState({
@@ -103,7 +112,16 @@ const ProductEdit = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2"><Label>Brand</Label><Input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} /></div>
+            <div className="space-y-2">
+              <Label>Brand</Label>
+              <Select value={form.brand} onValueChange={(v) => setForm({ ...form, brand: v === "__none__" ? "" : v })}>
+                <SelectTrigger><SelectValue placeholder="Select brand" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">No brand</SelectItem>
+                  {brands.map((b) => <SelectItem key={b.id} value={b.name}>{b.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="space-y-2">
               <Label>Category</Label>
               <Select value={form.category_id} onValueChange={(v) => setForm({ ...form, category_id: v })}>
