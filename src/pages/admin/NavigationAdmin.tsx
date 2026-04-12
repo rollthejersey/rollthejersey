@@ -36,7 +36,7 @@ const AdminNavigation = () => {
 
   const handleSave = async () => {
     const filtered = links.filter((l) => l.label && l.url);
-    const { error } = await (supabase as any).from("site_config").update({ value: filtered, updated_at: new Date().toISOString() }).eq("key", "nav_links");
+    const { error } = await (supabase as any).from("site_config").upsert({ key: "nav_links", value: filtered, updated_at: new Date().toISOString() }, { onConflict: "key" });
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
     toast({ title: "Navigation saved!" });
     qc.invalidateQueries({ queryKey: ["site-config", "nav_links"] });
