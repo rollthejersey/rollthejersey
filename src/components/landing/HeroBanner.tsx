@@ -49,7 +49,7 @@ const HeroBanner = () => {
 
   return (
     <section
-      className="relative w-full overflow-hidden bg-foreground"
+      className="relative w-full bg-foreground"
       role="region"
       aria-roledescription="carousel"
       aria-label="Hero banner"
@@ -62,12 +62,14 @@ const HeroBanner = () => {
       }}
     >
       {/* Media */}
-      <div className="relative w-full">
+      <div className="relative flex w-full items-start justify-center bg-foreground">
         {images.map((src, i) => {
           const type = getMediaType(src);
           const visibilityClass = i === current
             ? "opacity-100 relative z-[1]"
-            : "opacity-0 absolute inset-0 z-0";
+            : "opacity-0 absolute inset-0 z-0 pointer-events-none";
+          const mediaClass = `mx-auto w-full max-h-[calc(100vh-4rem)] object-contain object-top transition-opacity duration-700 ease-in-out ${visibilityClass}`;
+
           if (type === "video") {
             return (
               <video
@@ -77,17 +79,18 @@ const HeroBanner = () => {
                 muted
                 loop
                 playsInline
-                className={`w-full h-auto object-contain transition-opacity duration-700 ease-in-out ${visibilityClass}`}
+                className={mediaClass}
               />
             );
           }
+
           return (
             <img
               key={i}
               src={src}
               alt={`Hero slide ${i + 1}`}
               loading={i === 0 ? "eager" : "lazy"}
-              className={`w-full h-auto object-contain transition-opacity duration-700 ease-in-out ${visibilityClass}`}
+              className={mediaClass}
             />
           );
         })}
