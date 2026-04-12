@@ -16,9 +16,11 @@ interface ProductCardProps {
   comparePrice: number | null;
   image: string;
   images?: string[];
+  stock?: number;
 }
 
-const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images }: ProductCardProps) => {
+const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images, stock }: ProductCardProps) => {
+  const outOfStock = stock !== undefined && stock <= 0;
   const { user } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();

@@ -8,6 +8,7 @@ interface Product {
   price: number;
   compare_price: number | null;
   images: string[];
+  stock?: number;
 }
 
 const ProductGrid = ({ products }: { products: Product[] }) => (
@@ -23,6 +24,7 @@ const ProductGrid = ({ products }: { products: Product[] }) => (
         comparePrice={p.compare_price}
         image={p.images?.[0] ?? "/placeholder.svg"}
         images={p.images as string[]}
+        stock={p.stock}
       />
     ))}
   </div>
