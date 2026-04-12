@@ -144,8 +144,18 @@ const AdminProducts = () => {
     qc.invalidateQueries({ queryKey: ["admin-products"] });
   };
 
+  const prevStockRef = useRef<Record<string, number>>({});
+
   const toggleStock = async (id: string, currentStock: number) => {
-    await supabase.from("products").update({ stock: currentStock > 0 ? 0 : 1 }).eq("id", id);
+    if (currentStock > 0) {
+      // Going out of stock — remember the current stock value
+      prevStockRef.current[id] = currentStock;
+      await supabase.from("products").update({ stock: 0 }).eq("id", id);
+    } else {
+      // Restoring — use the remembered value, fallback to 1
+      const restored = prevStockRef.current[id] ?? 1;
+      await supabase.from("products").update({ stock: restored }).eq("id", id);
+    }
     qc.invalidateQueries({ queryKey: ["admin-products"] });
   };
 
