@@ -51,10 +51,10 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
     const linkContent = (
       <Link
         to={to}
-        className={`flex items-center gap-3 px-3 py-2 text-lg font-normal rounded-md transition-colors ${active ? "bg-primary text-primary-foreground" : "hover:bg-accent"} ${collapsed ? "justify-center" : ""}`}
+        className={`flex items-center gap-3 px-3 py-2 text-lg font-normal rounded-md transition-all duration-300 ease-in-out ${active ? "bg-primary text-primary-foreground" : "hover:bg-accent"} ${collapsed ? "justify-center" : ""}`}
       >
         <Icon className="h-4 w-4 shrink-0" />
-        {!collapsed && label}
+        <span className={`whitespace-nowrap transition-all duration-300 ease-in-out overflow-hidden ${collapsed ? "w-0 opacity-0" : "w-auto opacity-100"}`}>{label}</span>
       </Link>
     );
 
@@ -72,14 +72,14 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="flex min-h-screen">
       {/* Mobile overlay */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={() => setMobileOpen(false)} />
-      )}
+      <div
+        className={`fixed inset-0 z-40 bg-black/40 md:hidden transition-opacity duration-300 ease-in-out ${mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+        onClick={() => setMobileOpen(false)}
+      />
 
       {/* Mobile sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-60 border-r border-border bg-background flex flex-col md:hidden transform ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
-        style={{ transition: "transform 0.2s ease" }}
+        className={`fixed inset-y-0 left-0 z-50 w-60 border-r border-border bg-background flex flex-col md:hidden transition-transform duration-300 ease-in-out ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="p-3 flex items-center justify-between px-6">
           <p className="font-semibold uppercase tracking-[0.2em] text-muted-foreground text-base">Store Admin</p>
@@ -94,7 +94,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
                 key={link.to}
                 to={link.to}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2 text-sm font-normal rounded-md transition-colors ${pathname === link.to ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
+                className={`flex items-center gap-3 px-3 py-2 text-sm font-normal rounded-md transition-colors duration-200 ${pathname === link.to ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
               >
                 <link.icon className="h-4 w-4 shrink-0" />
                 {link.label}
@@ -113,10 +113,10 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
       </aside>
 
       {/* Desktop sidebar */}
-      <aside className={`${collapsed ? "w-16" : "w-60"} border-r border-border bg-secondary/30 hidden md:flex md:flex-col`} style={{ transition: 'width 0.2s ease' }}>
-        <div className={`p-3 flex items-center ${collapsed ? "justify-center" : "justify-between px-6"}`}>
-          {!collapsed && <p className="font-semibold uppercase tracking-[0.2em] text-muted-foreground text-base">Store Admin</p>}
-          <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} className="h-7 w-7">
+      <aside className={`${collapsed ? "w-16" : "w-60"} border-r border-border bg-secondary/30 hidden md:flex md:flex-col transition-all duration-300 ease-in-out overflow-hidden`}>
+        <div className={`p-3 flex items-center ${collapsed ? "justify-center" : "justify-between px-6"} transition-all duration-300 ease-in-out`}>
+          <p className={`font-semibold uppercase tracking-[0.2em] text-muted-foreground text-base whitespace-nowrap transition-all duration-300 ease-in-out overflow-hidden ${collapsed ? "w-0 opacity-0" : "w-auto opacity-100"}`}>Store Admin</p>
+          <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} className="h-7 w-7 shrink-0 transition-transform duration-200 hover:scale-105">
             {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
           </Button>
         </div>
@@ -132,7 +132,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
             <>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Link to="/" className="flex items-center justify-center px-3 py-2 text-sm rounded-md hover:bg-accent">
+                  <Link to="/" className="flex items-center justify-center px-3 py-2 text-sm rounded-md hover:bg-accent transition-colors duration-200">
                     <Store className="h-4 w-4 shrink-0" />
                   </Link>
                 </TooltipTrigger>
@@ -140,7 +140,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button onClick={handleSignOut} className="flex items-center justify-center px-3 py-2 text-sm rounded-md hover:bg-accent w-full">
+                  <button onClick={handleSignOut} className="flex items-center justify-center px-3 py-2 text-sm rounded-md hover:bg-accent w-full transition-colors duration-200">
                     <LogOut className="h-4 w-4 shrink-0" />
                   </button>
                 </TooltipTrigger>
@@ -149,11 +149,11 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
             </>
           ) : (
             <>
-              <Link to="/" className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent font-normal text-lg">
-                <Store className="h-4 w-4 shrink-0" />Back to Store
+              <Link to="/" className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent font-normal text-lg transition-colors duration-200">
+                <Store className="h-4 w-4 shrink-0" /><span className="whitespace-nowrap">Back to Store</span>
               </Link>
-              <button onClick={handleSignOut} className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent w-full text-left font-normal text-lg">
-                <LogOut className="h-4 w-4 shrink-0" />Sign Out
+              <button onClick={handleSignOut} className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent w-full text-left font-normal text-lg transition-colors duration-200">
+                <LogOut className="h-4 w-4 shrink-0" /><span className="whitespace-nowrap">Sign Out</span>
               </button>
             </>
           )}
