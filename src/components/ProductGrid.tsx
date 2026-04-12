@@ -22,6 +22,7 @@ const ProductGrid = ({ products }: { products: Product[] }) => (
         price={p.price}
         comparePrice={p.compare_price}
         image={p.images?.[0] ?? "/placeholder.svg"}
+        images={p.images as string[]}
       />
     ))}
   </div>
