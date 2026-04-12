@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Plus, Trash2, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import ImageUpload from "@/components/admin/ImageUpload";
@@ -18,9 +19,9 @@ const AdminCategories = () => {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
   const [form, setForm] = useState({ name: "", slug: "", description: "", image_url: "" });
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
   const slugify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-  const prefixedSlug = (slug: string) => `categories/${slug}`;
 
   const openNew = () => {
     setEditing(null);
@@ -48,9 +49,16 @@ const AdminCategories = () => {
     qc.invalidateQueries({ queryKey: ["categories"] });
   };
 
-  const handleDelete = async (id: string) => {
-    await supabase.from("categories").delete().eq("id", id);
-    qc.invalidateQueries({ queryKey: ["categories"] });
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    const { error } = await supabase.from("categories").delete().eq("id", deleteTarget.id);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Deleted", description: `"${deleteTarget.name}" has been removed.` });
+      qc.invalidateQueries({ queryKey: ["categories"] });
+    }
+    setDeleteTarget(null);
   };
 
   return (
@@ -62,8 +70,8 @@ const AdminCategories = () => {
           <DialogContent>
             <DialogHeader><DialogTitle>{editing ? "Edit Category" : "New Category"}</DialogTitle></DialogHeader>
             <form onSubmit={handleSave} className="space-y-4">
-<div className="space-y-2"><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value, slug: editing ? form.slug : slugify(e.target.value) })} required /></div>
-              <div className="space-y-2"><Label>Slug</Label><Input value={prefixedSlug(form.slug)} readOnly className="bg-muted" /></div>
+              <div className="space-y-2"><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value, slug: editing ? form.slug : slugify(e.target.value) })} required /></div>
+              <div className="space-y-2"><Label>Slug</Label><Input value={`/categories/${form.slug}`} readOnly className="bg-muted" /></div>
               <div className="space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
               <ImageUpload label="Image" value={form.image_url} onChange={(url) => setForm({ ...form, image_url: url })} />
               <Button type="submit" className="w-full">{editing ? "Update" : "Create"}</Button>
@@ -89,7 +97,7 @@ const AdminCategories = () => {
                 <td className="p-3 text-muted-foreground text-xs">{c.description || "—"}</td>
                 <td className="p-3 text-right space-x-2">
                   <button onClick={() => openEdit(c)}><Pencil className="h-4 w-4 inline" /></button>
-                  <button onClick={() => handleDelete(c.id)}><Trash2 className="h-4 w-4 inline text-destructive" /></button>
+                  <button onClick={() => setDeleteTarget({ id: c.id, name: c.name })}><Trash2 className="h-4 w-4 inline text-destructive" /></button>
                 </td>
               </tr>
             ))}
@@ -99,6 +107,23 @@ const AdminCategories = () => {
           </tbody>
         </table>
       </div>
+
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Category</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <strong>"{deleteTarget?.name}"</strong>? This action cannot be undone. Products under this category will be unlinked.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 };
