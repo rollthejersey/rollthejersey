@@ -12,8 +12,8 @@ const FeaturedCollections = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-end justify-between mb-10">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal">Collections</p>
-            <h2>Shop by Category</h2>
+            <p className="uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal text-[clamp(0.65rem,1vw,0.85rem)]">Collections</p>
+            <h2 className="text-[clamp(1.25rem,3vw,2.25rem)]">Shop by Category</h2>
           </div>
           <Link
             to="/category/football"

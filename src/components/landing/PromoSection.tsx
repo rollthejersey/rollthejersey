@@ -21,11 +21,11 @@ const PromoSection = () => {
             />
           </div>
           <div className="flex flex-col justify-center p-8 md:p-16 lg:p-20 bg-secondary">
-            <p className="uppercase tracking-[0.3em] text-muted-foreground mb-4 font-normal text-base">
+            <p className="uppercase tracking-[0.3em] text-muted-foreground mb-4 font-normal text-[clamp(0.65rem,1vw,0.85rem)]">
               Featured
             </p>
-            <h2 className="mb-4">{split.title}</h2>
-            <p className="text-muted-foreground mb-8 max-w-md font-normal text-base leading-relaxed">
+            <h2 className="mb-4 text-[clamp(1.25rem,3vw,2.25rem)]">{split.title}</h2>
+            <p className="text-muted-foreground mb-8 max-w-md font-normal leading-relaxed text-[clamp(0.8rem,1.5vw,1rem)]">
               {split.description}
             </p>
             <Link to={split.button_link}>

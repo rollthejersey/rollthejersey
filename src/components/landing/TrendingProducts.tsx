@@ -13,8 +13,8 @@ const TrendingProducts = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-end justify-between mb-10">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal">Trending Now</p>
-            <h2>Popular Picks</h2>
+            <p className="uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal text-[clamp(0.65rem,1vw,0.85rem)]">Trending Now</p>
+            <h2 className="text-[clamp(1.25rem,3vw,2.25rem)]">Popular Picks</h2>
           </div>
           <Link
             to="/category/football"
