@@ -101,22 +101,17 @@ const HeroBanner = () => {
 
       {/* Content */}
       <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6">
-        {h.subtitle && (
-          <span className="text-background/60 text-xs md:text-sm uppercase tracking-[0.4em] mb-4 font-normal">
-            {h.subtitle}
-          </span>
-        )}
-        <h1 className="text-background text-3xl md:text-5xl lg:text-7xl font-semibold tracking-tight max-w-4xl leading-[1.1]">
+        <h1 className="text-background text-[clamp(1.75rem,5vw,4.5rem)] font-semibold tracking-tight max-w-4xl leading-[1.1]">
           {h.title}
         </h1>
         {h.subtitle && (
-          <p className="text-background/70 mt-4 text-sm md:text-lg max-w-lg font-normal leading-relaxed">
+          <p className="text-background/70 mt-3 sm:mt-4 text-[clamp(0.8rem,2vw,1.25rem)] max-w-lg font-normal leading-relaxed">
             {h.subtitle}
           </p>
         )}
         {h.button_link && (
-          <Link to={h.button_link} className="mt-8">
-            <Button size="lg" className="bg-background text-foreground hover:bg-background/90" arrow>
+          <Link to={h.button_link} className="mt-6 sm:mt-8">
+            <Button size="lg" className="bg-background text-foreground hover:bg-background/90 text-[clamp(0.75rem,1.5vw,1rem)]" arrow>
               {h.button_text || "Shop Now"}
             </Button>
           </Link>
