@@ -16,17 +16,11 @@ const platformIcons: Record<string, string> = {
   linkedin: "https://cdn.simpleicons.org/linkedin/0A66C2",
 };
 
-const paymentMethods = [
-  { name: "bKash", icon: "https://cdn.simpleicons.org/bkash/E2136E" },
-  { name: "Nagad", icon: "https://cdn.simpleicons.org/nagad/F6921E" },
-  { name: "Visa", icon: "https://cdn.simpleicons.org/visa/1A1F71" },
-  { name: "Mastercard", icon: "https://cdn.simpleicons.org/mastercard/EB001B" },
-];
-
 const Footer = () => {
   const { data: footerSections } = useSiteConfig("footer_sections");
-  const { data: footerLogo } = useSiteConfig("footer_logo");
+  const { data: paymentImages } = useSiteConfig("footer_payments");
   const sections = (footerSections as any[]) ?? [];
+  const payments = (paymentImages as string[]) ?? [];
 
   const { data: socialLinks = [] } = useQuery({
     queryKey: ["social-links"],
@@ -42,11 +36,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-6">
           {/* Brand + Social */}
           <div className="lg:col-span-2">
-            {footerLogo ? (
-              <img src={footerLogo as string} alt="Store Logo" className="h-8 mb-3 md:mb-4 brightness-0 invert" />
-            ) : (
-              <h3 className="uppercase tracking-widest font-medium mb-3 md:mb-4 text-[clamp(0.8rem,1.5vw,1rem)] text-background">Roll The Jersey</h3>
-            )}
+            <h3 className="uppercase tracking-widest font-medium mb-3 md:mb-4 text-[clamp(0.8rem,1.5vw,1rem)] text-background">Roll The Jersey</h3>
             <p className="text-background/60 leading-relaxed mb-4 md:mb-6 max-w-sm text-[clamp(0.75rem,1.3vw,1rem)] font-light">
               Roll with Style, Wear the Jersey! Premium authentic jerseys from around the world. Your one-stop shop for football kits and sportswear.
             </p>
@@ -79,14 +69,16 @@ const Footer = () => {
         {/* Bottom: Payments + Copyright */}
         <div className="mt-8 pt-6 border-t border-background/10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-background/40 font-normal text-sm">© 2026 Roll The Jersey. All rights reserved.</p>
-          <div className="flex items-center gap-3">
-            <span className="text-background/40 font-normal mr-2 text-sm">We accept:</span>
-            {paymentMethods.map((pm) => (
-              <div key={pm.name} className="p-1.5 bg-background/10 rounded-sm" title={pm.name}>
-                <img src={pm.icon} alt={pm.name} className="h-4 w-auto brightness-0 invert" loading="lazy" />
-              </div>
-            ))}
-          </div>
+          {payments.length > 0 && (
+            <div className="flex items-center gap-3">
+              <span className="text-background/40 font-normal mr-2 text-sm">We accept:</span>
+              {payments.map((url, i) => (
+                <div key={i} className="p-1.5 bg-background/10 rounded-sm">
+                  <img src={url} alt={`Payment ${i + 1}`} className="h-4 w-auto brightness-0 invert" loading="lazy" />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </footer>
