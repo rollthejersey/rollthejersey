@@ -43,6 +43,7 @@ const ProductSection = ({ label, title, products, viewAllLink, columns = 4 }: Pr
               price={p.price}
               comparePrice={p.compare_price}
               image={(p.images?.[0] as string) ?? "/placeholder.svg"}
+              images={p.images as string[]}
             />
           ))}
         </div>

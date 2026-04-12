@@ -4,6 +4,7 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 interface ProductCardProps {
   id: string;
@@ -13,14 +14,19 @@ interface ProductCardProps {
   price: number;
   comparePrice: number | null;
   image: string;
+  images?: string[];
 }
 
-const ProductCard = ({ id, name, slug, brand, price, comparePrice, image }: ProductCardProps) => {
+const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images }: ProductCardProps) => {
   const { user } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
   const { toast } = useToast();
   const wishlisted = user ? isInWishlist(id) : false;
+  const [hovered, setHovered] = useState(false);
+
+  const secondImage = images && images.length > 1 ? images[1] : null;
+  const displayImage = hovered && secondImage ? secondImage : image;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -47,11 +53,15 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image }: Prod
   return (
     <div className="group relative">
       <Link to={`/product/${slug}`}>
-        <div className="aspect-square overflow-hidden bg-secondary">
+        <div
+          className="aspect-square overflow-hidden bg-secondary relative"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+        >
           <img
-            src={image}
+            src={displayImage}
             alt={name}
-            className="w-full h-full object-cover transition-transform duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105"
+            className="w-full h-full object-cover transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105"
             loading="lazy"
           />
         </div>
