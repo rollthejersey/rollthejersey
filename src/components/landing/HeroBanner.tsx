@@ -98,7 +98,7 @@ const HeroBanner = () => {
         <div className="absolute inset-0 bg-foreground/40 z-[2]" />
 
         {/* All content inside the image */}
-        <div className="absolute inset-0 z-10 flex flex-col items-start justify-center text-left px-6 sm:px-12 md:px-16">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6">
           <h1 className="text-background text-[clamp(1.25rem,4vw,3.5rem)] tracking-tight max-w-4xl leading-[1.1] font-normal">
             {h.title}
           </h1>
