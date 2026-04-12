@@ -61,13 +61,13 @@ const HeroBanner = () => {
       }}
     >
       {/* Media — fills entire section */}
-      <div className="relative w-full aspect-[16/9] sm:aspect-[21/9]">
+      <div className="relative w-full">
         {images.map((src, i) => {
           const type = getMediaType(src);
           const visibilityClass = i === current
-            ? "opacity-100 z-[1]"
-            : "opacity-0 z-0 pointer-events-none";
-          const mediaClass = `absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${visibilityClass}`;
+            ? "opacity-100 relative z-[1]"
+            : "opacity-0 absolute inset-0 z-0 pointer-events-none";
+          const mediaClass = `w-full max-h-[calc(100vh-4rem)] object-cover sm:object-contain object-top transition-opacity duration-700 ease-in-out ${visibilityClass}`;
 
           if (type === "video") {
             return (
