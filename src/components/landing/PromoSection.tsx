@@ -4,13 +4,9 @@ import { useSiteConfig } from "@/hooks/useSiteConfig";
 
 const PromoSection = () => {
   const { data: splitData } = useSiteConfig("split_section");
-  const split = (splitData as any) ?? {
-    title: "Retro Classics",
-    description: "Relive legendary moments with our curated collection of vintage jerseys from the golden eras of football.",
-    image_url: "https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=800&q=80",
-    button_text: "Explore Retro",
-    button_link: "/category/retro",
-  };
+  const split = splitData as any;
+
+  if (!split) return null;
 
   return (
     <section className="py-16 md:py-24">
