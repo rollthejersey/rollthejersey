@@ -40,6 +40,7 @@ import AdminSettings from "./pages/admin/SettingsAdmin";
 import AdminNotices from "./pages/admin/Notices";
 import AdminSocialLinks from "./pages/admin/SocialLinksAdmin";
 import AdminProductEdit from "./pages/admin/ProductEdit";
+import Shop from "./pages/Shop";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -60,6 +61,7 @@ const App = () => (
             {/* Storefront with MainLayout */}
             <Route path="/" element={<MainLayout><Index /></MainLayout>} />
             <Route path="/category/:slug" element={<MainLayout><Category /></MainLayout>} />
+            <Route path="/shop" element={<MainLayout><Shop /></MainLayout>} />
             <Route path="/product/:slug" element={<MainLayout><ProductDetail /></MainLayout>} />
             <Route path="/cart" element={<MainLayout><Cart /></MainLayout>} />
             <Route path="/checkout" element={<MainLayout><ProtectedRoute><Checkout /></ProtectedRoute></MainLayout>} />
