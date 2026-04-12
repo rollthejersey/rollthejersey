@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import MultiImageUpload from "@/components/admin/MultiImageUpload";
 import { useCategories } from "@/hooks/useProducts";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 
 const ProductEdit = () => {
