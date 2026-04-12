@@ -62,9 +62,12 @@ const HeroBanner = () => {
       }}
     >
       {/* Media */}
-      <div className="relative h-[70vh] md:h-[80vh]">
+      <div className="relative w-full">
         {images.map((src, i) => {
           const type = getMediaType(src);
+          const visibilityClass = i === current
+            ? "opacity-100 relative z-[1]"
+            : "opacity-0 absolute inset-0 z-0";
           if (type === "video") {
             return (
               <video
@@ -74,9 +77,7 @@ const HeroBanner = () => {
                 muted
                 loop
                 playsInline
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
-                  i === current ? "opacity-100 z-[1]" : "opacity-0 z-0"
-                }`}
+                className={`w-full h-auto object-contain transition-opacity duration-700 ease-in-out ${visibilityClass}`}
               />
             );
           }
@@ -86,9 +87,7 @@ const HeroBanner = () => {
               src={src}
               alt={`Hero slide ${i + 1}`}
               loading={i === 0 ? "eager" : "lazy"}
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
-                i === current ? "opacity-100 z-[1]" : "opacity-0 z-0"
-              }`}
+              className={`w-full h-auto object-contain transition-opacity duration-700 ease-in-out ${visibilityClass}`}
             />
           );
         })}
