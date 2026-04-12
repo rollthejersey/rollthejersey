@@ -11,9 +11,9 @@ const SectionHeader = ({ label, title, viewAllLink, center }: SectionHeaderProps
   <div className={`flex items-end justify-between mb-8 md:mb-10 ${center ? "flex-col items-center text-center" : ""}`}>
     <div className={center ? "text-center" : ""}>
       {label && (
-        <p className="uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal text-base">{label}</p>
+        <p className="uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal text-[clamp(0.7rem,1.2vw,1rem)]">{label}</p>
       )}
-      <h2>{title}</h2>
+      <h2 className="text-[clamp(1.25rem,3vw,2.25rem)]">{title}</h2>
     </div>
     {viewAllLink && !center && (
       <Link
