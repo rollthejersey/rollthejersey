@@ -25,15 +25,15 @@ const CustomSection = ({ title, subtitle, image, ctaText, ctaLink }: CustomSecti
           )}
           <div className={image ? "" : "md:col-span-2 text-center"}>
             {subtitle && (
-              <p className="uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal text-sm">
-                {subtitle}
-              </p>
+            <p className="uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal text-[clamp(0.65rem,1vw,0.85rem)]">
+              {subtitle}
+            </p>
             )}
-            <h2 className="text-2xl md:text-3xl mb-4">{title}</h2>
+            <h2 className="mb-4 text-[clamp(1.25rem,3vw,2rem)]">{title}</h2>
             {ctaText && ctaLink && (
               <Link
                 to={ctaLink}
-                className="inline-block uppercase tracking-widest text-sm border border-foreground px-6 py-3 hover:bg-foreground hover:text-background transition-colors"
+                className="inline-block uppercase tracking-widest border border-foreground px-6 py-3 hover:bg-foreground hover:text-background transition-colors text-[clamp(0.7rem,1.2vw,0.875rem)]"
               >
                 {ctaText}
               </Link>
