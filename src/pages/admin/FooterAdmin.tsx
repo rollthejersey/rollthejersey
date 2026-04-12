@@ -3,10 +3,12 @@ import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Save } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Trash2, Plus, Save, Upload, Loader2, X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
+
+const SUPABASE_URL = "https://efubffrsnjeiqttqxlfd.supabase.co";
 
 interface FooterLink { label: string; url: string; }
 interface FooterSection { title: string; links: FooterLink[]; }
@@ -15,7 +17,9 @@ const AdminFooter = () => {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [sections, setSections] = useState<FooterSection[]>([]);
-  const [logoUrl, setLogoUrl] = useState("");
+  const [paymentImages, setPaymentImages] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const { data: config } = useQuery({
     queryKey: ["site-config", "footer_sections"],
@@ -25,16 +29,16 @@ const AdminFooter = () => {
     },
   });
 
-  const { data: logoConfig } = useQuery({
-    queryKey: ["site-config", "footer_logo"],
+  const { data: paymentConfig } = useQuery({
+    queryKey: ["site-config", "footer_payments"],
     queryFn: async () => {
-      const { data } = await (supabase as any).from("site_config").select("value").eq("key", "footer_logo").single();
-      return data?.value ?? "";
+      const { data } = await (supabase as any).from("site_config").select("value").eq("key", "footer_payments").single();
+      return data?.value ?? [];
     },
   });
 
   useEffect(() => { if (config) setSections(config); }, [config]);
-  useEffect(() => { if (logoConfig) setLogoUrl(logoConfig); }, [logoConfig]);
+  useEffect(() => { if (paymentConfig) setPaymentImages(paymentConfig); }, [paymentConfig]);
 
   const addSection = () => setSections([...sections, { title: "", links: [] }]);
   const removeSection = (i: number) => setSections(sections.filter((_, idx) => idx !== i));
@@ -51,10 +55,40 @@ const AdminFooter = () => {
     const u = [...sections]; const links = [...u[si].links]; (links[li] as any)[field] = val; u[si] = { ...u[si], links }; setSections(u);
   };
 
+  const handleUploadPayment = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setUploading(true);
+    try {
+      const newUrls: string[] = [];
+      for (const file of Array.from(files)) {
+        const ext = file.name.split(".").pop() ?? "webp";
+        const fileName = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error } = await supabase.storage.from("media").upload(fileName, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type,
+        });
+        if (error) throw error;
+        newUrls.push(`${SUPABASE_URL}/storage/v1/object/public/media/${fileName}`);
+      }
+      setPaymentImages((prev) => [...prev, ...newUrls]);
+    } catch (err: any) {
+      toast({ title: "Upload failed", description: err.message, variant: "destructive" });
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
+  const removePaymentImage = (i: number) => {
+    setPaymentImages((prev) => prev.filter((_, idx) => idx !== i));
+  };
+
   const handleSave = async () => {
     const now = new Date().toISOString();
     const { error: e1 } = await (supabase as any).from("site_config").upsert({ key: "footer_sections", value: sections, updated_at: now }, { onConflict: "key" });
-    const { error: e2 } = await (supabase as any).from("site_config").upsert({ key: "footer_logo", value: logoUrl, updated_at: now }, { onConflict: "key" });
+    const { error: e2 } = await (supabase as any).from("site_config").upsert({ key: "footer_payments", value: paymentImages, updated_at: now }, { onConflict: "key" });
     const error = e1 || e2;
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
     toast({ title: "Footer saved!" });
@@ -74,11 +108,37 @@ const AdminFooter = () => {
         </div>
       </div>
 
-      {/* Logo URL */}
-      <div className="border border-border p-6 space-y-2 mb-6">
-        <Label className="text-xs uppercase tracking-wider">Footer Logo URL</Label>
-        <Input value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://... or leave empty for text" />
-        <p className="text-xs text-muted-foreground">Paste a logo image URL. Leave empty to show store name as text.</p>
+      {/* We Accept - Payment Logos */}
+      <div className="border border-border p-6 space-y-4 mb-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <Label className="text-xs uppercase tracking-wider">We Accept — Payment Logos</Label>
+            <p className="text-xs text-muted-foreground mt-1">Upload payment method logos (bKash, Nagad, Visa, etc.)</p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()} disabled={uploading}>
+            {uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />}
+            Upload
+          </Button>
+          <input ref={fileRef} type="file" accept="image/*" multiple onChange={handleUploadPayment} className="hidden" />
+        </div>
+
+        {paymentImages.length > 0 ? (
+          <div className="flex flex-wrap gap-3">
+            {paymentImages.map((url, i) => (
+              <div key={i} className="relative group border border-border p-2 bg-muted/30">
+                <img src={url} alt={`Payment ${i + 1}`} className="h-10 w-auto object-contain" />
+                <button
+                  onClick={() => removePaymentImage(i)}
+                  className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground text-center py-2">No payment logos added yet.</p>
+        )}
       </div>
 
       <div className="space-y-6">
