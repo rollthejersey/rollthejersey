@@ -39,7 +39,7 @@ const LeagueCategories = () => {
 
         <div
           ref={scrollRef}
-          className="flex gap-5 md:gap-8 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2 -mx-4 px-4"
+          className="flex gap-5 md:gap-8 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2 -mx-4 px-4 md:justify-center"
           style={{ WebkitOverflowScrolling: "touch" }}
         >
           {leagues.map((league) => (
