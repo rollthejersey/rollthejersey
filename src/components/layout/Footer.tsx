@@ -44,7 +44,7 @@ const Footer = () => {
               <div className="flex gap-3 mb-6">
                 {socialLinks.map((link: any) => (
                   <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" className="p-2 bg-background/10 hover:bg-background/20 transition-colors">
-                    <img src={platformIcons[link.platform] ?? ""} alt={link.platform} className="h-4 w-4 brightness-0 invert" />
+                    <img src={platformIcons[link.platform] ?? ""} alt={link.platform} className="h-5 w-5" />
                   </a>
                 ))}
               </div>
@@ -73,9 +73,9 @@ const Footer = () => {
             <div className="flex items-center gap-3">
               <span className="text-background/40 font-normal mr-2 text-sm">We accept:</span>
               {payments.map((url, i) => (
-                <div key={i} className="p-1.5 bg-background/10 rounded-sm">
-                  <img src={url} alt={`Payment ${i + 1}`} className="h-4 w-auto brightness-0 invert" loading="lazy" />
-                </div>
+                 <div key={i} className="p-2 bg-white/90 rounded-md">
+                   <img src={url} alt={`Payment ${i + 1}`} className="h-8 w-auto object-contain" loading="lazy" />
+                 </div>
               ))}
             </div>
           )}
