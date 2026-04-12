@@ -17,6 +17,14 @@ import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 const slugify = (text: string) =>
   text.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_]+/g, "-").replace(/-+/g, "-");
 
+interface VariantRow {
+  id?: string;
+  name: string;
+  sku: string;
+  price: string;
+  stock: string;
+}
+
 const ProductEdit = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -48,15 +56,14 @@ const ProductEdit = () => {
     name: "", slug: "", brand: "", price: "", compare_price: "", stock: "",
     category_id: "", league: "", description: "", is_active: true, images: [] as string[],
   });
-  const [sizes, setSizes] = useState<string[]>([]);
-  const [sizeInput, setSizeInput] = useState("");
+  const [variants, setVariants] = useState<VariantRow[]>([]);
   const [saving, setSaving] = useState(false);
 
   const { data: product } = useQuery({
     queryKey: ["admin-product", id],
     enabled: !isNew && !!id,
     queryFn: async () => {
-      const { data, error } = await supabase.from("products").select("*").eq("id", id!).single();
+      const { data, error } = await supabase.from("products").select("*, variants:product_variants(*)").eq("id", id!).single();
       if (error) throw error;
       return data;
     },
@@ -72,6 +79,14 @@ const ProductEdit = () => {
         description: product.description ?? "", is_active: product.is_active,
         images: Array.isArray(product.images) ? (product.images as string[]) : [],
       });
+      const existingVariants = (product as any).variants ?? [];
+      setVariants(existingVariants.map((v: any) => ({
+        id: v.id,
+        name: v.name,
+        sku: v.sku ?? "",
+        price: v.price ? String(v.price) : "",
+        stock: String(v.stock ?? 0),
+      })));
     }
   }, [product]);
 
@@ -79,10 +94,11 @@ const ProductEdit = () => {
     setForm(prev => ({ ...prev, name, slug: isNew ? slugify(name) : prev.slug }));
   };
 
-  const addSize = () => {
-    if (sizeInput.trim()) { setSizes([...sizes, sizeInput.trim()]); setSizeInput(""); }
+  const addVariant = () => setVariants([...variants, { name: "", sku: "", price: "", stock: "0" }]);
+  const removeVariant = (i: number) => setVariants(variants.filter((_, idx) => idx !== i));
+  const updateVariant = (i: number, field: keyof VariantRow, value: string) => {
+    setVariants(prev => prev.map((v, idx) => idx === i ? { ...v, [field]: value } : v));
   };
-  const removeSize = (i: number) => setSizes(sizes.filter((_, idx) => idx !== i));
 
   const handleSave = async () => {
     setSaving(true);
@@ -95,20 +111,47 @@ const ProductEdit = () => {
     };
 
     let error;
+    let productId = id;
+
     if (isNew) {
-      ({ error } = await supabase.from("products").insert(payload));
+      const { data, error: insertErr } = await supabase.from("products").insert(payload).select("id").single();
+      error = insertErr;
+      if (data) productId = data.id;
     } else {
       ({ error } = await supabase.from("products").update(payload).eq("id", id!));
     }
 
-    setSaving(false);
     if (error) {
+      setSaving(false);
       toast({ title: "Error", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: isNew ? "Product created!" : "Product updated!" });
-      qc.invalidateQueries({ queryKey: ["admin-products"] });
-      navigate("/admin/products");
+      return;
     }
+
+    // Save variants: delete old, insert new
+    if (productId && productId !== "new") {
+      await supabase.from("product_variants").delete().eq("product_id", productId);
+      const validVariants = variants.filter(v => v.name.trim());
+      if (validVariants.length > 0) {
+        const { error: varErr } = await supabase.from("product_variants").insert(
+          validVariants.map(v => ({
+            product_id: productId!,
+            name: v.name.trim(),
+            sku: v.sku.trim() || null,
+            price: v.price ? Number(v.price) : null,
+            stock: Number(v.stock) || 0,
+          }))
+        );
+        if (varErr) {
+          toast({ title: "Product saved, but variant error", description: varErr.message, variant: "destructive" });
+        }
+      }
+    }
+
+    setSaving(false);
+    toast({ title: isNew ? "Product created!" : "Product updated!" });
+    qc.invalidateQueries({ queryKey: ["admin-products"] });
+    qc.invalidateQueries({ queryKey: ["admin-product", id] });
+    navigate("/admin/products");
   };
 
   return (
@@ -173,25 +216,43 @@ const ProductEdit = () => {
 
           <div className="space-y-2">
             <Label>Description</Label>
-            <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={5} aria-label="Description" />
+            <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={8} className="font-mono text-sm resize-y" aria-label="Description" />
           </div>
 
-          {/* Sizes */}
-          <div className="space-y-2">
-            <Label>Sizes</Label>
-            <div className="flex flex-wrap gap-2 mb-2">
-              {sizes.map((s, i) => (
-                <span key={i} className="flex items-center gap-1 border border-border px-3 py-1 text-sm">
-                  {s}
-                  <button onClick={() => removeSize(i)} className="text-muted-foreground hover:text-destructive" aria-label={`Remove size ${s}`}><Trash2 className="h-3 w-3" /></button>
-                </span>
-              ))}
+          {/* Variants */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <Label>Variants (Size, Color, etc.)</Label>
+              <Button type="button" variant="outline" size="sm" onClick={addVariant}>
+                <Plus className="h-3 w-3 mr-1" />Add Variant
+              </Button>
             </div>
-            <div className="flex gap-2">
-              <Input value={sizeInput} onChange={(e) => setSizeInput(e.target.value)} placeholder="e.g. XL" className="max-w-[120px]"
-                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSize(); }}} aria-label="Size input" />
-              <Button type="button" variant="outline" size="sm" onClick={addSize}><Plus className="h-3 w-3 mr-1" />Add</Button>
-            </div>
+            {variants.length === 0 && (
+              <p className="text-sm text-muted-foreground">No variants added. Click "Add Variant" to add sizes, colors, etc.</p>
+            )}
+            {variants.map((v, i) => (
+              <div key={i} className="grid grid-cols-[1fr_1fr_0.7fr_0.7fr_auto] gap-2 items-end">
+                <div className="space-y-1">
+                  {i === 0 && <Label className="text-xs">Name</Label>}
+                  <Input value={v.name} onChange={(e) => updateVariant(i, "name", e.target.value)} placeholder="e.g. XL" aria-label="Variant name" />
+                </div>
+                <div className="space-y-1">
+                  {i === 0 && <Label className="text-xs">SKU</Label>}
+                  <Input value={v.sku} onChange={(e) => updateVariant(i, "sku", e.target.value)} placeholder="Optional" aria-label="Variant SKU" />
+                </div>
+                <div className="space-y-1">
+                  {i === 0 && <Label className="text-xs">Price</Label>}
+                  <Input type="number" value={v.price} onChange={(e) => updateVariant(i, "price", e.target.value)} placeholder="Override" aria-label="Variant price" />
+                </div>
+                <div className="space-y-1">
+                  {i === 0 && <Label className="text-xs">Stock</Label>}
+                  <Input type="number" value={v.stock} onChange={(e) => updateVariant(i, "stock", e.target.value)} aria-label="Variant stock" />
+                </div>
+                <Button type="button" variant="ghost" size="icon" onClick={() => removeVariant(i)} className="text-muted-foreground hover:text-destructive">
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            ))}
           </div>
 
           {/* Images */}
