@@ -7,6 +7,7 @@ import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
+import ImageMagnifier from "@/components/ImageMagnifier";
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -70,7 +71,7 @@ const ProductDetail = () => {
         {/* Image Gallery */}
         <div className="space-y-4">
           <div className="aspect-square bg-secondary overflow-hidden">
-            <img src={images[selectedImage] ?? "/placeholder.svg"} alt={product.name} className="w-full h-full object-cover" />
+            <ImageMagnifier src={images[selectedImage] ?? "/placeholder.svg"} alt={product.name} />
           </div>
           {images.length > 1 && (
             <div className="flex gap-2">
