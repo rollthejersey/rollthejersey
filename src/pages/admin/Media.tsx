@@ -125,10 +125,8 @@ const AdminMedia = () => {
         </div>
         <div>
           <input type="file" id="media-upload" className="hidden" multiple accept="image/*" onChange={handleUpload} />
-          <Button asChild disabled={uploading}>
-            <label htmlFor="media-upload" className="cursor-pointer">
-              <Upload className="h-4 w-4 mr-2" />{uploading ? "Uploading..." : "Upload Images"}
-            </label>
+          <Button onClick={() => document.getElementById("media-upload")?.click()} disabled={uploading}>
+            <Upload className="h-4 w-4 mr-2" />{uploading ? "Uploading..." : "Upload Images"}
           </Button>
         </div>
       </div>
