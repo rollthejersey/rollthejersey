@@ -12,8 +12,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import MultiImageUpload from "@/components/admin/MultiImageUpload";
 import { useCategories } from "@/hooks/useProducts";
 import { useToast } from "@/hooks/use-toast";
-
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+
+const slugify = (text: string) =>
+  text.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_]+/g, "-").replace(/-+/g, "-");
 
 const ProductEdit = () => {
   const { id } = useParams<{ id: string }>();
@@ -21,6 +23,7 @@ const ProductEdit = () => {
   const qc = useQueryClient();
   const { toast } = useToast();
   const { data: categories = [] } = useCategories();
+
   const { data: brands = [] } = useQuery({
     queryKey: ["admin-brands"],
     queryFn: async () => {
@@ -29,15 +32,30 @@ const ProductEdit = () => {
       return data as { id: string; name: string }[];
     },
   });
+
+  // Fetch leagues from site_config
+  const { data: leagues = [] } = useQuery({
+    queryKey: ["admin-leagues-list"],
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from("site_config")
+        .select("value")
+        .eq("key", "landing_leagues")
+        .single();
+      return (data?.value as { name: string; slug: string; logo: string }[]) ?? [];
+    },
+  });
+
   const isNew = id === "new";
 
   const [form, setForm] = useState({
     name: "", slug: "", brand: "", price: "", compare_price: "", stock: "",
-    category_id: "", description: "", is_active: true, images: [] as string[],
+    category_id: "", league: "", description: "", is_active: true, images: [] as string[],
   });
   const [sizes, setSizes] = useState<string[]>([]);
   const [sizeInput, setSizeInput] = useState("");
   const [saving, setSaving] = useState(false);
+  const [autoSlug, setAutoSlug] = useState(true);
 
   const { data: product } = useQuery({
     queryKey: ["admin-product", id],
@@ -55,11 +73,22 @@ const ProductEdit = () => {
         name: product.name, slug: product.slug, brand: product.brand ?? "",
         price: String(product.price), compare_price: String(product.compare_price ?? ""),
         stock: String(product.stock), category_id: product.category_id ?? "",
+        league: (product as any).league ?? "",
         description: product.description ?? "", is_active: product.is_active,
         images: Array.isArray(product.images) ? (product.images as string[]) : [],
       });
+      setAutoSlug(false);
     }
   }, [product]);
+
+  // Auto-generate slug from name
+  const handleNameChange = (name: string) => {
+    const next = { ...form, name };
+    if (autoSlug || isNew) {
+      next.slug = slugify(name);
+    }
+    setForm(next);
+  };
 
   const addSize = () => {
     if (sizeInput.trim()) {
@@ -106,16 +135,24 @@ const ProductEdit = () => {
         <h1 className="text-2xl mb-6">{isNew ? "New Product" : `Edit: ${form.name}`}</h1>
 
         <div className="space-y-6">
+          {/* Name + Auto-Slug */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2"><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
-            <div className="space-y-2"><Label>Slug</Label><Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} required /></div>
+            <div className="space-y-2">
+              <Label>Name</Label>
+              <Input value={form.name} onChange={(e) => handleNameChange(e.target.value)} required aria-label="Product name" />
+            </div>
+            <div className="space-y-2">
+              <Label>Slug <span className="text-muted-foreground text-xs">(auto-generated)</span></Label>
+              <Input value={form.slug} readOnly className="bg-muted/30 cursor-default" tabIndex={-1} aria-label="Product slug" />
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          {/* Brand + Category + League dropdowns */}
+          <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label>Brand</Label>
               <Select value={form.brand} onValueChange={(v) => setForm({ ...form, brand: v === "__none__" ? "" : v })}>
-                <SelectTrigger><SelectValue placeholder="Select brand" /></SelectTrigger>
+                <SelectTrigger aria-label="Select brand"><SelectValue placeholder="Select brand" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">No brand</SelectItem>
                   {brands.map((b) => <SelectItem key={b.id} value={b.name}>{b.name}</SelectItem>)}
@@ -125,21 +162,32 @@ const ProductEdit = () => {
             <div className="space-y-2">
               <Label>Category</Label>
               <Select value={form.category_id} onValueChange={(v) => setForm({ ...form, category_id: v })}>
-                <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                <SelectTrigger aria-label="Select category"><SelectValue placeholder="Select" /></SelectTrigger>
                 <SelectContent>{categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>League</Label>
+              <Select value={form.league} onValueChange={(v) => setForm({ ...form, league: v === "__none__" ? "" : v })}>
+                <SelectTrigger aria-label="Select league"><SelectValue placeholder="Select league" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">No league</SelectItem>
+                  {leagues.map((l, i) => <SelectItem key={`${l.name}-${i}`} value={l.name}>{l.name}</SelectItem>)}
+                </SelectContent>
               </Select>
             </div>
           </div>
 
+          {/* Price + Discounted Price + Stock */}
           <div className="grid grid-cols-3 gap-4">
-            <div className="space-y-2"><Label>Price (BDT)</Label><Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required /></div>
-            <div className="space-y-2"><Label>Compare Price</Label><Input type="number" value={form.compare_price} onChange={(e) => setForm({ ...form, compare_price: e.target.value })} /></div>
-            <div className="space-y-2"><Label>Stock</Label><Input type="number" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} required /></div>
+            <div className="space-y-2"><Label>Price (BDT)</Label><Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required aria-label="Price" /></div>
+            <div className="space-y-2"><Label>Discounted Price (BDT)</Label><Input type="number" value={form.compare_price} onChange={(e) => setForm({ ...form, compare_price: e.target.value })} aria-label="Discounted price" /></div>
+            <div className="space-y-2"><Label>Stock</Label><Input type="number" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} required aria-label="Stock" /></div>
           </div>
 
           <div className="space-y-2">
             <Label>Description</Label>
-            <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={5} />
+            <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={5} aria-label="Description" />
           </div>
 
           {/* Sizes */}
@@ -155,12 +203,12 @@ const ProductEdit = () => {
             </div>
             <div className="flex gap-2">
               <Input value={sizeInput} onChange={(e) => setSizeInput(e.target.value)} placeholder="e.g. XL" className="max-w-[120px]"
-                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSize(); }}} />
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSize(); }}} aria-label="Size input" />
               <Button type="button" variant="outline" size="sm" onClick={addSize}><Plus className="h-3 w-3 mr-1" />Add</Button>
             </div>
           </div>
 
-          {/* Images with Supabase Storage upload */}
+          {/* Images */}
           <div className="space-y-3">
             <Label>Product Images</Label>
             <MultiImageUpload
