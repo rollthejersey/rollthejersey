@@ -116,10 +116,17 @@ const AdminLandingPage = () => {
     if (configs.landing_section_order) setSectionOrder(configs.landing_section_order);
   }, [configs]);
 
-  const save = async (key: string, value: any) => {
+  const saveConfigs = async (entries: { key: string; value: any }[]) => {
     const { error } = await (supabase as any)
       .from("site_config")
-      .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: "key" });
+      .upsert(
+        entries.map(({ key, value }) => ({
+          key,
+          value,
+          updated_at: new Date().toISOString(),
+        })),
+        { onConflict: "key" },
+      );
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
       return;
@@ -129,21 +136,32 @@ const AdminLandingPage = () => {
     qc.invalidateQueries({ queryKey: ["site-config"] });
   };
 
+  const save = (key: string, value: any) => saveConfigs([{ key, value }]);
+
   const saveToggles = (t: Record<string, boolean>) => { setToggles(t); save("landing_toggles", t); };
   const toggle = (key: string) => saveToggles({ ...toggles, [key]: !toggles[key] });
 
-  const ensureSectionVisible = (key: string) => {
+  const getVisibleSectionState = (key: string) => {
     const nextDeleted = deleted.filter((item) => item !== key);
     const nextOrder = sectionOrder.includes(key) ? sectionOrder : [...sectionOrder, key];
     const nextToggles = { ...toggles, [key]: true };
+
+    return { nextDeleted, nextOrder, nextToggles };
+  };
+
+  const saveSectionConfig = (sectionKey: string, configKey: string, value: any) => {
+    const { nextDeleted, nextOrder, nextToggles } = getVisibleSectionState(sectionKey);
 
     setDeleted(nextDeleted);
     setSectionOrder(nextOrder);
     setToggles(nextToggles);
 
-    save("landing_deleted", nextDeleted);
-    save("landing_section_order", nextOrder);
-    save("landing_toggles", nextToggles);
+    saveConfigs([
+      { key: configKey, value },
+      { key: "landing_deleted", value: nextDeleted },
+      { key: "landing_section_order", value: nextOrder },
+      { key: "landing_toggles", value: nextToggles },
+    ]);
   };
 
   const confirmDelete = () => {
@@ -289,7 +307,7 @@ const AdminLandingPage = () => {
                   <div><Label>Button Text</Label><Input value={hero.button_text} onChange={(e) => setHero({ ...hero, button_text: e.target.value })} /></div>
                   <div><Label>Button Link</Label><Input value={hero.button_link} onChange={(e) => setHero({ ...hero, button_link: e.target.value })} placeholder="/category/football" /></div>
                 </div>
-                <Button onClick={() => save("hero", hero)}><Save className="h-4 w-4 mr-2" />Save Hero</Button>
+                <Button onClick={() => saveSectionConfig("hero", "hero", hero)}><Save className="h-4 w-4 mr-2" />Save Hero</Button>
               </AccordionContent>
             </AccordionItem>
           )}
@@ -307,7 +325,7 @@ const AdminLandingPage = () => {
                 ))}
                 <div className="flex gap-2">
                   <Button variant="outline" size="sm" onClick={addBrandLogo}><Plus className="h-3 w-3 mr-1" />Add Logo</Button>
-                  <Button onClick={() => save("brand_logos", brandLogos)}><Save className="h-4 w-4 mr-2" />Save Logos</Button>
+                  <Button onClick={() => saveSectionConfig("marquee", "brand_logos", brandLogos)}><Save className="h-4 w-4 mr-2" />Save Logos</Button>
                 </div>
               </AccordionContent>
             </AccordionItem>
@@ -334,7 +352,7 @@ const AdminLandingPage = () => {
                 ))}
                 <div className="flex gap-2">
                   <Button variant="outline" size="sm" onClick={addLeague}><Plus className="h-3 w-3 mr-1" />Add League</Button>
-                  <Button onClick={() => save("landing_leagues", leagues)}><Save className="h-4 w-4 mr-2" />Save Leagues</Button>
+                  <Button onClick={() => saveSectionConfig("leagues", "landing_leagues", leagues)}><Save className="h-4 w-4 mr-2" />Save Leagues</Button>
                 </div>
               </AccordionContent>
             </AccordionItem>
@@ -377,12 +395,7 @@ const AdminLandingPage = () => {
               ))}
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={addCustomProductSection}><Plus className="h-3 w-3 mr-1" />Add Product Section</Button>
-                  <Button
-                    onClick={() => {
-                      ensureSectionVisible("customProductSections");
-                      save("landing_custom_product_sections", customProductSections);
-                    }}
-                  >
+                  <Button onClick={() => saveSectionConfig("customProductSections", "landing_custom_product_sections", customProductSections)}>
                     <Save className="h-4 w-4 mr-2" />Save Custom Product Sections
                   </Button>
               </div>
@@ -413,7 +426,7 @@ const AdminLandingPage = () => {
                 ))}
                 <div className="flex gap-2">
                   <Button variant="outline" size="sm" onClick={addPromo}><Plus className="h-3 w-3 mr-1" />Add Banner</Button>
-                  <Button onClick={() => save("landing_promos", promos)}><Save className="h-4 w-4 mr-2" />Save Promos</Button>
+                  <Button onClick={() => saveSectionConfig("promos", "landing_promos", promos)}><Save className="h-4 w-4 mr-2" />Save Promos</Button>
                 </div>
               </AccordionContent>
             </AccordionItem>
@@ -431,7 +444,7 @@ const AdminLandingPage = () => {
                   <div><Label>Button Text</Label><Input value={split.button_text} onChange={(e) => setSplit({ ...split, button_text: e.target.value })} /></div>
                   <div><Label>Button Link</Label><Input value={split.button_link} onChange={(e) => setSplit({ ...split, button_link: e.target.value })} /></div>
                 </div>
-                <Button onClick={() => save("split_section", split)}><Save className="h-4 w-4 mr-2" />Save Split</Button>
+                <Button onClick={() => saveSectionConfig("split", "split_section", split)}><Save className="h-4 w-4 mr-2" />Save Split</Button>
               </AccordionContent>
             </AccordionItem>
           )}
@@ -447,7 +460,7 @@ const AdminLandingPage = () => {
                   <div><Label>Button Text</Label><Input value={cta.button_text} onChange={(e) => setCta({ ...cta, button_text: e.target.value })} /></div>
                   <div><Label>Button Link</Label><Input value={cta.button_link} onChange={(e) => setCta({ ...cta, button_link: e.target.value })} /></div>
                 </div>
-                <Button onClick={() => save("cta_section", cta)}><Save className="h-4 w-4 mr-2" />Save CTA</Button>
+                <Button onClick={() => saveSectionConfig("cta", "cta_section", cta)}><Save className="h-4 w-4 mr-2" />Save CTA</Button>
               </AccordionContent>
             </AccordionItem>
           )}
@@ -482,12 +495,7 @@ const AdminLandingPage = () => {
               ))}
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={addCustomSection}><Plus className="h-3 w-3 mr-1" />Add Custom Section</Button>
-                <Button
-                  onClick={() => {
-                    ensureSectionVisible("customSections");
-                    save("landing_custom_sections", customSections);
-                  }}
-                >
+                <Button onClick={() => saveSectionConfig("customSections", "landing_custom_sections", customSections)}>
                   <Save className="h-4 w-4 mr-2" />Save Custom Sections
                 </Button>
               </div>
