@@ -53,7 +53,7 @@ const Index = () => {
       case "marquee": return show("marquee") ? <BrandMarquee key={key} logos={cfg?.brandLogos} /> : null;
       case "leagues": return show("leagues") ? <LeagueCategories key={key} leagues={cfg?.leagues} /> : null;
       case "offers": return show("offers") ? (
-        <ProductSection key={key} label="💸 Deals" title="Offers Corner"
+        <ProductSection key={key} label="​" title="Offers Corner"
           products={offersProducts.length > 0 ? offersProducts : products.slice(0, 4)}
           viewAllLink="/category/football" columns={4} />
       ) : null;
