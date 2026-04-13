@@ -31,7 +31,7 @@ const PromoBanners = ({ promos }: Props) => {
               <div className="absolute inset-0 bg-foreground/40" />
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
                 <p className="text-background/70 uppercase tracking-[0.3em] mb-2 font-normal text-[clamp(0.65rem,1vw,0.85rem)]">{promo.subtitle}</p>
-                <h3 className="text-background font-semibold mb-4 text-[clamp(1.1rem,2.5vw,1.75rem)]">{promo.title}</h3>
+                <h3 className="text-background font-semibold mb-4 text-xl">{promo.title}</h3>
                 <Button className="bg-background text-foreground hover:bg-background/90" arrow>
                   {promo.buttonText}
                 </Button>
