@@ -13,7 +13,7 @@ import { useProducts } from "@/hooks/useProducts";
 import { useLandingConfig } from "@/hooks/useLandingConfig";
 
 const DEFAULT_ORDER = [
-  "hero", "marquee", "leagues", "promos", "customProductSections", "split", "customSections", "features", "newsletter", "cta",
+  "hero", "categories", "marquee", "leagues", "promos", "customProductSections", "split", "customSections", "features", "newsletter", "cta",
 ];
 
 const Index = () => {
@@ -33,6 +33,7 @@ const Index = () => {
   const renderSection = (key: string) => {
     switch (key) {
       case "hero": return show("hero") ? <HeroBanner key={key} /> : null;
+      case "categories": return <FeaturedCollections key={key} />;
       case "marquee": return show("marquee") ? <BrandMarquee key={key} logos={cfg?.brandLogos} /> : null;
       case "leagues": return show("leagues") ? <LeagueCategories key={key} /> : null;
       case "promos": return show("promos") ? <PromoBanners key={key} promos={cfg?.promos} /> : null;
