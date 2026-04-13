@@ -45,9 +45,11 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
   const selectedVariant = variants.find((v: any) => v.id === selectedVariantId);
   const displayPrice = selectedVariant?.price ?? product.price;
   const displayStock = selectedVariant ? selectedVariant.stock : product.stock;
+  const variantImage = selectedVariant?.image_url;
+  const displayImageSrc = variantImage || images[selectedImage] || "/placeholder.svg";
 
-  const nextImg = () => setSelectedImage((p) => (p + 1) % images.length);
-  const prevImg = () => setSelectedImage((p) => (p - 1 + images.length) % images.length);
+  const nextImg = () => { setSelectedImage((p) => (p + 1) % images.length); setSelectedVariantId(null); };
+  const prevImg = () => { setSelectedImage((p) => (p - 1 + images.length) % images.length); setSelectedVariantId(null); };
 
   const handleAddToCart = () => {
     if (!user) {
@@ -70,7 +72,7 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
           {/* Image gallery */}
           <div className="relative bg-secondary aspect-square">
             <img
-              src={images[selectedImage] ?? "/placeholder.svg"}
+              src={displayImageSrc}
               alt={product.name}
               className="w-full h-full object-cover"
             />
