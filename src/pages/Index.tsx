@@ -1,6 +1,7 @@
 import HeroBanner from "@/components/landing/HeroBanner";
 import BrandMarquee from "@/components/landing/BrandMarquee";
 import LeagueCategories from "@/components/landing/LeagueCategories";
+import FeaturedCollections from "@/components/landing/FeaturedCollections";
 import ProductSection from "@/components/landing/ProductSection";
 import PromoBanners from "@/components/landing/PromoBanners";
 import PromoSection from "@/components/landing/PromoSection";
