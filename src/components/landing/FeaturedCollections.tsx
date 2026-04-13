@@ -8,15 +8,18 @@ const FeaturedCollections = () => {
 
   return (
     <section className="border-b border-border bg-background">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-center gap-6 md:gap-10 overflow-x-auto scrollbar-hide py-3">
+      <div className="overflow-x-auto scrollbar-hide">
+        <div className="flex gap-0 min-w-max">
           {categories.map((cat) => (
             <Link
               key={cat.id}
               to={`/category/${cat.slug}`}
-              className="font-sans text-xs md:text-sm uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
+              className="font-sans text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap py-3 px-4"
+              style={{ minWidth: 'calc(100vw / 3)' }}
             >
-              {cat.name}
+              <span className="flex items-center justify-center w-full">
+                {cat.name}
+              </span>
             </Link>
           ))}
         </div>
