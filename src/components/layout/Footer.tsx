@@ -37,7 +37,7 @@ const Footer = () => {
           {/* Brand + Social */}
           <div className="lg:col-span-2">
             <h3 className="uppercase tracking-widest font-medium mb-3 md:mb-4 text-[clamp(0.8rem,1.5vw,1rem)] text-background">Roll The Jersey</h3>
-            <p className="text-background/60 leading-relaxed mb-4 md:mb-6 max-w-sm text-[clamp(0.75rem,1.3vw,1rem)] font-light">
+            <p className="text-background/60 leading-relaxed mb-4 md:mb-6 max-w-sm font-light text-sm">
               Roll with Style, Wear the Jersey! Premium authentic jerseys from around the world. Your one-stop shop for football kits and sportswear.
             </p>
             {socialLinks.length > 0 && (
