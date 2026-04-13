@@ -23,9 +23,10 @@ interface Variant {
   price: string;
   stock: string;
   options: Record<string, string>;
+  image_url: string;
 }
 
-const emptyVariant = (): Variant => ({ name: "", sku: "", price: "", stock: "0", options: {} });
+const emptyVariant = (): Variant => ({ name: "", sku: "", price: "", stock: "0", options: {}, image_url: "" });
 
 const AdminProducts = () => {
   const navigate = useNavigate();
@@ -51,6 +52,15 @@ const AdminProducts = () => {
     },
   });
 
+  const { data: teams = [] } = useQuery({
+    queryKey: ["admin-teams"],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("teams").select("*").order("name");
+      if (error) throw error;
+      return data as { id: string; name: string }[];
+    },
+  });
+
   const { data: products = [], isLoading } = useQuery({
     queryKey: ["admin-products"],
     queryFn: async () => {
@@ -63,14 +73,14 @@ const AdminProducts = () => {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
   const [form, setForm] = useState({
-    name: "", slug: "", brand: "", league: "", price: "", compare_price: "", stock: "",
+    name: "", slug: "", brand: "", league: "", team_id: "", price: "", compare_price: "", stock: "",
     category_id: "", description: "", images: [] as string[], is_active: true,
   });
   const [variants, setVariants] = useState<Variant[]>([]);
 
   const openNew = () => {
     setEditing(null);
-    setForm({ name: "", slug: "", brand: "", league: "", price: "", compare_price: "", stock: "", category_id: "", description: "", images: [], is_active: true });
+    setForm({ name: "", slug: "", brand: "", league: "", team_id: "", price: "", compare_price: "", stock: "", category_id: "", description: "", images: [], is_active: true });
     setVariants([]);
     setOpen(true);
   };
@@ -79,6 +89,7 @@ const AdminProducts = () => {
     setEditing(p);
     setForm({
       name: p.name, slug: p.slug, brand: p.brand ?? "", league: (p as any).league ?? "",
+      team_id: (p as any).team_id ?? "",
       price: String(p.price), compare_price: String(p.compare_price ?? ""),
       stock: String(p.stock), category_id: p.category_id ?? "", description: p.description ?? "",
       images: Array.isArray(p.images) ? (p.images as string[]) : [], is_active: p.is_active,
@@ -97,7 +108,7 @@ const AdminProducts = () => {
     e.preventDefault();
     const payload = {
       name: form.name, slug: form.slug || slugify(form.name), brand: form.brand || null,
-      league: form.league || null,
+      league: form.league || null, team_id: form.team_id || null,
       price: Number(form.price),
       compare_price: form.compare_price ? Number(form.compare_price) : null,
       stock: Number(form.stock), category_id: form.category_id || null, description: form.description || null,
@@ -128,6 +139,7 @@ const AdminProducts = () => {
           price: v.price ? Number(v.price) : null,
           stock: Number(v.stock) || 0,
           options: v.options,
+          image_url: v.image_url || null,
         }));
       if (variantPayloads.length > 0) {
         const { error } = await supabase.from("product_variants").insert(variantPayloads);
