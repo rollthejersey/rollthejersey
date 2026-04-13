@@ -6,6 +6,7 @@ import { useCategories } from "@/hooks/useProducts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Plus, Trash2, Pencil } from "lucide-react";
@@ -18,26 +19,32 @@ const AdminCategories = () => {
   const { data: categories = [] } = useCategories();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<any>(null);
-  const [form, setForm] = useState({ name: "", slug: "", description: "", image_url: "" });
+  const [form, setForm] = useState({ name: "", slug: "", description: "", image_url: "", parent_id: "" });
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
   const slugify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
   const openNew = () => {
     setEditing(null);
-    setForm({ name: "", slug: "", description: "", image_url: "" });
+    setForm({ name: "", slug: "", description: "", image_url: "", parent_id: "" });
     setOpen(true);
   };
 
   const openEdit = (c: any) => {
     setEditing(c);
-    setForm({ name: c.name, slug: c.slug, description: c.description ?? "", image_url: c.image_url ?? "" });
+    setForm({ name: c.name, slug: c.slug, description: c.description ?? "", image_url: c.image_url ?? "", parent_id: c.parent_id ?? "" });
     setOpen(true);
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    const payload = { name: form.name, slug: form.slug, description: form.description || null, image_url: form.image_url || null };
+    const payload = {
+      name: form.name,
+      slug: form.slug,
+      description: form.description || null,
+      image_url: form.image_url || null,
+      parent_id: form.parent_id || null,
+    };
     if (editing) {
       const { error } = await supabase.from("categories").update(payload).eq("id", editing.id);
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
@@ -61,6 +68,16 @@ const AdminCategories = () => {
     setDeleteTarget(null);
   };
 
+  // Build parent name lookup
+  const getParentName = (parentId: string | null) => {
+    if (!parentId) return null;
+    const parent = categories.find(c => c.id === parentId);
+    return parent?.name ?? null;
+  };
+
+  // Available parents: exclude current editing category
+  const availableParents = categories.filter(c => !editing || c.id !== editing.id);
+
   return (
     <AdminLayout>
       <div className="flex items-center justify-between mb-6">
@@ -72,6 +89,18 @@ const AdminCategories = () => {
             <form onSubmit={handleSave} className="space-y-4">
               <div className="space-y-2"><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value, slug: editing ? form.slug : slugify(e.target.value) })} required /></div>
               <div className="space-y-2"><Label>Slug</Label><Input value={`/categories/${form.slug}`} readOnly className="bg-muted" /></div>
+              <div className="space-y-2">
+                <Label>Parent Category</Label>
+                <Select value={form.parent_id || "__none__"} onValueChange={(v) => setForm({ ...form, parent_id: v === "__none__" ? "" : v })}>
+                  <SelectTrigger><SelectValue placeholder="None (top-level)" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">None (top-level)</SelectItem>
+                    {availableParents.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               <div className="space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
               <ImageUpload label="Image" value={form.image_url} onChange={(url) => setForm({ ...form, image_url: url })} />
               <Button type="submit" className="w-full">{editing ? "Update" : "Create"}</Button>
@@ -84,15 +113,17 @@ const AdminCategories = () => {
           <thead>
             <tr className="border-b border-border bg-secondary/50">
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Name</th>
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Parent</th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Slug</th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Description</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {categories.map((c) => (
+            {categories.map((c: any) => (
               <tr key={c.id} className="border-b border-border last:border-0">
                 <td className="p-3 font-medium">{c.name}</td>
+                <td className="p-3 text-muted-foreground text-xs">{getParentName(c.parent_id) || "—"}</td>
                 <td className="p-3 text-muted-foreground">/categories/{c.slug}</td>
                 <td className="p-3 text-muted-foreground text-xs">{c.description || "—"}</td>
                 <td className="p-3 text-right space-x-2">
@@ -102,7 +133,7 @@ const AdminCategories = () => {
               </tr>
             ))}
             {categories.length === 0 && (
-              <tr><td colSpan={4} className="p-6 text-center text-muted-foreground">No categories yet</td></tr>
+              <tr><td colSpan={5} className="p-6 text-center text-muted-foreground">No categories yet</td></tr>
             )}
           </tbody>
         </table>

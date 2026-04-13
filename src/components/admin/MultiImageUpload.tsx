@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import ImageUpload from "./ImageUpload";
-import { Plus, Trash2, GripVertical, Loader2, Upload } from "lucide-react";
+import { Plus, Trash2, GripVertical } from "lucide-react";
 
 interface MultiImageUploadProps {
   value: string[];
@@ -11,12 +11,8 @@ interface MultiImageUploadProps {
   folder?: string;
 }
 
-const SUPABASE_URL = "https://efubffrsnjeiqttqxlfd.supabase.co";
-
 const MultiImageUpload = ({ value, onChange, bucket = "media", folder = "products" }: MultiImageUploadProps) => {
-  const [uploading, setUploading] = useState(false);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
-  const multiRef = useRef<HTMLInputElement>(null);
 
   const addImage = () => onChange([...value, ""]);
 
@@ -27,26 +23,6 @@ const MultiImageUpload = ({ value, onChange, bucket = "media", folder = "product
   };
 
   const removeImage = (i: number) => onChange(value.filter((_, idx) => idx !== i));
-
-  const handleBulkUpload = async (files: FileList) => {
-    setUploading(true);
-    const newUrls: string[] = [];
-    for (const file of Array.from(files)) {
-      if (!file.type.startsWith("image/")) continue;
-      const ext = file.name.split(".").pop() ?? "webp";
-      const fileName = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await supabase.storage.from(bucket).upload(fileName, file, {
-        cacheControl: "3600",
-        upsert: false,
-        contentType: file.type,
-      });
-      if (!error) {
-        newUrls.push(`${SUPABASE_URL}/storage/v1/object/public/${bucket}/${fileName}`);
-      }
-    }
-    onChange([...value, ...newUrls]);
-    setUploading(false);
-  };
 
   const handleDragStart = (i: number) => setDragIdx(i);
   const handleDragOver = (e: React.DragEvent, i: number) => {
@@ -62,33 +38,12 @@ const MultiImageUpload = ({ value, onChange, bucket = "media", folder = "product
 
   return (
     <div className="space-y-3">
-      {/* Bulk upload button */}
       <div className="flex gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => multiRef.current?.click()}
-          disabled={uploading}
-          aria-label="Upload multiple images"
-        >
-          {uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />}
-          {uploading ? "Uploading..." : "Upload Multiple"}
-        </Button>
         <Button type="button" variant="outline" onClick={addImage} aria-label="Add image slot">
-          <Plus className="h-4 w-4 mr-2" />Add Image
+          <Plus className="h-4 w-4 mr-2" />{value.filter(Boolean).length > 0 ? "Upload More" : "Add Image"}
         </Button>
-        <input
-          ref={multiRef}
-          type="file"
-          accept="image/*"
-          multiple
-          className="hidden"
-          onChange={(e) => { if (e.target.files?.length) handleBulkUpload(e.target.files); e.target.value = ""; }}
-          aria-hidden="true"
-        />
       </div>
 
-      {/* Individual image slots */}
       {value.map((img, i) => (
         <div
           key={i}
@@ -112,7 +67,7 @@ const MultiImageUpload = ({ value, onChange, bucket = "media", folder = "product
 
       {value.length === 0 && (
         <p className="text-sm text-muted-foreground text-center py-4 border border-dashed border-border">
-          No images yet. Click "Upload Multiple" or "Add Image" to get started.
+          No images yet. Click "Add Image" to get started.
         </p>
       )}
     </div>
