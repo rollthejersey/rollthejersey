@@ -34,13 +34,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!user) {
-      toast({ title: "Please sign in", description: "You need to sign in to add items to your bag." });
-      return;
-    }
-    addToCart.mutate({ productId: id }, {
-      onSuccess: () => toast({ title: "Added to bag!", description: `${name} has been added to your bag.` }),
-    });
+    setQuickView(true);
   };
 
   const handleToggleWishlist = (e: React.MouseEvent) => {

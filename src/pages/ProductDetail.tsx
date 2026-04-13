@@ -44,6 +44,16 @@ const ProductDetail = () => {
   const displayPrice = selectedVariant?.price ?? product.price;
   const displayStock = selectedVariant ? selectedVariant.stock : product.stock;
 
+  // When a variant is selected and has an image, show that image
+  const variantImageUrl = selectedVariant?.image_url;
+  const displayImageSrc = variantImageUrl || images[selectedImage] || "/placeholder.svg";
+
+  const handleVariantSelect = (variantId: string) => {
+    const newId = variantId === selectedVariantId ? null : variantId;
+    setSelectedVariantId(newId);
+    // If the variant has an image_url, we'll show it via displayImageSrc
+  };
+
   const handleAddToCart = () => {
     if (!user) {
       toast({ title: "Sign in required", description: "Please sign in to add items to your bag.", variant: "destructive" });
@@ -71,15 +81,15 @@ const ProductDetail = () => {
         {/* Image Gallery */}
         <div className="space-y-4">
           <div className="aspect-square bg-secondary overflow-hidden">
-            <ImageMagnifier src={images[selectedImage] ?? "/placeholder.svg"} alt={product.name} />
+            <ImageMagnifier src={displayImageSrc} alt={product.name} />
           </div>
           {images.length > 1 && (
             <div className="flex gap-2">
               {images.map((img, i) => (
                 <button
                   key={i}
-                  onClick={() => setSelectedImage(i)}
-                  className={`w-16 h-16 border-2 overflow-hidden ${i === selectedImage ? "border-foreground" : "border-transparent"}`}
+                  onClick={() => { setSelectedImage(i); setSelectedVariantId(null); }}
+                  className={`w-16 h-16 border-2 overflow-hidden ${i === selectedImage && !variantImageUrl ? "border-foreground" : "border-transparent"}`}
                 >
                   <img src={img} alt="" className="w-full h-full object-cover" />
                 </button>
@@ -111,7 +121,7 @@ const ProductDetail = () => {
                 {variants.map((v: any) => (
                   <button
                     key={v.id}
-                    onClick={() => setSelectedVariantId(v.id === selectedVariantId ? null : v.id)}
+                    onClick={() => handleVariantSelect(v.id)}
                     disabled={v.stock <= 0}
                     className={`px-4 py-2 border text-sm transition-colors ${
                       v.id === selectedVariantId

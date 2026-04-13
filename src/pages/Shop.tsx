@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useProducts, useCategories } from "@/hooks/useProducts";
@@ -44,6 +45,9 @@ const ITEMS_PER_PAGE = 24;
 
 /* ─── component ─── */
 const Shop = () => {
+  const [searchParams] = useSearchParams();
+  const teamFilter = searchParams.get("team");
+  
   const { data: allProducts = [], isLoading } = useProducts();
   const { data: categories = [] } = useCategories();
   const { data: adminFilters = [] } = useFilters();
@@ -88,6 +92,11 @@ const Shop = () => {
   const filtered = useMemo(() => {
     let arr = [...allProducts];
 
+    // Team filter from URL
+    if (teamFilter) {
+      arr = arr.filter((p: any) => p.team_id === teamFilter);
+    }
+
     // Search
     if (search.trim()) {
       const q = search.toLowerCase();
@@ -122,7 +131,7 @@ const Shop = () => {
     else arr.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
     return arr;
-  }, [allProducts, search, selectedBrands, selectedCategories, priceRange, sort, selectedCustom]);
+  }, [allProducts, search, selectedBrands, selectedCategories, priceRange, sort, selectedCustom, teamFilter]);
 
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
   const paginated = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
