@@ -24,7 +24,11 @@ const Index = () => {
   const toggles = cfg?.toggles ?? {};
   const picks = cfg?.products ?? {};
   const deleted = cfg?.deleted ?? [];
-  const order = cfg?.sectionOrder ?? DEFAULT_ORDER;
+  const rawOrder = cfg?.sectionOrder ?? DEFAULT_ORDER;
+  // Ensure "categories" is always in the order (right after hero)
+  const order = rawOrder.includes("categories")
+    ? rawOrder
+    : [rawOrder[0] ?? "hero", "categories", ...rawOrder.slice(1)];
 
   const show = (key: string) => !deleted.includes(key) && toggles[key] === true;
 
