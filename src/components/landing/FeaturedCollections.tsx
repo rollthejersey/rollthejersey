@@ -14,8 +14,7 @@ const FeaturedCollections = () => {
             <Link
               key={cat.id}
               to={`/category/${cat.slug}`}
-              className="text-xs md:text-sm uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
-              style={{ fontFamily: "'Viga', sans-serif" }}
+              className="text-xs md:text-sm uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap font-['Viga']"
             >
               {cat.name}
             </Link>
