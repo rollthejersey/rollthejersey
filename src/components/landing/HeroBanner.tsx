@@ -103,7 +103,7 @@ const HeroBanner = () => {
             {h.title}
           </h1>
           {h.subtitle && (
-            <p className="text-background/70 mt-2 sm:mt-3 text-[clamp(0.7rem,1.5vw,1.1rem)] max-w-lg font-normal leading-relaxed">
+            <p className="text-background/70 mt-2 sm:mt-3 max-w-lg font-normal leading-relaxed text-sm">
               {h.subtitle}
             </p>
           )}
