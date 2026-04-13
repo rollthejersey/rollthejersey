@@ -190,6 +190,27 @@ export type Database = {
           },
         ]
       }
+      countries: {
+        Row: {
+          created_at: string
+          flag_url: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          flag_url?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          flag_url?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       coupons: {
         Row: {
           code: string
@@ -261,6 +282,39 @@ export type Database = {
           target_user_id?: string
         }
         Relationships: []
+      }
+      league_team_assignments: {
+        Row: {
+          id: string
+          league_id: string
+          team_id: string
+        }
+        Insert: {
+          id?: string
+          league_id: string
+          team_id: string
+        }
+        Update: {
+          id?: string
+          league_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_team_assignments_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: false
+            referencedRelation: "leagues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "league_team_assignments_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       leagues: {
         Row: {
@@ -468,6 +522,39 @@ export type Database = {
         }
         Relationships: []
       }
+      product_countries: {
+        Row: {
+          country_id: string
+          id: string
+          product_id: string
+        }
+        Insert: {
+          country_id: string
+          id?: string
+          product_id: string
+        }
+        Update: {
+          country_id?: string
+          id?: string
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_countries_country_id_fkey"
+            columns: ["country_id"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_countries_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_filters: {
         Row: {
           created_at: string
@@ -502,6 +589,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          image_url: string | null
           name: string
           options: Json | null
           price: number | null
@@ -512,6 +600,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          image_url?: string | null
           name: string
           options?: Json | null
           price?: number | null
@@ -522,6 +611,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          image_url?: string | null
           name?: string
           options?: Json | null
           price?: number | null
@@ -554,6 +644,7 @@ export type Database = {
           price: number
           slug: string
           stock: number
+          team_id: string | null
         }
         Insert: {
           brand?: string | null
@@ -569,6 +660,7 @@ export type Database = {
           price: number
           slug: string
           stock?: number
+          team_id?: string | null
         }
         Update: {
           brand?: string | null
@@ -584,6 +676,7 @@ export type Database = {
           price?: number
           slug?: string
           stock?: number
+          team_id?: string | null
         }
         Relationships: [
           {
@@ -591,6 +684,13 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
             referencedColumns: ["id"]
           },
         ]
@@ -777,6 +877,27 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      teams: {
+        Row: {
+          created_at: string
+          id: string
+          logo_url: string | null
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          name?: string
         }
         Relationships: []
       }
