@@ -8,8 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import MultiImageUpload from "@/components/admin/MultiImageUpload";
+import ImageUpload from "@/components/admin/ImageUpload";
 import { useCategories } from "@/hooks/useProducts";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
@@ -23,6 +25,7 @@ interface VariantRow {
   sku: string;
   price: string;
   stock: string;
+  image_url: string;
 }
 
 const ProductEdit = () => {
@@ -50,13 +53,32 @@ const ProductEdit = () => {
     },
   });
 
+  const { data: teams = [] } = useQuery({
+    queryKey: ["admin-teams"],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("teams").select("*").order("name");
+      if (error) throw error;
+      return data as { id: string; name: string; logo_url: string | null }[];
+    },
+  });
+
+  const { data: countries = [] } = useQuery({
+    queryKey: ["admin-countries"],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("countries").select("*").order("name");
+      if (error) throw error;
+      return data as { id: string; name: string; flag_url: string | null }[];
+    },
+  });
+
   const isNew = id === "new";
 
   const [form, setForm] = useState({
     name: "", slug: "", brand: "", price: "", compare_price: "", stock: "",
-    category_id: "", league: "", description: "", is_active: true, images: [] as string[],
+    category_id: "", league: "", team_id: "", description: "", is_active: true, images: [] as string[],
   });
   const [variants, setVariants] = useState<VariantRow[]>([]);
+  const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
   const { data: product } = useQuery({
@@ -69,6 +91,16 @@ const ProductEdit = () => {
     },
   });
 
+  const { data: productCountries = [] } = useQuery({
+    queryKey: ["admin-product-countries", id],
+    enabled: !isNew && !!id,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("product_countries").select("country_id").eq("product_id", id!);
+      if (error) throw error;
+      return (data ?? []).map((pc: any) => pc.country_id as string);
+    },
+  });
+
   useEffect(() => {
     if (product) {
       setForm({
@@ -76,6 +108,7 @@ const ProductEdit = () => {
         price: String(product.price), compare_price: String(product.compare_price ?? ""),
         stock: String(product.stock), category_id: product.category_id ?? "",
         league: product.league ?? "",
+        team_id: (product as any).team_id ?? "",
         description: product.description ?? "", is_active: product.is_active,
         images: Array.isArray(product.images) ? (product.images as string[]) : [],
       });
@@ -86,15 +119,22 @@ const ProductEdit = () => {
         sku: v.sku ?? "",
         price: v.price ? String(v.price) : "",
         stock: String(v.stock ?? 0),
+        image_url: v.image_url ?? "",
       })));
     }
   }, [product]);
+
+  useEffect(() => {
+    if (productCountries.length > 0) {
+      setSelectedCountries(productCountries);
+    }
+  }, [productCountries]);
 
   const handleNameChange = (name: string) => {
     setForm(prev => ({ ...prev, name, slug: isNew ? slugify(name) : prev.slug }));
   };
 
-  const addVariant = () => setVariants([...variants, { name: "", sku: "", price: "", stock: "0" }]);
+  const addVariant = () => setVariants([...variants, { name: "", sku: "", price: "", stock: "0", image_url: "" }]);
   const removeVariant = (i: number) => setVariants(variants.filter((_, idx) => idx !== i));
   const updateVariant = (i: number, field: keyof VariantRow, value: string) => {
     setVariants(prev => prev.map((v, idx) => idx === i ? { ...v, [field]: value } : v));
@@ -107,6 +147,7 @@ const ProductEdit = () => {
       price: Number(form.price), compare_price: form.compare_price ? Number(form.compare_price) : null,
       stock: Number(form.stock), category_id: form.category_id || null,
       league: form.league || null,
+      team_id: form.team_id || null,
       description: form.description || null, is_active: form.is_active,
       images: form.images.filter(Boolean),
     };
@@ -115,11 +156,11 @@ const ProductEdit = () => {
     let productId = id;
 
     if (isNew) {
-      const { data, error: insertErr } = await supabase.from("products").insert(payload).select("id").single();
+      const { data, error: insertErr } = await (supabase as any).from("products").insert(payload).select("id").single();
       error = insertErr;
       if (data) productId = data.id;
     } else {
-      ({ error } = await supabase.from("products").update(payload).eq("id", id!));
+      ({ error } = await (supabase as any).from("products").update(payload).eq("id", id!));
     }
 
     if (error) {
@@ -128,23 +169,32 @@ const ProductEdit = () => {
       return;
     }
 
-    // Save variants: delete old, insert new
+    // Save variants
     if (productId && productId !== "new") {
-      await supabase.from("product_variants").delete().eq("product_id", productId);
+      await (supabase as any).from("product_variants").delete().eq("product_id", productId);
       const validVariants = variants.filter(v => v.name.trim());
       if (validVariants.length > 0) {
-        const { error: varErr } = await supabase.from("product_variants").insert(
+        const { error: varErr } = await (supabase as any).from("product_variants").insert(
           validVariants.map(v => ({
             product_id: productId!,
             name: v.name.trim(),
             sku: v.sku.trim() || null,
             price: v.price ? Number(v.price) : null,
             stock: Number(v.stock) || 0,
+            image_url: v.image_url || null,
           }))
         );
         if (varErr) {
           toast({ title: "Product saved, but variant error", description: varErr.message, variant: "destructive" });
         }
+      }
+
+      // Save country assignments
+      await (supabase as any).from("product_countries").delete().eq("product_id", productId);
+      if (selectedCountries.length > 0) {
+        await (supabase as any).from("product_countries").insert(
+          selectedCountries.map(cid => ({ product_id: productId!, country_id: cid }))
+        );
       }
     }
 
@@ -169,11 +219,11 @@ const ProductEdit = () => {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Name</Label>
-              <Input value={form.name} onChange={(e) => handleNameChange(e.target.value)} required aria-label="Product name" />
+              <Input value={form.name} onChange={(e) => handleNameChange(e.target.value)} required />
             </div>
             <div className="space-y-2">
               <Label>Slug <span className="text-muted-foreground text-xs">(auto-generated)</span></Label>
-              <Input value={`products/${form.slug}`} readOnly className="bg-muted/30" aria-label="Product slug" />
+              <Input value={`products/${form.slug}`} readOnly className="bg-muted/30" />
             </div>
           </div>
 
@@ -182,7 +232,7 @@ const ProductEdit = () => {
             <div className="space-y-2">
               <Label>League</Label>
               <Select value={form.league || "__none__"} onValueChange={(v) => setForm({ ...form, league: v === "__none__" ? "" : v })}>
-                <SelectTrigger aria-label="Select league"><SelectValue placeholder="Select league" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Select league" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">No league</SelectItem>
                   {leagues.map((l) => <SelectItem key={l.id} value={l.name}>{l.name}</SelectItem>)}
@@ -192,7 +242,7 @@ const ProductEdit = () => {
             <div className="space-y-2">
               <Label>Brand</Label>
               <Select value={form.brand} onValueChange={(v) => setForm({ ...form, brand: v === "__none__" ? "" : v })}>
-                <SelectTrigger aria-label="Select brand"><SelectValue placeholder="Select brand" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Select brand" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">No brand</SelectItem>
                   {brands.map((b) => <SelectItem key={b.id} value={b.name}>{b.name}</SelectItem>)}
@@ -202,22 +252,57 @@ const ProductEdit = () => {
             <div className="space-y-2">
               <Label>Category</Label>
               <Select value={form.category_id} onValueChange={(v) => setForm({ ...form, category_id: v })}>
-                <SelectTrigger aria-label="Select category"><SelectValue placeholder="Select" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                 <SelectContent>{categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Team */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Team</Label>
+              <Select value={form.team_id || "__none__"} onValueChange={(v) => setForm({ ...form, team_id: v === "__none__" ? "" : v })}>
+                <SelectTrigger><SelectValue placeholder="Select team" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">No team</SelectItem>
+                  {teams.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
+                </SelectContent>
               </Select>
             </div>
           </div>
 
           {/* Price + Discounted Price + Stock */}
           <div className="grid grid-cols-3 gap-4">
-            <div className="space-y-2"><Label>Price (BDT)</Label><Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required aria-label="Price" /></div>
-            <div className="space-y-2"><Label>Discounted Price (BDT)</Label><Input type="number" value={form.compare_price} onChange={(e) => setForm({ ...form, compare_price: e.target.value })} aria-label="Discounted price" /></div>
-            <div className="space-y-2"><Label>Stock</Label><Input type="number" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} required aria-label="Stock" /></div>
+            <div className="space-y-2"><Label>Price (BDT)</Label><Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required /></div>
+            <div className="space-y-2"><Label>Discounted Price (BDT)</Label><Input type="number" value={form.compare_price} onChange={(e) => setForm({ ...form, compare_price: e.target.value })} /></div>
+            <div className="space-y-2"><Label>Stock</Label><Input type="number" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} required /></div>
           </div>
 
           <div className="space-y-2">
             <Label>Description</Label>
-            <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={8} className="font-mono text-sm resize-y" aria-label="Description" />
+            <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={8} className="font-mono text-sm resize-y" />
+          </div>
+
+          {/* Countries */}
+          <div className="space-y-2">
+            <Label>Countries</Label>
+            <div className="border border-border p-3 max-h-40 overflow-y-auto space-y-2">
+              {countries.map((c) => (
+                <label key={c.id} className="flex items-center gap-2 cursor-pointer text-sm">
+                  <Checkbox
+                    checked={selectedCountries.includes(c.id)}
+                    onCheckedChange={(checked) => {
+                      setSelectedCountries(prev =>
+                        checked ? [...prev, c.id] : prev.filter(cid => cid !== c.id)
+                      );
+                    }}
+                  />
+                  <span className="font-normal">{c.name}</span>
+                </label>
+              ))}
+              {countries.length === 0 && <p className="text-xs text-muted-foreground">No countries added yet. Go to Countries in the admin menu to add some.</p>}
+            </div>
           </div>
 
           {/* Variants */}
@@ -232,26 +317,37 @@ const ProductEdit = () => {
               <p className="text-sm text-muted-foreground">No variants added. Click "Add Variant" to add sizes, colors, etc.</p>
             )}
             {variants.map((v, i) => (
-              <div key={i} className="grid grid-cols-[1fr_1fr_0.7fr_0.7fr_auto] gap-2 items-end">
-                <div className="space-y-1">
-                  {i === 0 && <Label className="text-xs">Name</Label>}
-                  <Input value={v.name} onChange={(e) => updateVariant(i, "name", e.target.value)} placeholder="e.g. XL" aria-label="Variant name" />
+              <div key={i} className="border border-border p-3 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">Variant {i + 1}</span>
+                  <Button type="button" variant="ghost" size="icon" onClick={() => removeVariant(i)} className="text-muted-foreground hover:text-destructive">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label className="text-xs">Name</Label>
+                    <Input value={v.name} onChange={(e) => updateVariant(i, "name", e.target.value)} placeholder="e.g. XL" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">SKU</Label>
+                    <Input value={v.sku} onChange={(e) => updateVariant(i, "sku", e.target.value)} placeholder="Optional" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label className="text-xs">Price (override)</Label>
+                    <Input type="number" value={v.price} onChange={(e) => updateVariant(i, "price", e.target.value)} placeholder="Same as product" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">Stock</Label>
+                    <Input type="number" value={v.stock} onChange={(e) => updateVariant(i, "stock", e.target.value)} />
+                  </div>
                 </div>
                 <div className="space-y-1">
-                  {i === 0 && <Label className="text-xs">SKU</Label>}
-                  <Input value={v.sku} onChange={(e) => updateVariant(i, "sku", e.target.value)} placeholder="Optional" aria-label="Variant SKU" />
+                  <Label className="text-xs">Variant Image</Label>
+                  <ImageUpload value={v.image_url} onChange={(url) => updateVariant(i, "image_url", url)} folder="products/variants" />
                 </div>
-                <div className="space-y-1">
-                  {i === 0 && <Label className="text-xs">Price</Label>}
-                  <Input type="number" value={v.price} onChange={(e) => updateVariant(i, "price", e.target.value)} placeholder="Override" aria-label="Variant price" />
-                </div>
-                <div className="space-y-1">
-                  {i === 0 && <Label className="text-xs">Stock</Label>}
-                  <Input type="number" value={v.stock} onChange={(e) => updateVariant(i, "stock", e.target.value)} aria-label="Variant stock" />
-                </div>
-                <Button type="button" variant="ghost" size="icon" onClick={() => removeVariant(i)} className="text-muted-foreground hover:text-destructive">
-                  <Trash2 className="h-4 w-4" />
-                </Button>
               </div>
             ))}
           </div>
