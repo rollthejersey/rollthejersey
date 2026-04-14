@@ -9,8 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEffect } from "react";
 import { Separator } from "@/components/ui/separator";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
-import cr7Img from "@/assets/cr7.jpg";
-import lh44Img from "@/assets/lh44.jpg";
+import { cr7Base64, lh44Base64 } from "@/assets/authImages";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -176,7 +175,7 @@ const Auth = () => {
 
   // Sign In: image LEFT, form RIGHT
   // Sign Up: form LEFT, image RIGHT
-  const currentImage = isLogin ? cr7Img : lh44Img;
+  const currentImage = isLogin ? cr7Base64 : lh44Base64;
 
   return (
     <div className="min-h-screen flex animate-fade-in">
