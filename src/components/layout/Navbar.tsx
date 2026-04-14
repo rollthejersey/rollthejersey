@@ -82,55 +82,55 @@ const Navbar = () => {
       </nav>
 
       <nav className="hidden lg:block sticky top-0 z-50 w-full bg-background border-b border-border transition-all duration-200">
-        <div className="w-full flex items-center justify-between h-20 px-10 border-b border-border/50">
+        <div className="w-full flex items-center justify-between h-24 px-14 border-b border-border/50">
           <Link to="/" className="flex items-center gap-3 shrink-0">
             {logoUrl && (
-              <img src={logoUrl} alt="Logo" className="h-16 w-auto object-contain" />
+              <img src={logoUrl} alt="Logo" className="h-20 w-auto object-contain" />
             )}
           </Link>
 
-          <div className="flex flex-col items-center text-center">
-            <span className="font-bold tracking-[0.2em] uppercase text-base">{headerTitle}</span>
+          <div className="flex flex-col items-center text-center absolute left-1/2 -translate-x-1/2">
+            <span className="font-bold tracking-[0.2em] uppercase text-lg">{headerTitle}</span>
             <span className="text-muted-foreground tracking-wide uppercase text-sm">{headerSubtitle}</span>
           </div>
 
-          <div className="flex items-center gap-6 shrink-0">
-            <button onClick={() => setSearchOpen(true)} className="flex flex-col items-center gap-0.5" aria-label="Search">
-              <Search className="h-5 w-5" />
-              <span className="text-[10px] tracking-wide">Search</span>
+          <div className="flex items-center gap-8 shrink-0">
+            <button onClick={() => setSearchOpen(true)} className="flex flex-col items-center gap-1" aria-label="Search">
+              <Search className="h-6 w-6" />
+              <span className="text-[11px] tracking-wide">Search</span>
             </button>
-            <Link to="/pages/support" className="flex flex-col items-center gap-0.5">
-              <Headphones className="h-5 w-5" />
-              <span className="text-[10px] tracking-wide">Support</span>
+            <Link to="/pages/support" className="flex flex-col items-center gap-1">
+              <Headphones className="h-6 w-6" />
+              <span className="text-[11px] tracking-wide">Support</span>
             </Link>
-            <Link to={user ? "/account/profile" : "/auth"} className="flex flex-col items-center gap-0.5" aria-label="Account">
+            <Link to={user ? "/account/profile" : "/auth"} className="flex flex-col items-center gap-1" aria-label="Account">
               {user && avatarUrl ? (
                 <>
-                  <Avatar className="h-5 w-5">
+                  <Avatar className="h-6 w-6">
                     <AvatarImage src={avatarUrl} alt="Profile" />
-                    <AvatarFallback className="text-[8px]">{initials}</AvatarFallback>
+                    <AvatarFallback className="text-[9px]">{initials}</AvatarFallback>
                   </Avatar>
-                  <span className="text-[10px] tracking-wide">Account</span>
+                  <span className="text-[11px] tracking-wide">Account</span>
                 </>
               ) : (
                 <>
-                  <User className="h-5 w-5" />
-                  <span className="text-[10px] tracking-wide">Login</span>
+                  <User className="h-6 w-6" />
+                  <span className="text-[11px] tracking-wide">Login</span>
                 </>
               )}
             </Link>
-            <button className="relative flex flex-col items-center gap-0.5" onClick={() => setCartOpen(true)} aria-label="Cart">
-              <ShoppingBag className="h-5 w-5" />
+            <button className="relative flex flex-col items-center gap-1" onClick={() => setCartOpen(true)} aria-label="Cart">
+              <ShoppingBag className="h-6 w-6" />
               {cartCount > 0 && (
-                <span className="absolute -top-1.5 right-1 flex h-3.5 w-3.5 items-center justify-center bg-foreground text-background text-[9px] font-medium rounded-full">
+                <span className="absolute -top-1.5 right-0 flex h-4 w-4 items-center justify-center bg-foreground text-background text-[10px] font-medium rounded-full">
                   {cartCount}
                 </span>
               )}
-              <span className="text-[10px] tracking-wide">Cart</span>
+              <span className="text-[11px] tracking-wide">Cart</span>
             </button>
-            <Link to={user ? "/account/wishlist" : "/auth"} className="flex flex-col items-center gap-0.5" aria-label="Wishlist">
-              <Heart className="h-5 w-5" />
-              <span className="text-[10px] tracking-wide">Favorite</span>
+            <Link to={user ? "/account/wishlist" : "/auth"} className="flex flex-col items-center gap-1" aria-label="Wishlist">
+              <Heart className="h-6 w-6" />
+              <span className="text-[11px] tracking-wide">Favorite</span>
             </Link>
           </div>
         </div>
