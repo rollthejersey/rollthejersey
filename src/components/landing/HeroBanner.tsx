@@ -99,7 +99,7 @@ const HeroBanner = () => {
 
         {/* All content inside the image */}
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6">
-          <h1 className="text-background text-[clamp(1.25rem,4vw,3.5rem)] md:text-3xl lg:text-4xl tracking-tight max-w-4xl leading-[1.1] font-normal">
+          <h1 className="text-background text-[clamp(1.25rem,4vw,3.5rem)] md:text-3xl tracking-tight max-w-4xl leading-[1.1] font-normal lg:text-5xl">
             {h.title}
           </h1>
           {h.subtitle && (
