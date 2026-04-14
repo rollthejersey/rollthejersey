@@ -75,12 +75,26 @@ const AdminCategories = () => {
     const idx = sorted.findIndex((c: any) => c.id === cat.id);
     const swapIdx = dir === "up" ? idx - 1 : idx + 1;
     if (swapIdx < 0 || swapIdx >= sorted.length) return;
-    const a = sorted[idx];
-    const b = sorted[swapIdx];
-    await Promise.all([
-      supabase.from("categories").update({ sort_order: (b as any).sort_order ?? 0 } as any).eq("id", a.id),
-      supabase.from("categories").update({ sort_order: (a as any).sort_order ?? 0 } as any).eq("id", b.id),
-    ]);
+
+    // Ensure unique sort_order values by re-indexing if all are same
+    const allSame = sorted.every((c: any) => (c.sort_order ?? 0) === (sorted[0].sort_order ?? 0));
+    if (allSame) {
+      await Promise.all(sorted.map((c: any, i: number) =>
+        supabase.from("categories").update({ sort_order: i } as any).eq("id", c.id)
+      ));
+      // Now swap the two
+      await Promise.all([
+        supabase.from("categories").update({ sort_order: swapIdx } as any).eq("id", sorted[idx].id),
+        supabase.from("categories").update({ sort_order: idx } as any).eq("id", sorted[swapIdx].id),
+      ]);
+    } else {
+      const a = sorted[idx];
+      const b = sorted[swapIdx];
+      await Promise.all([
+        supabase.from("categories").update({ sort_order: (b as any).sort_order ?? 0 } as any).eq("id", a.id),
+        supabase.from("categories").update({ sort_order: (a as any).sort_order ?? 0 } as any).eq("id", b.id),
+      ]);
+    }
     qc.invalidateQueries({ queryKey: ["categories"] });
   };
 

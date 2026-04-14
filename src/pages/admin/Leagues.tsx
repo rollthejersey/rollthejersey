@@ -87,12 +87,23 @@ const AdminLeagues = () => {
     const swapIdx = dir === "up" ? idx - 1 : idx + 1;
     if (swapIdx < 0 || swapIdx >= sorted.length) return;
 
-    const a = sorted[idx];
-    const b = sorted[swapIdx];
-    await Promise.all([
-      (supabase as any).from("leagues").update({ sort_order: b.sort_order }).eq("id", a.id),
-      (supabase as any).from("leagues").update({ sort_order: a.sort_order }).eq("id", b.id),
-    ]);
+    const allSame = sorted.every(l => l.sort_order === sorted[0].sort_order);
+    if (allSame) {
+      await Promise.all(sorted.map((l, i) =>
+        (supabase as any).from("leagues").update({ sort_order: i }).eq("id", l.id)
+      ));
+      await Promise.all([
+        (supabase as any).from("leagues").update({ sort_order: swapIdx }).eq("id", sorted[idx].id),
+        (supabase as any).from("leagues").update({ sort_order: idx }).eq("id", sorted[swapIdx].id),
+      ]);
+    } else {
+      const a = sorted[idx];
+      const b = sorted[swapIdx];
+      await Promise.all([
+        (supabase as any).from("leagues").update({ sort_order: b.sort_order }).eq("id", a.id),
+        (supabase as any).from("leagues").update({ sort_order: a.sort_order }).eq("id", b.id),
+      ]);
+    }
     qc.invalidateQueries({ queryKey: ["admin-leagues"] });
   };
 

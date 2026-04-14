@@ -78,12 +78,24 @@ const AdminBrands = () => {
     const idx = brands.findIndex((b) => b.id === brand.id);
     const swapIdx = dir === "up" ? idx - 1 : idx + 1;
     if (swapIdx < 0 || swapIdx >= brands.length) return;
-    const a = brands[idx];
-    const b = brands[swapIdx];
-    await Promise.all([
-      supabase.from("brands").update({ sort_order: b.sort_order ?? 0 } as any).eq("id", a.id),
-      supabase.from("brands").update({ sort_order: a.sort_order ?? 0 } as any).eq("id", b.id),
-    ]);
+
+    const allSame = brands.every((b) => (b.sort_order ?? 0) === (brands[0].sort_order ?? 0));
+    if (allSame) {
+      await Promise.all(brands.map((b, i) =>
+        supabase.from("brands").update({ sort_order: i } as any).eq("id", b.id)
+      ));
+      await Promise.all([
+        supabase.from("brands").update({ sort_order: swapIdx } as any).eq("id", brands[idx].id),
+        supabase.from("brands").update({ sort_order: idx } as any).eq("id", brands[swapIdx].id),
+      ]);
+    } else {
+      const a = brands[idx];
+      const b = brands[swapIdx];
+      await Promise.all([
+        supabase.from("brands").update({ sort_order: b.sort_order ?? 0 } as any).eq("id", a.id),
+        supabase.from("brands").update({ sort_order: a.sort_order ?? 0 } as any).eq("id", b.id),
+      ]);
+    }
     qc.invalidateQueries({ queryKey: ["admin-brands"] });
   };
 

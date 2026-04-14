@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "@/hooks/useCart";
+import { supabase } from "@/integrations/supabase/client";
 import { useOrders } from "@/hooks/useOrders";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,7 +23,7 @@ const Checkout = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await createOrder.mutateAsync({
+      const order = await createOrder.mutateAsync({
         total,
         shippingAddress: { ...address, country: "Bangladesh" },
         items: cartItems.map((i) => ({
@@ -32,6 +33,8 @@ const Checkout = () => {
           unit_price: i.product?.price ?? 0,
         })),
       });
+      // Send Telegram notification (fire-and-forget)
+      supabase.functions.invoke("notify-order", { body: { order_id: order.id } }).catch(console.error);
       await clearCart();
       toast({ title: "Order placed!", description: "Your order has been placed. We will contact you within 24 hours." });
       navigate("/account/orders");

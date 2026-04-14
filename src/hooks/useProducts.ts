@@ -23,6 +23,8 @@ export interface Category {
   description: string | null;
   image_url: string | null;
   parent_id: string | null;
+  sort_order?: number;
+  show_on_landing?: boolean;
 }
 
 export const useProducts = (categorySlug?: string) => {
