@@ -12,6 +12,8 @@ import CtaBanner from "@/components/landing/CtaBanner";
 import CustomSection from "@/components/landing/CustomSection";
 import { useProducts } from "@/hooks/useProducts";
 import { useLandingConfig } from "@/hooks/useLandingConfig";
+import SEOHead, { BASE_URL } from "@/components/SEOHead";
+import { useSEOConfig } from "@/hooks/useSEO";
 
 const DEFAULT_ORDER = [
   "hero", "categories", "marquee", "leagues", "promos", "customProductSections", "split", "customSections", "features", "newsletter", "cta",
@@ -20,6 +22,20 @@ const DEFAULT_ORDER = [
 const Index = () => {
   const { data: products = [] } = useProducts();
   const { data: cfg } = useLandingConfig();
+  const { data: seo } = useSEOConfig("home");
+
+  const homeLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Roll The Jersey",
+    "url": BASE_URL,
+    "description": seo?.description || "Premium sports jerseys — football, cricket, basketball & retro kits.",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": `${BASE_URL}/shop?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
 
   const toggles = cfg?.toggles ?? {};
   const picks = cfg?.products ?? {};
@@ -85,6 +101,14 @@ const Index = () => {
 
   return (
     <div className="animate-fade-in">
+      <SEOHead
+        title={seo?.title}
+        description={seo?.description || "Roll with Style, Wear the Jersey! Shop premium football, cricket, basketball & retro jerseys in Bangladesh."}
+        keywords={seo?.keywords || "jersey, football jersey, sports jersey, cricket jersey, Bangladesh jersey shop"}
+        image={seo?.ogImage}
+        url="/"
+        jsonLd={homeLd}
+      />
       {order.map((key: string) => renderSection(key))}
     </div>
   );

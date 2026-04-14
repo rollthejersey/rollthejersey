@@ -9,12 +9,12 @@ const FeaturedCollections = () => {
   return (
     <section className="border-b border-border bg-background lg:hidden">
       <div className="overflow-x-auto scrollbar-hide">
-        <div className="flex gap-0 md:min-w-0 min-w-max md:justify-center md:flex-wrap">
+        <div className="flex flex-wrap md:justify-center">
           {categories.map((cat) => (
             <Link
               key={cat.id}
               to={`/category/${cat.slug}`}
-              className="font-sans text-sm md:text-base uppercase tracking-[0.15em] text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap py-4 px-6 min-w-[calc(100vw/3)] md:min-w-0"
+              className="font-sans text-[11px] md:text-base uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap py-3 px-2 w-[25%] md:w-auto md:px-6 text-center"
             >
               <span className="flex items-center justify-center w-full">
                 {cat.name}

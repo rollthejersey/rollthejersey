@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+
+  <!-- Core Pages -->
+  <url>
+    <loc>https://rollthejersey.lovable.app/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://rollthejersey.lovable.app/shop</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://rollthejersey.lovable.app/cart</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://rollthejersey.lovable.app/auth</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <!-- 
+    DYNAMIC PAGES: After buying a domain, update all <loc> URLs.
+    Add product, category, league, and static page URLs here.
+    Example:
+    <url>
+      <loc>https://rollthejersey.lovable.app/product/real-madrid-home-kit-25-26</loc>
+      <changefreq>weekly</changefreq>
+      <priority>0.8</priority>
+      <image:image>
+        <image:loc>https://your-image-url.webp</image:loc>
+        <image:title>Real Madrid Home Kit 25-26</image:title>
+      </image:image>
+    </url>
+  -->
+
+</urlset>

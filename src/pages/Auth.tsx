@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -90,7 +90,12 @@ const Auth = () => {
   const formContent = (
     <div className="w-full max-w-sm space-y-6 mx-auto">
       <div className="text-center">
-        <img src={logoBase64} alt="Roll The Jersey" className="h-32 w-auto object-contain inline-block" />
+        <Link to="/" className="inline-flex items-center gap-1 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors mb-4">
+          ← Back to Home
+        </Link>
+        <div>
+          <img src={logoBase64} alt="Roll The Jersey" className="h-32 w-auto object-contain inline-block" />
+        </div>
       </div>
       <div className="text-center lg:text-left">
         <h1 className="text-2xl font-semibold tracking-tight">

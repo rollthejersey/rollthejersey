@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
 import ImageMagnifier from "@/components/ImageMagnifier";
+import SEOHead, { BASE_URL } from "@/components/SEOHead";
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -44,9 +45,26 @@ const ProductDetail = () => {
   const displayPrice = selectedVariant?.price ?? product.price;
   const displayStock = selectedVariant ? selectedVariant.stock : product.stock;
 
-  // When a variant is selected and has an image, show that image
   const variantImageUrl = selectedVariant?.image_url;
   const displayImageSrc = variantImageUrl || images[selectedImage] || "/placeholder.svg";
+
+  const productLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": product.name,
+    "description": product.description || product.name,
+    "image": images,
+    "brand": product.brand ? { "@type": "Brand", "name": product.brand } : undefined,
+    "offers": {
+      "@type": "Offer",
+      "price": displayPrice,
+      "priceCurrency": "BDT",
+      "availability": displayStock > 0
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+      "url": `${BASE_URL}/product/${product.slug}`,
+    },
+  };
 
   const handleVariantSelect = (variantId: string) => {
     const newId = variantId === selectedVariantId ? null : variantId;
@@ -69,6 +87,15 @@ const ProductDetail = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
+      <SEOHead
+        title={product.name}
+        description={product.description?.slice(0, 160) || `Buy ${product.name} at Roll The Jersey`}
+        keywords={`${product.name}, ${product.brand || ""}, jersey, sports`}
+        image={images[0]}
+        url={`/product/${product.slug}`}
+        type="product"
+        jsonLd={productLd}
+      />
       <p className="text-xs text-muted-foreground uppercase tracking-wide mb-6 font-normal">
         <Link to="/" className="hover:text-foreground">Home</Link>
         {product.category && (

@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Package, FolderOpen, Tag, ShoppingCart, Users,
   Star, BookOpen, Ticket, Layout, Navigation, PanelBottom,
   FileText, Image, Filter, Bot,
-  Store, LogOut, PanelLeftClose, PanelLeftOpen, Megaphone, Share2, Menu, X, Trophy, Shield, Globe,
+  Store, LogOut, PanelLeftClose, PanelLeftOpen, Megaphone, Share2, Menu, X, Trophy, Shield, Globe, Search,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ const adminLinks = [
   { to: "/admin/pages", label: "Pages", icon: FileText },
   { to: "/admin/media", label: "Media", icon: Image },
   { to: "/admin/filters", label: "Filters", icon: Filter },
+  { to: "/admin/seo", label: "SEO", icon: Search },
   { to: "/admin/bot", label: "Telegram Bot", icon: Bot },
 ];
 
