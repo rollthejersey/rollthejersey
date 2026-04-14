@@ -282,12 +282,12 @@ const AdminCustomers = () => {
               </div>
 
               <Tabs defaultValue="orders" className="w-full">
-                <TabsList className="w-full grid grid-cols-5">
-                  <TabsTrigger value="orders"><ShoppingBag className="h-3 w-3 mr-1" />Orders ({customerDetail?.orders?.length ?? 0})</TabsTrigger>
-                  <TabsTrigger value="addresses"><MapPin className="h-3 w-3 mr-1" />Addresses</TabsTrigger>
-                  <TabsTrigger value="wishlist"><Heart className="h-3 w-3 mr-1" />Wishlist</TabsTrigger>
-                  <TabsTrigger value="cart"><ShoppingBag className="h-3 w-3 mr-1" />Cart</TabsTrigger>
-                  <TabsTrigger value="log"><List className="h-3 w-3 mr-1" />Activity</TabsTrigger>
+                <TabsList className="w-full grid grid-cols-3 sm:grid-cols-5">
+                  <TabsTrigger value="orders" className="text-xs"><ShoppingBag className="h-3 w-3 mr-1 hidden sm:inline" />Orders</TabsTrigger>
+                  <TabsTrigger value="addresses" className="text-xs"><MapPin className="h-3 w-3 mr-1 hidden sm:inline" />Addr.</TabsTrigger>
+                  <TabsTrigger value="wishlist" className="text-xs"><Heart className="h-3 w-3 mr-1 hidden sm:inline" />Wish</TabsTrigger>
+                  <TabsTrigger value="cart" className="text-xs"><ShoppingBag className="h-3 w-3 mr-1 hidden sm:inline" />Cart</TabsTrigger>
+                  <TabsTrigger value="log" className="text-xs"><List className="h-3 w-3 mr-1 hidden sm:inline" />Log</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="orders" className="space-y-2 mt-4">
