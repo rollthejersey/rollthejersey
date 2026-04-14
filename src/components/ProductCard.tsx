@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
-import { Heart, ShoppingBag, Eye } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Heart, Eye } from "lucide-react";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
@@ -25,20 +25,28 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { addToCart } = useCart();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const wishlisted = user ? isInWishlist(id) : false;
   const [hovered, setHovered] = useState(false);
   const [quickView, setQuickView] = useState(false);
 
   const secondImage = images && images.length > 1 ? images[1] : null;
-  const displayImage = hovered && secondImage ? secondImage : image;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     setQuickView(true);
+  };
+
+  const handleBuyNow = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    navigate(`/product/${slug}`);
   };
 
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!user) {
       toast({ title: "Please sign in", description: "You need to sign in to save items." });
       return;
@@ -50,6 +58,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
 
   const handleQuickView = (e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     setQuickView(true);
   };
 
@@ -57,17 +66,33 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
     <>
       <div className="group relative">
         <Link to={`/product/${slug}`}>
+          {/* Image container with crossfade */}
           <div
-            className="aspect-square overflow-hidden bg-secondary relative border border-border"
+            className="aspect-[3/4] overflow-hidden bg-secondary relative border border-border"
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
           >
+            {/* Primary image */}
             <img
-              src={displayImage}
+              src={image}
               alt={name}
-              className={`w-full h-full object-cover transition-opacity duration-500 ease-in-out group-hover:opacity-80 ${outOfStock ? "opacity-50" : ""}`}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
+                hovered && secondImage ? "opacity-0" : "opacity-100"
+              } ${outOfStock ? "opacity-50" : ""}`}
               loading="lazy"
             />
+            {/* Second image (fade in) */}
+            {secondImage && (
+              <img
+                src={secondImage}
+                alt={`${name} alternate`}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
+                  hovered ? "opacity-100" : "opacity-0"
+                } ${outOfStock ? "opacity-50" : ""}`}
+                loading="lazy"
+              />
+            )}
+
             {outOfStock && (
               <div className="absolute inset-0 flex items-center justify-center">
                 <span className="bg-background/90 backdrop-blur-sm text-foreground text-xs md:text-sm font-medium px-3 py-1.5 uppercase tracking-wider">
@@ -75,41 +100,69 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
                 </span>
               </div>
             )}
+
+            {/* Discount badge */}
+            {comparePrice && comparePrice > price && (
+              <div className="absolute top-2 left-2">
+                <span className="bg-foreground text-background text-[10px] md:text-xs font-medium px-2 py-0.5 uppercase tracking-wider">
+                  -{Math.round(((comparePrice - price) / comparePrice) * 100)}%
+                </span>
+              </div>
+            )}
+
+            {/* Quick action icons - top right */}
+            <div className="absolute top-2 right-2 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              <button
+                onClick={handleQuickView}
+                className="p-1.5 md:p-2 bg-background/80 backdrop-blur-sm active:scale-95 transition-transform"
+                aria-label="Quick view"
+              >
+                <Eye className="h-3.5 w-3.5 md:h-4 md:w-4" />
+              </button>
+              <button
+                onClick={handleToggleWishlist}
+                className="p-1.5 md:p-2 bg-background/80 backdrop-blur-sm active:scale-95 transition-transform"
+                aria-label="Toggle wishlist"
+              >
+                <Heart className={`h-3.5 w-3.5 md:h-4 md:w-4 ${wishlisted ? "fill-foreground" : ""}`} />
+              </button>
+            </div>
           </div>
-          <div className="mt-2 md:mt-3 space-y-0.5 md:space-y-1">
-            {brand && <p className="text-muted-foreground uppercase tracking-wide font-normal text-[clamp(0.6rem,1.1vw,0.85rem)]">{brand}</p>}
-            <p className="font-medium leading-snug line-clamp-2 text-base">{name}</p>
-            <div className="flex items-center gap-1 md:gap-2">
-              <span className="font-medium text-base">৳{price.toLocaleString()}</span>
+
+          {/* Product info */}
+          <div className="mt-3 space-y-1">
+            {brand && (
+              <p className="text-muted-foreground uppercase tracking-widest font-normal text-[10px] md:text-xs">
+                {brand}
+              </p>
+            )}
+            <p className="font-medium leading-snug line-clamp-2 text-sm md:text-base">{name}</p>
+            <div className="flex items-center gap-1.5">
+              <span className="font-semibold text-sm md:text-base">৳{price.toLocaleString()}</span>
               {comparePrice && comparePrice > price && (
-                <span className="text-muted-foreground line-through font-normal text-[clamp(0.7rem,1.3vw,1rem)]">
+                <span className="text-muted-foreground line-through font-normal text-xs md:text-sm">
                   ৳{comparePrice.toLocaleString()}
                 </span>
               )}
             </div>
           </div>
         </Link>
-        <div className="absolute top-2 right-2 md:top-3 md:right-3 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          <button
-            onClick={handleQuickView}
-            className="p-1.5 md:p-2 bg-background/80 backdrop-blur-sm"
-            aria-label="Quick view"
-          >
-            <Eye className="h-3.5 w-3.5 md:h-4 md:w-4" />
-          </button>
-          <button
-            onClick={handleToggleWishlist}
-            className="p-1.5 md:p-2 bg-background/80 backdrop-blur-sm"
-            aria-label="Toggle wishlist"
-          >
-            <Heart className={`h-3.5 w-3.5 md:h-4 md:w-4 ${wishlisted ? "fill-foreground" : ""}`} />
-          </button>
+
+        {/* CTA Buttons */}
+        <div className="mt-2.5 flex gap-2">
           <button
             onClick={handleAddToCart}
-            className="p-1.5 md:p-2 bg-background/80 backdrop-blur-sm"
-            aria-label="Add to bag"
+            disabled={outOfStock}
+            className="flex-1 bg-foreground text-background text-xs md:text-sm font-medium uppercase tracking-wider py-2.5 hover:opacity-90 active:scale-[0.97] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <ShoppingBag className="h-3.5 w-3.5 md:h-4 md:w-4" />
+            Add to Bag
+          </button>
+          <button
+            onClick={handleBuyNow}
+            disabled={outOfStock}
+            className="flex-1 border border-foreground text-foreground text-xs md:text-sm font-medium uppercase tracking-wider py-2.5 hover:bg-foreground hover:text-background active:scale-[0.97] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Buy Now
           </button>
         </div>
       </div>
