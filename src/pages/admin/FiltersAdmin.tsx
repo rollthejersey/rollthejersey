@@ -4,7 +4,7 @@ import AdminLayout from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Trash2, Plus, Pencil } from "lucide-react";
+import { Trash2, Plus, Pencil, ArrowUp, ArrowDown } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -61,6 +61,20 @@ const AdminFilters = () => {
     qc.invalidateQueries({ queryKey: ["admin-filters"] });
   };
 
+  const moveFilter = async (filter: any, dir: "up" | "down") => {
+    const sorted = [...filters].sort((a: any, b: any) => a.sort_order - b.sort_order);
+    const idx = sorted.findIndex((f: any) => f.id === filter.id);
+    const swapIdx = dir === "up" ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= sorted.length) return;
+    const a = sorted[idx];
+    const b = sorted[swapIdx];
+    await Promise.all([
+      (supabase as any).from("product_filters").update({ sort_order: b.sort_order }).eq("id", a.id),
+      (supabase as any).from("product_filters").update({ sort_order: a.sort_order }).eq("id", b.id),
+    ]);
+    qc.invalidateQueries({ queryKey: ["admin-filters"] });
+  };
+
   return (
     <AdminLayout>
       <div className="flex items-center justify-between mb-6">
@@ -75,22 +89,27 @@ const AdminFilters = () => {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide w-16">Order</th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Name</th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Type</th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Options</th>
               <th className="text-center p-3 font-medium text-xs uppercase tracking-wide">Active</th>
-              <th className="text-center p-3 font-medium text-xs uppercase tracking-wide">Order</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide w-24">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {filters.map((f: any) => (
+            {filters.map((f: any, i: number) => (
               <tr key={f.id} className="border-b border-border last:border-0">
+                <td className="p-3">
+                  <div className="flex flex-col gap-0.5">
+                    <button onClick={() => moveFilter(f, "up")} disabled={i === 0} className="p-0.5 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label="Move up"><ArrowUp className="h-3 w-3" /></button>
+                    <button onClick={() => moveFilter(f, "down")} disabled={i === filters.length - 1} className="p-0.5 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label="Move down"><ArrowDown className="h-3 w-3" /></button>
+                  </div>
+                </td>
                 <td className="p-3 font-medium">{f.name}</td>
                 <td className="p-3 text-muted-foreground">{f.type}</td>
                 <td className="p-3 text-muted-foreground text-xs">{Array.isArray(f.options) ? f.options.join(", ") : ""}</td>
                 <td className="p-3 text-center"><Switch checked={f.is_active} onCheckedChange={() => toggleActive(f)} /></td>
-                <td className="p-3 text-center text-muted-foreground">{f.sort_order}</td>
                 <td className="p-3 text-right">
                   <div className="flex items-center justify-end gap-1">
                     <Button variant="ghost" size="icon" onClick={() => openEdit(f)}><Pencil className="h-4 w-4" /></Button>
@@ -124,7 +143,6 @@ const AdminFilters = () => {
               </Select>
             </div>
             <div><Label>Options (comma-separated)</Label><Input value={form.options} onChange={(e) => setForm({ ...form, options: e.target.value })} placeholder="S, M, L, XL, XXL" /></div>
-            <div><Label>Sort Order</Label><Input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} /></div>
             <div className="flex items-center gap-2">
               <Switch checked={form.is_active} onCheckedChange={(v) => setForm({ ...form, is_active: v })} />
               <Label>Active</Label>
