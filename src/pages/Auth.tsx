@@ -193,13 +193,45 @@ const Auth = () => {
                 fetchPriority="high"
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover scale-105"
+                style={{
+                  clipPath: `polygon(
+                    0% 0%, 
+                    92% 0%, 
+                    88% 3%, 
+                    95% 5%, 
+                    87% 8%, 
+                    93% 12%, 
+                    86% 15%, 
+                    94% 18%, 
+                    85% 22%, 
+                    91% 25%, 
+                    84% 28%, 
+                    93% 32%, 
+                    86% 35%, 
+                    90% 38%, 
+                    83% 42%, 
+                    92% 45%, 
+                    85% 48%, 
+                    94% 52%, 
+                    86% 55%, 
+                    91% 58%, 
+                    84% 62%, 
+                    93% 65%, 
+                    87% 68%, 
+                    95% 72%, 
+                    86% 75%, 
+                    90% 78%, 
+                    83% 82%, 
+                    92% 85%, 
+                    85% 88%, 
+                    94% 92%, 
+                    87% 95%, 
+                    91% 98%, 
+                    88% 100%, 
+                    0% 100%
+                  )`,
+                }}
               />
-              {/* Blur edge: right fade into form */}
-              <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-background via-background/80 to-transparent backdrop-blur-sm" />
-              <div className="absolute inset-y-0 right-0 w-48 bg-gradient-to-l from-background/60 to-transparent" />
-              {/* Top & bottom soft edges */}
-              <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-background/40 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background/40 to-transparent" />
             </div>
             {/* Form right */}
             <div className="w-1/2 flex items-center justify-center px-8">
@@ -221,13 +253,45 @@ const Auth = () => {
                 fetchPriority="high"
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover scale-105"
+                style={{
+                  clipPath: `polygon(
+                    8% 0%, 
+                    100% 0%, 
+                    100% 100%, 
+                    12% 100%, 
+                    9% 98%, 
+                    13% 95%, 
+                    6% 92%, 
+                    15% 88%, 
+                    8% 85%, 
+                    14% 82%, 
+                    7% 78%, 
+                    10% 75%, 
+                    5% 72%, 
+                    14% 68%, 
+                    7% 65%, 
+                    13% 62%, 
+                    6% 58%, 
+                    9% 55%, 
+                    14% 52%, 
+                    6% 48%, 
+                    15% 45%, 
+                    8% 42%, 
+                    17% 38%, 
+                    10% 35%, 
+                    14% 32%, 
+                    7% 28%, 
+                    16% 25%, 
+                    9% 22%, 
+                    15% 18%, 
+                    6% 15%, 
+                    14% 12%, 
+                    7% 8%, 
+                    13% 5%, 
+                    5% 3%
+                  )`,
+                }}
               />
-              {/* Blur edge: left fade into form */}
-              <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-background via-background/80 to-transparent backdrop-blur-sm" />
-              <div className="absolute inset-y-0 left-0 w-48 bg-gradient-to-r from-background/60 to-transparent" />
-              {/* Top & bottom soft edges */}
-              <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-background/40 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background/40 to-transparent" />
             </div>
           </>
         )}
