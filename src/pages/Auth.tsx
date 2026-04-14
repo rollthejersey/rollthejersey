@@ -189,6 +189,9 @@ const Auth = () => {
               <img
                 src={currentImage}
                 alt=""
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className="absolute inset-0 w-full h-full object-cover scale-105"
               />
               {/* Blur edge: right fade into form */}
@@ -214,6 +217,9 @@ const Auth = () => {
               <img
                 src={currentImage}
                 alt=""
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className="absolute inset-0 w-full h-full object-cover scale-105"
               />
               {/* Blur edge: left fade into form */}
