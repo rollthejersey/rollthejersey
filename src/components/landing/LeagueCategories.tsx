@@ -74,7 +74,7 @@ const LeagueCategories = () => {
             <button
               key={league.id}
               onClick={(e) => handleLeagueClick(league, e as any)}
-              className="group flex flex-col items-center gap-2 snap-start flex-shrink-0 w-[25%] md:w-auto md:px-4"
+              className="group flex flex-col items-center gap-2 snap-start flex-shrink-0 w-[25%] md:w-auto md:px-4 transition-transform duration-200 active:scale-95"
             >
               <div className="w-16 h-16 md:w-28 md:h-28 mx-auto rounded-full border-2 border-foreground/20 overflow-hidden transition-all duration-200 group-hover:border-foreground/40">
                 {league.logo_url ? (

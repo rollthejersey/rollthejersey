@@ -143,7 +143,30 @@ const AdminCategories = () => {
           </DialogContent>
         </Dialog>
       </div>
-      <div className="border border-border">
+      {/* Mobile card view */}
+      <div className="sm:hidden space-y-3">
+        {sorted.map((c: any, idx: number) => (
+          <div key={c.id} className="border border-border p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-medium text-sm">{c.name}</span>
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" size="icon" className="h-7 w-7" disabled={idx === 0} onClick={() => moveCategory(c, "up")}><ArrowUp className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="icon" className="h-7 w-7" disabled={idx === sorted.length - 1} onClick={() => moveCategory(c, "down")}><ArrowDown className="h-3 w-3" /></Button>
+                <button onClick={() => openEdit(c)}><Pencil className="h-4 w-4" /></button>
+                <button onClick={() => setDeleteTarget({ id: c.id, name: c.name })}><Trash2 className="h-4 w-4 text-destructive" /></button>
+              </div>
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{getParentName(c.parent_id) || "Top-level"}</span>
+              <label className="flex items-center gap-1.5"><span>Landing</span><Switch checked={c.show_on_landing ?? true} onCheckedChange={() => toggleLanding(c)} className="scale-75" /></label>
+            </div>
+          </div>
+        ))}
+        {categories.length === 0 && <p className="text-center text-muted-foreground py-6">No categories yet</p>}
+      </div>
+
+      {/* Desktop table view */}
+      <div className="border border-border hidden sm:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-secondary/50">

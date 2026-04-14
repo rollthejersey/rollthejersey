@@ -138,7 +138,37 @@ const AdminCustomers = () => {
         <span className="text-xs text-muted-foreground">{filtered.length} customers</span>
       </div>
 
-      <div className="border border-border">
+      {/* Mobile card view */}
+      <div className="sm:hidden space-y-3">
+        {paginated.map((p: any) => (
+          <div key={p.id} className="border border-border p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 min-w-0">
+                <Avatar className="h-8 w-8 shrink-0">
+                  {p.avatar_url ? <AvatarImage src={p.avatar_url} alt={p.full_name ?? "User"} /> : null}
+                  <AvatarFallback className="text-xs">{(p.full_name ?? "U")[0]?.toUpperCase()}</AvatarFallback>
+                </Avatar>
+                <span className="font-medium text-sm truncate">{p.full_name || "—"}</span>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <button onClick={() => setViewing(p)} className="p-1 hover:bg-secondary rounded-sm"><Eye className="h-4 w-4" /></button>
+                <button onClick={() => openEdit(p)} className="p-1 hover:bg-secondary rounded-sm"><Pencil className="h-4 w-4" /></button>
+              </div>
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{p.phone || "No phone"}</span>
+              <div className="flex items-center gap-2">
+                {statusBadge(p.status ?? "active")}
+                <span>{format(new Date(p.created_at), "PP")}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+        {paginated.length === 0 && <p className="text-center text-muted-foreground py-6">No customers found</p>}
+      </div>
+
+      {/* Desktop table view */}
+      <div className="border border-border hidden sm:block">
         <table className="w-full text-sm" aria-label="Customers table">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
@@ -252,12 +282,12 @@ const AdminCustomers = () => {
               </div>
 
               <Tabs defaultValue="orders" className="w-full">
-                <TabsList className="w-full grid grid-cols-5">
-                  <TabsTrigger value="orders"><ShoppingBag className="h-3 w-3 mr-1" />Orders ({customerDetail?.orders?.length ?? 0})</TabsTrigger>
-                  <TabsTrigger value="addresses"><MapPin className="h-3 w-3 mr-1" />Addresses</TabsTrigger>
-                  <TabsTrigger value="wishlist"><Heart className="h-3 w-3 mr-1" />Wishlist</TabsTrigger>
-                  <TabsTrigger value="cart"><ShoppingBag className="h-3 w-3 mr-1" />Cart</TabsTrigger>
-                  <TabsTrigger value="log"><List className="h-3 w-3 mr-1" />Activity</TabsTrigger>
+                <TabsList className="w-full grid grid-cols-3 sm:grid-cols-5">
+                  <TabsTrigger value="orders" className="text-xs"><ShoppingBag className="h-3 w-3 mr-1 hidden sm:inline" />Orders</TabsTrigger>
+                  <TabsTrigger value="addresses" className="text-xs"><MapPin className="h-3 w-3 mr-1 hidden sm:inline" />Addr.</TabsTrigger>
+                  <TabsTrigger value="wishlist" className="text-xs"><Heart className="h-3 w-3 mr-1 hidden sm:inline" />Wish</TabsTrigger>
+                  <TabsTrigger value="cart" className="text-xs"><ShoppingBag className="h-3 w-3 mr-1 hidden sm:inline" />Cart</TabsTrigger>
+                  <TabsTrigger value="log" className="text-xs"><List className="h-3 w-3 mr-1 hidden sm:inline" />Log</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="orders" className="space-y-2 mt-4">
