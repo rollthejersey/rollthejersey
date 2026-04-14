@@ -1,20 +1,56 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "@/hooks/useCart";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrders } from "@/hooks/useOrders";
+import { useAuth } from "@/contexts/AuthContext";
+import { useProfile } from "@/hooks/useProfile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Minus, Plus, Trash2 } from "lucide-react";
+
+const BD_DIVISIONS = [
+  "Barishal", "Chattogram", "Dhaka", "Khulna", "Mymensingh", "Rajshahi", "Rangpur", "Sylhet"
+];
+
+const BD_CITIES = [
+  "Dhaka", "Chattogram", "Khulna", "Rajshahi", "Sylhet", "Rangpur", "Barishal", "Comilla",
+  "Gazipur", "Narayanganj", "Mymensingh", "Bogra", "Cox's Bazar", "Jessore", "Dinajpur"
+];
 
 const Checkout = () => {
-  const { cartItems, cartTotal, clearCart } = useCart();
+  const { user } = useAuth();
+  const { data: profile } = useProfile();
+  const { cartItems, cartTotal, clearCart, updateQuantity, removeFromCart } = useCart();
   const { createOrder } = useOrders();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [address, setAddress] = useState({ line1: "", line2: "", city: "", postal_code: "" });
+
+  const [form, setForm] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    line1: "",
+    line2: "",
+    city: "",
+    division: "",
+    postal_code: "",
+    country: "Bangladesh",
+  });
+
+  // Pre-fill from profile & auth
+  useEffect(() => {
+    setForm((prev) => ({
+      ...prev,
+      fullName: profile?.full_name || prev.fullName,
+      phone: profile?.phone || prev.phone,
+      email: user?.email || prev.email,
+    }));
+  }, [profile, user]);
 
   const shipping = cartTotal >= 5000 ? 0 : 150;
   const total = cartTotal + shipping;
@@ -25,7 +61,17 @@ const Checkout = () => {
     try {
       const order = await createOrder.mutateAsync({
         total,
-        shippingAddress: { ...address, country: "Bangladesh" },
+        shippingAddress: {
+          line1: form.line1,
+          line2: form.line2,
+          city: form.city,
+          division: form.division,
+          postal_code: form.postal_code,
+          country: form.country,
+          full_name: form.fullName,
+          email: form.email,
+          phone: form.phone,
+        },
         items: cartItems.map((i) => ({
           product_id: i.product_id,
           variant_id: i.variant_id ?? undefined,
@@ -33,7 +79,6 @@ const Checkout = () => {
           unit_price: i.product?.price ?? 0,
         })),
       });
-      // Send Telegram notification (fire-and-forget)
       supabase.functions.invoke("notify-order", { body: { order_id: order.id } }).catch(console.error);
       await clearCart();
       toast({ title: "Order placed!", description: "Your order has been placed. We will contact you within 24 hours." });
@@ -53,53 +98,179 @@ const Checkout = () => {
     );
   }
 
+  const getImage = (item: any) => {
+    const imgs = item.product?.images as string[] | undefined;
+    return imgs?.[0] || "/placeholder.svg";
+  };
+
   return (
-    <div className="container mx-auto px-4 py-8 max-w-lg animate-fade-in">
-      <h1 className="text-2xl mb-8">Checkout</h1>
-      <form onSubmit={handlePlaceOrder} className="space-y-6">
-        <div className="space-y-4">
-          <h3 className="uppercase tracking-widest text-sm font-medium">Shipping Address</h3>
-          <div className="space-y-2">
-            <Label>Address Line 1</Label>
-            <Input value={address.line1} onChange={(e) => setAddress({ ...address, line1: e.target.value })} required />
+    <div className="container mx-auto px-4 py-8 animate-fade-in">
+      <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Left — Billing Details */}
+        <div className="lg:col-span-2 border border-border rounded-lg p-6 space-y-6">
+          <div>
+            <h1 className="text-2xl font-semibold">Billing details</h1>
+            <p className="text-sm text-muted-foreground mt-1">Enter your information once and review the live order summary on the right.</p>
           </div>
+
           <div className="space-y-2">
-            <Label>Address Line 2</Label>
-            <Input value={address.line2} onChange={(e) => setAddress({ ...address, line2: e.target.value })} />
+            <Label>Full name *</Label>
+            <Input
+              placeholder="Customer name"
+              value={form.fullName}
+              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              required
+            />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>City</Label>
-              <Input value={address.city} onChange={(e) => setAddress({ ...address, city: e.target.value })} required />
+              <Label>Email *</Label>
+              <Input
+                type="email"
+                placeholder="Email address"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                required
+              />
             </div>
             <div className="space-y-2">
-              <Label>Postal Code</Label>
-              <Input value={address.postal_code} onChange={(e) => setAddress({ ...address, postal_code: e.target.value })} />
+              <Label>Phone *</Label>
+              <Input
+                placeholder="Phone number"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Address line 1 *</Label>
+            <Input
+              placeholder="Street address"
+              value={form.line1}
+              onChange={(e) => setForm({ ...form, line1: e.target.value })}
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Address line 2</Label>
+            <Input
+              placeholder="Apartment, suite, landmark"
+              value={form.line2}
+              onChange={(e) => setForm({ ...form, line2: e.target.value })}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>City *</Label>
+              <Select value={form.city} onValueChange={(v) => setForm({ ...form, city: v })}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select city" />
+                </SelectTrigger>
+                <SelectContent>
+                  {BD_CITIES.map((c) => (
+                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Division</Label>
+              <Select value={form.division} onValueChange={(v) => setForm({ ...form, division: v })}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select division" />
+                </SelectTrigger>
+                <SelectContent>
+                  {BD_DIVISIONS.map((d) => (
+                    <SelectItem key={d} value={d}>{d}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Postal code *</Label>
+              <Input
+                placeholder="Postal code"
+                value={form.postal_code}
+                onChange={(e) => setForm({ ...form, postal_code: e.target.value })}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Country *</Label>
+              <Input value={form.country} disabled />
             </div>
           </div>
         </div>
 
-        <div className="border-t border-border pt-6 space-y-3">
-          <h3 className="uppercase tracking-widest text-sm font-medium">Order Summary</h3>
-          {cartItems.map((item) => (
-            <div key={item.id} className="flex justify-between text-sm">
-              <span className="font-light">{item.product?.name} × {item.quantity}</span>
-              <span>৳{((item.product?.price ?? 0) * item.quantity).toLocaleString()}</span>
-            </div>
-          ))}
-          <div className="flex justify-between text-sm">
-            <span className="font-light">Shipping</span>
-            <span>{shipping === 0 ? "Free" : `৳${shipping}`}</span>
-          </div>
-          <div className="flex justify-between font-medium border-t border-border pt-3">
-            <span>Total</span>
-            <span>৳{total.toLocaleString()}</span>
-          </div>
-        </div>
+        {/* Right — Order Summary */}
+        <div className="border border-border rounded-lg p-6 h-fit space-y-5 lg:sticky lg:top-24">
+          <h2 className="text-lg font-semibold">Order summary</h2>
 
-        <Button type="submit" className="w-full" size="lg" disabled={loading} arrow>
-          {loading ? "Placing Order..." : "Place Order"}
-        </Button>
+          <div className="space-y-4">
+            {cartItems.map((item) => (
+              <div key={item.id} className="flex gap-3 items-start">
+                <img
+                  src={getImage(item)}
+                  alt={item.product?.name || "Product"}
+                  className="w-14 h-14 object-cover rounded border border-border"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{item.product?.name}</p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <button
+                      type="button"
+                      className="w-7 h-7 flex items-center justify-center border border-border rounded text-xs"
+                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                    >
+                      <Minus className="w-3 h-3" />
+                    </button>
+                    <span className="text-sm w-5 text-center">{item.quantity}</span>
+                    <button
+                      type="button"
+                      className="w-7 h-7 flex items-center justify-center border border-border rounded text-xs"
+                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                    >
+                      <Plus className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-col items-end gap-1">
+                  <button type="button" onClick={() => removeFromCart(item.id)} className="text-muted-foreground hover:text-foreground">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                  <span className="text-sm font-medium">৳{((item.product?.price ?? 0) * item.quantity).toLocaleString()}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="border-t border-border pt-4 space-y-2 text-sm">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Subtotal</span>
+              <span>৳{cartTotal.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Shipping</span>
+              <span>{shipping === 0 ? "Free" : `৳${shipping}`}</span>
+            </div>
+            <div className="flex justify-between font-semibold text-base border-t border-border pt-3">
+              <span>Total</span>
+              <span>৳{total.toLocaleString()}</span>
+            </div>
+          </div>
+
+          <Button type="submit" className="w-full" size="lg" disabled={loading}>
+            {loading ? "Placing Order..." : `Place order • ৳${total.toLocaleString()}`}
+          </Button>
+        </div>
       </form>
     </div>
   );
