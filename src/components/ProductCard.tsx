@@ -64,8 +64,8 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
 
   return (
     <>
-      <div className="group relative">
-        <Link to={`/product/${slug}`}>
+      <div className="group relative flex flex-col h-full">
+        <Link to={`/product/${slug}`} className="flex flex-col flex-1">
           {/* Image container with crossfade */}
           <div
             className="aspect-square overflow-hidden bg-secondary relative border border-border"
