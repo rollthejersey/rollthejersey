@@ -90,18 +90,18 @@ const Navbar = () => {
           </Link>
 
           <div className="flex flex-col items-center text-center absolute left-1/2 -translate-x-1/2">
-            <span className="font-bold tracking-[0.2em] uppercase text-lg">{headerTitle}</span>
+            <span className="font-bold tracking-[0.2em] uppercase text-xl">{headerTitle}</span>
             <span className="text-muted-foreground tracking-wide uppercase text-sm">{headerSubtitle}</span>
           </div>
 
           <div className="flex items-center gap-8 shrink-0">
             <button onClick={() => setSearchOpen(true)} className="flex flex-col items-center gap-1" aria-label="Search">
               <Search className="h-6 w-6" />
-              <span className="text-[11px] tracking-wide">Search</span>
+              <span className="tracking-wide text-sm">Search</span>
             </button>
             <Link to="/pages/support" className="flex flex-col items-center gap-1">
               <Headphones className="h-6 w-6" />
-              <span className="text-[11px] tracking-wide">Support</span>
+              <span className="tracking-wide text-sm">Support</span>
             </Link>
             <Link to={user ? "/account/profile" : "/auth"} className="flex flex-col items-center gap-1" aria-label="Account">
               {user && avatarUrl ? (
@@ -110,7 +110,7 @@ const Navbar = () => {
                     <AvatarImage src={avatarUrl} alt="Profile" />
                     <AvatarFallback className="text-[9px]">{initials}</AvatarFallback>
                   </Avatar>
-                  <span className="text-[11px] tracking-wide">Account</span>
+                  <span className="tracking-wide text-sm">Account</span>
                 </>
               ) : (
                 <>
@@ -126,11 +126,11 @@ const Navbar = () => {
                   {cartCount}
                 </span>
               )}
-              <span className="text-[11px] tracking-wide">Cart</span>
+              <span className="tracking-wide text-sm">Bag</span>
             </button>
             <Link to={user ? "/account/wishlist" : "/auth"} className="flex flex-col items-center gap-1" aria-label="Wishlist">
               <Heart className="h-6 w-6" />
-              <span className="text-[11px] tracking-wide">Favorite</span>
+              <span className="tracking-wide text-sm">Wishlist</span>
             </Link>
           </div>
         </div>
