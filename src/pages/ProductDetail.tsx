@@ -4,7 +4,7 @@ import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
 import ImageMagnifier from "@/components/ImageMagnifier";
@@ -48,7 +48,7 @@ const ProductDetail = () => {
   const variantImageUrl = selectedVariant?.image_url;
   const displayImageSrc = variantImageUrl || images[selectedImage] || "/placeholder.svg";
 
-  const productLd = useMemo(() => ({
+  const productLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     "name": product.name,
@@ -64,7 +64,7 @@ const ProductDetail = () => {
         : "https://schema.org/OutOfStock",
       "url": `${BASE_URL}/product/${product.slug}`,
     },
-  }), [product, displayPrice, displayStock, images]);
+  };
 
   const handleVariantSelect = (variantId: string) => {
     const newId = variantId === selectedVariantId ? null : variantId;
