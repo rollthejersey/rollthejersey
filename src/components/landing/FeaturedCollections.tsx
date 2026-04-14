@@ -7,7 +7,7 @@ const FeaturedCollections = () => {
   if (categories.length === 0) return null;
 
   return (
-    <section className="border-b border-border bg-background">
+    <section className="border-b border-border bg-background lg:hidden">
       <div className="overflow-x-auto scrollbar-hide">
         <div className="flex gap-0 md:min-w-0 min-w-max md:justify-center md:flex-wrap">
           {categories.map((cat) => (

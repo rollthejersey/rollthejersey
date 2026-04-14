@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Search, User, Heart, ShoppingBag, Menu, Headphones } from "lucide-react";
+import { useCategories } from "@/hooks/useProducts";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
 import { useProfile } from "@/hooks/useProfile";
@@ -22,6 +23,7 @@ const Navbar = () => {
   const { data: navLinks } = useSiteConfig("nav_links");
   const { data: logoConfig } = useSiteConfig("logo");
   const { data: navHeader } = useSiteConfig("nav_header");
+  const { data: dbCategories = [] } = useCategories();
   const links = (navLinks as any[]) ?? fallbackLinks;
   const logoUrl = (logoConfig as any)?.url;
 
@@ -133,14 +135,14 @@ const Navbar = () => {
           </div>
         </div>
 
-        <div className="w-full flex items-center justify-center gap-10 h-12 px-10">
-          {links.map((link: any) => (
+        <div className="w-full flex items-center justify-center gap-8 h-12 px-10 overflow-x-auto scrollbar-hide">
+          {dbCategories.map((cat: any) => (
             <Link
-              key={link.url}
-              to={link.url}
-              className="tracking-[0.15em] uppercase font-semibold text-xs hover:text-primary transition-colors duration-200"
+              key={cat.id}
+              to={`/category/${cat.slug}`}
+              className="tracking-[0.15em] uppercase font-semibold text-xs hover:text-primary transition-colors duration-200 whitespace-nowrap"
             >
-              {link.label}
+              {cat.name}
             </Link>
           ))}
         </div>
