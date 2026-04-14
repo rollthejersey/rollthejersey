@@ -55,10 +55,10 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
 
   return (
     <>
-      <div className="group relative border border-border">
+      <div className="group relative">
         <Link to={`/product/${slug}`}>
           <div
-            className="aspect-square overflow-hidden bg-secondary relative"
+            className="aspect-square overflow-hidden bg-secondary relative border border-border"
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
           >
