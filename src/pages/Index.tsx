@@ -101,6 +101,14 @@ const Index = () => {
 
   return (
     <div className="animate-fade-in">
+      <SEOHead
+        title={seo?.title}
+        description={seo?.description || "Roll with Style, Wear the Jersey! Shop premium football, cricket, basketball & retro jerseys in Bangladesh."}
+        keywords={seo?.keywords || "jersey, football jersey, sports jersey, cricket jersey, Bangladesh jersey shop"}
+        image={seo?.ogImage}
+        url="/"
+        jsonLd={homeLd}
+      />
       {order.map((key: string) => renderSection(key))}
     </div>
   );
