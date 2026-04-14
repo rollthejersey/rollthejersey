@@ -153,14 +153,14 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
           <button
             onClick={handleAddToCart}
             disabled={outOfStock}
-            className="flex-1 bg-foreground text-background text-xs md:text-sm uppercase tracking-wider py-2.5 hover:opacity-90 active:scale-[0.97] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed font-normal"
+            className="flex-1 bg-foreground text-background text-xs md:text-sm uppercase tracking-wider py-2.5 hover:opacity-90 active:scale-[0.97] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed font-thin"
           >
             Add to Bag
           </button>
           <button
             onClick={handleBuyNow}
             disabled={outOfStock}
-            className="flex-1 border border-foreground text-foreground text-xs md:text-sm uppercase tracking-wider py-2.5 hover:bg-foreground hover:text-background active:scale-[0.97] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed font-normal"
+            className="flex-1 border border-foreground text-foreground text-xs md:text-sm uppercase tracking-wider py-2.5 hover:bg-foreground hover:text-background active:scale-[0.97] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed font-thin"
           >
             Buy Now
           </button>
