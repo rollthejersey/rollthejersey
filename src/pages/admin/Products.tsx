@@ -181,11 +181,11 @@ const AdminProducts = () => {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl">Products</h1>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button onClick={openNew} size="sm"><Plus className="h-4 w-4 mr-1" /> Add Product</Button></DialogTrigger>
+          <DialogTrigger asChild><Button onClick={openNew} size="sm"><Plus className="h-4 w-4 mr-1" /> Add</Button></DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader><DialogTitle>{editing ? "Edit Product" : "New Product"}</DialogTitle></DialogHeader>
             <form onSubmit={handleSave} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Name</Label>
                   <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value, slug: editing ? form.slug : slugify(e.target.value) })} required />
@@ -193,7 +193,7 @@ const AdminProducts = () => {
                 <div className="space-y-2"><Label>Slug</Label><Input value={`products/${form.slug}`} readOnly className="bg-muted" /></div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label>League</Label>
                   <Select value={form.league} onValueChange={(v) => setForm({ ...form, league: v === "__none__" ? "" : v })}>
@@ -235,7 +235,7 @@ const AdminProducts = () => {
                 </Select>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-2"><Label>Price (BDT)</Label><Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required /></div>
                 <div className="space-y-2"><Label>Discounted Price</Label><Input type="number" value={form.compare_price} onChange={(e) => setForm({ ...form, compare_price: e.target.value })} /></div>
                 <div className="space-y-2"><Label>Stock</Label><Input type="number" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} required /></div>
@@ -271,7 +271,7 @@ const AdminProducts = () => {
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <Label className="text-xs">Name (e.g. XL, Red)</Label>
                         <Input value={v.name} onChange={(e) => updateVariant(i, "name", e.target.value)} placeholder="e.g. XL" />
@@ -281,7 +281,7 @@ const AdminProducts = () => {
                         <Input value={v.sku} onChange={(e) => updateVariant(i, "sku", e.target.value)} placeholder="Optional" />
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <Label className="text-xs">Price (override)</Label>
                         <Input type="number" value={v.price} onChange={(e) => updateVariant(i, "price", e.target.value)} placeholder="Same as product" />
@@ -310,7 +310,32 @@ const AdminProducts = () => {
         </Dialog>
       </div>
 
-      <div className="border border-border">
+      {/* Mobile card view */}
+      <div className="sm:hidden space-y-3">
+        {products.map((p: any) => (
+          <div key={p.id} className="border border-border p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-medium text-sm truncate mr-2">{p.name}</span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button onClick={() => navigate(`/admin/products/${p.id}`)}><Pencil className="h-4 w-4" /></button>
+                <button onClick={() => handleDelete(p.id)}><Trash2 className="h-4 w-4 text-destructive" /></button>
+              </div>
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{p.category?.name ?? "No category"}</span>
+              <span>৳{Number(p.price).toLocaleString()} · Stock: {p.stock}</span>
+            </div>
+            <div className="flex items-center gap-4 text-xs">
+              <label className="flex items-center gap-1.5"><Switch checked={p.stock > 0} onCheckedChange={() => toggleStock(p.id, p.stock)} className="scale-75" /><span>In Stock</span></label>
+              <label className="flex items-center gap-1.5"><Switch checked={p.is_active} onCheckedChange={() => toggleActive(p.id, p.is_active)} className="scale-75" /><span>Active</span></label>
+            </div>
+          </div>
+        ))}
+        {products.length === 0 && <p className="text-center text-muted-foreground py-6">No products yet</p>}
+      </div>
+
+      {/* Desktop table view */}
+      <div className="border border-border hidden sm:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
