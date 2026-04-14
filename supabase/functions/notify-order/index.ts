@@ -45,44 +45,59 @@ Deno.serve(async (req) => {
     const { data: authUser } = await supabase.auth.admin.getUserById(order.user_id);
     const email = authUser?.user?.email || "N/A";
 
-    // Fetch variant names
+    // Fetch variant info
     const variantIds = order.order_items
       ?.map((i: any) => i.variant_id)
       .filter(Boolean);
-    let variantMap: Record<string, string> = {};
+    let variantMap: Record<string, any> = {};
     if (variantIds?.length) {
       const { data: variants } = await supabase
         .from("product_variants")
-        .select("id, name")
+        .select("id, name, options")
         .in("id", variantIds);
       variants?.forEach((v: any) => {
-        variantMap[v.id] = v.name;
+        variantMap[v.id] = v;
       });
     }
 
-    // Build message
+    // Use shipping_address fields (now includes name/email/phone from checkout)
     const addr = order.shipping_address || {};
+    const customerName = addr.full_name || profile?.full_name || "N/A";
+    const customerEmail = addr.email || email;
+    const customerPhone = addr.phone || profile?.phone || "N/A";
+    const addressStr = [addr.line1, addr.line2, addr.city, addr.division, addr.postal_code, addr.country]
+      .filter(Boolean)
+      .join(", ");
+
+    // Build items text
+    const subtotal = order.order_items?.reduce((s: number, i: any) => s + (i.unit_price * i.quantity), 0) ?? 0;
+    const shipping = order.total - subtotal;
+
     const items = order.order_items
       ?.map((i: any) => {
-        const variant = i.variant_id ? ` (${variantMap[i.variant_id] || "variant"})` : "";
-        return `  • ${i.product?.name || "Product"}${variant} × ${i.quantity} — ৳${i.unit_price}`;
+        const variant = i.variant_id ? variantMap[i.variant_id] : null;
+        const variantInfo = variant
+          ? ` (${variant.name}${variant.options ? ", " + Object.entries(variant.options).map(([k, v]) => `${k}: ${v}`).join(", ") : ""})`
+          : "";
+        return `• ${i.product?.name || "Product"}${variantInfo} × ${i.quantity} — ৳${i.unit_price}`;
       })
-      .join("\n");
+      .join("\n") || "No items";
+
+    const shortId = order.id.slice(0, 8).toUpperCase();
 
     const message =
-      `🛒 *New Order!*\n\n` +
-      `*Order ID:* \`${order.id.slice(0, 8)}\`\n` +
-      `*Total:* ৳${order.total}\n` +
-      `*Status:* ${order.status}\n\n` +
-      `👤 *Customer:*\n` +
-      `  Name: ${profile?.full_name || "N/A"}\n` +
-      `  Email: ${email}\n` +
-      `  Phone: ${profile?.phone || "N/A"}\n\n` +
-      `📦 *Items:*\n${items}\n\n` +
-      `📍 *Address:*\n` +
-      `  ${addr.line1 || ""}${addr.line2 ? ", " + addr.line2 : ""}\n` +
-      `  ${addr.city || ""} ${addr.postal_code || ""}\n` +
-      `  ${addr.country || ""}`;
+      `🟡 Order RTJ-${shortId} — ${order.status.charAt(0).toUpperCase() + order.status.slice(1)}\n\n` +
+      `👤 Customer\n` +
+      `Name: ${customerName}\n` +
+      `Email: ${customerEmail}\n` +
+      `Phone: ${customerPhone}\n` +
+      `Address: ${addressStr}\n\n` +
+      `🛍 Items\n${items}\n\n` +
+      `💰 Summary\n` +
+      `Subtotal: ৳${subtotal.toLocaleString()}\n` +
+      `Shipping: ৳${shipping.toLocaleString()}\n` +
+      `Total: ৳${order.total.toLocaleString()}\n\n` +
+      `🏪 Shop\nRoll The Jersey\nrollthejersey.lovable.app`;
 
     // Get active chat IDs
     const { data: chatIds } = await supabase
@@ -96,9 +111,45 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Send to all chat IDs
+    // Try to send profile pic as sticker if available
+    const avatarUrl = profile?.avatar_url;
+
     const results = await Promise.allSettled(
       chatIds.map(async (row: any) => {
+        // Send avatar as sticker (small format) if available
+        if (avatarUrl) {
+          try {
+            await fetch(
+              `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendSticker`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  chat_id: row.chat_id,
+                  sticker: avatarUrl,
+                }),
+              }
+            );
+          } catch (_) {
+            // If sticker fails, try as photo thumbnail
+            try {
+              await fetch(
+                `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`,
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    chat_id: row.chat_id,
+                    photo: avatarUrl,
+                    caption: `Customer: ${customerName}`,
+                  }),
+                }
+              );
+            } catch (_) { /* skip */ }
+          }
+        }
+
+        // Send order details message
         const res = await fetch(
           `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
           {
@@ -107,7 +158,7 @@ Deno.serve(async (req) => {
             body: JSON.stringify({
               chat_id: row.chat_id,
               text: message,
-              parse_mode: "Markdown",
+              parse_mode: "HTML",
             }),
           }
         );
