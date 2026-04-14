@@ -68,7 +68,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
         <Link to={`/product/${slug}`}>
           {/* Image container with crossfade */}
           <div
-            className="aspect-[3/4] overflow-hidden bg-secondary relative border border-border"
+            className="aspect-square overflow-hidden bg-secondary relative border border-border"
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
           >
