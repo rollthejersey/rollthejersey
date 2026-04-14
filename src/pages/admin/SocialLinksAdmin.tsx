@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Pencil } from "lucide-react";
+import { Plus, Trash2, Pencil, ArrowUp, ArrowDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const platforms = [
@@ -84,6 +84,20 @@ const SocialLinksAdmin = () => {
     qc.invalidateQueries({ queryKey: ["admin-social-links"] });
   };
 
+  const moveLink = async (link: any, dir: "up" | "down") => {
+    const sorted = [...links].sort((a: any, b: any) => a.sort_order - b.sort_order);
+    const idx = sorted.findIndex((l: any) => l.id === link.id);
+    const swapIdx = dir === "up" ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= sorted.length) return;
+    const a = sorted[idx];
+    const b = sorted[swapIdx];
+    await Promise.all([
+      (supabase as any).from("social_links").update({ sort_order: b.sort_order }).eq("id", a.id),
+      (supabase as any).from("social_links").update({ sort_order: a.sort_order }).eq("id", b.id),
+    ]);
+    qc.invalidateQueries({ queryKey: ["admin-social-links"] });
+  };
+
   return (
     <AdminLayout>
       <div className="flex items-center justify-between mb-6">
@@ -98,6 +112,7 @@ const SocialLinksAdmin = () => {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
+              <th className="text-left p-3 font-medium uppercase tracking-wide text-sm w-16">Order</th>
               <th className="text-left p-3 font-medium uppercase tracking-wide text-sm">Platform</th>
               <th className="text-left p-3 font-medium uppercase tracking-wide text-sm">URL</th>
               <th className="text-center p-3 font-medium uppercase tracking-wide text-sm">Active</th>
@@ -105,8 +120,14 @@ const SocialLinksAdmin = () => {
             </tr>
           </thead>
           <tbody>
-            {links.map((l: any) => (
+            {links.map((l: any, i: number) => (
               <tr key={l.id} className="border-b border-border last:border-0">
+                <td className="p-3">
+                  <div className="flex flex-col gap-0.5">
+                    <button onClick={() => moveLink(l, "up")} disabled={i === 0} className="p-0.5 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label="Move up"><ArrowUp className="h-3 w-3" /></button>
+                    <button onClick={() => moveLink(l, "down")} disabled={i === links.length - 1} className="p-0.5 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label="Move down"><ArrowDown className="h-3 w-3" /></button>
+                  </div>
+                </td>
                 <td className="p-3">
                   <div className="flex items-center gap-2">
                     <img src={platformIcons[l.platform] ?? ""} alt={l.platform} className="h-5 w-5" />
@@ -124,7 +145,7 @@ const SocialLinksAdmin = () => {
               </tr>
             ))}
             {links.length === 0 && (
-              <tr><td colSpan={4} className="p-6 text-center text-muted-foreground text-xl">No social links yet. Add one above.</td></tr>
+              <tr><td colSpan={5} className="p-6 text-center text-muted-foreground text-xl">No social links yet. Add one above.</td></tr>
             )}
           </tbody>
         </table>
@@ -153,10 +174,6 @@ const SocialLinksAdmin = () => {
             <div className="space-y-2">
               <Label>URL</Label>
               <Input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://..." required />
-            </div>
-            <div className="space-y-2">
-              <Label>Sort Order</Label>
-              <Input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: e.target.value })} />
             </div>
             <div className="flex items-center gap-2">
               <Switch checked={form.is_active} onCheckedChange={(v) => setForm({ ...form, is_active: v })} />
