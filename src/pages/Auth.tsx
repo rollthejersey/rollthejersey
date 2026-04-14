@@ -175,7 +175,7 @@ const Auth = () => {
 
   // Sign In: image LEFT, form RIGHT
   // Sign Up: form LEFT, image RIGHT
-  const currentImage = isLogin ? cr7Img : lh44Img;
+  const currentImage = isLogin ? cr7Base64 : lh44Base64;
 
   return (
     <div className="min-h-screen flex animate-fade-in">
