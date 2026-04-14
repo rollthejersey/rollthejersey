@@ -87,6 +87,15 @@ const ProductDetail = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
+      <SEOHead
+        title={product.name}
+        description={product.description?.slice(0, 160) || `Buy ${product.name} at Roll The Jersey`}
+        keywords={`${product.name}, ${product.brand || ""}, jersey, sports`}
+        image={images[0]}
+        url={`/product/${product.slug}`}
+        type="product"
+        jsonLd={productLd}
+      />
       <p className="text-xs text-muted-foreground uppercase tracking-wide mb-6 font-normal">
         <Link to="/" className="hover:text-foreground">Home</Link>
         {product.category && (
