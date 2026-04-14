@@ -55,7 +55,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
 
   return (
     <>
-      <div className="group relative">
+      <div className="group relative border border-border/40">
         <Link to={`/product/${slug}`}>
           <div
             className="aspect-square overflow-hidden bg-secondary relative"
