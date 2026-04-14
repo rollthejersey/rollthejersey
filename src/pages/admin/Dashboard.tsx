@@ -46,20 +46,39 @@ const Dashboard = () => {
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div key={card.label} className="border border-border p-6 flex items-start justify-between">
-              <div>
-                <p className="text-muted-foreground uppercase tracking-widest text-sm font-normal">{card.label}</p>
-                <p className="text-3xl font-semibold mt-2">{card.value.toLocaleString()}</p>
+            <div key={card.label} className="border border-border p-4 sm:p-6 flex items-start justify-between">
+              <div className="min-w-0">
+                <p className="text-muted-foreground uppercase tracking-widest text-[10px] sm:text-sm font-normal">{card.label}</p>
+                <p className="text-2xl sm:text-3xl font-semibold mt-2">{card.value.toLocaleString()}</p>
               </div>
-              <Icon className="h-5 w-5 text-muted-foreground" />
+              <Icon className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground shrink-0" />
             </div>
           );
         })}
       </div>
 
       <h3 className="mb-4">Recent Orders</h3>
-      <div className="border border-border">
-        <table className="w-full text-sm">
+      <div className="border border-border overflow-x-hidden">
+        {/* Mobile card view */}
+        <div className="sm:hidden divide-y divide-border">
+          {(stats?.recentOrders ?? []).map((o: any) => (
+            <div key={o.id} className="p-3 space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs">{o.id.slice(0, 8)}</span>
+                <span className="text-xs capitalize bg-secondary px-2 py-0.5">{o.status}</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span>৳{Number(o.total).toLocaleString()}</span>
+                <span className="text-muted-foreground text-xs">{format(new Date(o.created_at), "PP")}</span>
+              </div>
+            </div>
+          ))}
+          {(stats?.recentOrders ?? []).length === 0 && (
+            <p className="p-6 text-center text-muted-foreground font-normal">No orders yet</p>
+          )}
+        </div>
+        {/* Desktop table view */}
+        <table className="w-full text-sm hidden sm:table">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Order</th>
