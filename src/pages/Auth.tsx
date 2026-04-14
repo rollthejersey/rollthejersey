@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect } from "react";
 import { Separator } from "@/components/ui/separator";
+import { useSiteConfig } from "@/hooks/useSiteConfig";
 import cr7Img from "@/assets/cr7.jpg";
 import lh44Img from "@/assets/lh44.jpg";
 
@@ -22,6 +23,8 @@ const Auth = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { data: logoConfig } = useSiteConfig("logo");
+  const logoUrl = (logoConfig as any)?.url;
 
   useEffect(() => {
     if (user) navigate("/");
@@ -87,6 +90,11 @@ const Auth = () => {
 
   const formContent = (
     <div className="w-full max-w-sm space-y-6 mx-auto">
+      {logoUrl && (
+        <div className="lg:text-left text-center">
+          <img src={logoUrl} alt="Roll The Jersey" className="h-12 w-auto object-contain inline-block" />
+        </div>
+      )}
       <div className="text-center lg:text-left">
         <h1 className="text-2xl font-semibold tracking-tight">
           {isForgot ? "Reset Password" : isLogin ? "Sign In" : "Create Account"}
