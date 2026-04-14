@@ -35,9 +35,9 @@ const PageLoadingOverlay = () => {
       className="fixed inset-0 z-[9998] flex items-center justify-center transition-opacity duration-400"
       style={{
         opacity: fadeOut ? 0 : 1,
-        backgroundColor: "rgba(255, 255, 255, 0.85)",
-        backdropFilter: "blur(8px)",
-        WebkitBackdropFilter: "blur(8px)",
+        backgroundColor: "rgba(255, 255, 255, 0.7)",
+        backdropFilter: "blur(3px)",
+        WebkitBackdropFilter: "blur(3px)",
       }}
     >
       <div className="w-32 h-32 md:w-52 md:h-52 lg:w-64 lg:h-64">
