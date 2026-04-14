@@ -130,14 +130,14 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
           </div>
 
           {/* Product info */}
-          <div className="mt-3 space-y-1">
+          <div className="mt-3 space-y-1 flex-1 flex flex-col">
             {brand && (
               <p className="text-muted-foreground uppercase tracking-widest font-normal text-[10px] md:text-xs">
                 {brand}
               </p>
             )}
-            <p className="font-medium leading-snug line-clamp-2 text-sm md:text-base">{name}</p>
-            <div className="flex items-center gap-1.5">
+            <p className="font-medium leading-snug line-clamp-2 text-xs md:text-base min-h-[2.5rem] md:min-h-[3rem]">{name}</p>
+            <div className="flex items-center gap-1.5 mt-auto">
               <span className="font-semibold text-sm md:text-base">৳{price.toLocaleString()}</span>
               {comparePrice && comparePrice > price && (
                 <span className="text-muted-foreground line-through font-normal text-xs md:text-sm">
@@ -149,18 +149,18 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
         </Link>
 
         {/* CTA Buttons */}
-        <div className="mt-2.5 flex gap-2">
+        <div className="mt-2.5 flex gap-1.5 md:gap-2">
           <button
             onClick={handleAddToCart}
             disabled={outOfStock}
-            className="flex-1 bg-foreground text-background text-xs md:text-sm uppercase tracking-wider py-2.5 hover:opacity-90 active:scale-[0.97] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed font-thin"
+            className="flex-1 bg-foreground text-background text-[10px] md:text-sm uppercase tracking-wider py-2 md:py-2.5 hover:opacity-90 active:scale-[0.97] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed font-thin"
           >
             Add to Bag
           </button>
           <button
             onClick={handleBuyNow}
             disabled={outOfStock}
-            className="flex-1 border border-foreground text-foreground text-xs md:text-sm uppercase tracking-wider py-2.5 hover:bg-foreground hover:text-background active:scale-[0.97] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed font-thin"
+            className="flex-1 border border-foreground text-foreground text-[10px] md:text-sm uppercase tracking-wider py-2 md:py-2.5 hover:bg-foreground hover:text-background active:scale-[0.97] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed font-thin"
           >
             Buy Now
           </button>
