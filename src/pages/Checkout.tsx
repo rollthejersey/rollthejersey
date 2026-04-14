@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "@/hooks/useCart";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,15 +10,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Minus, Plus, Trash2, Check, ChevronsUpDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const BD_DIVISIONS = [
   "Barishal", "Chattogram", "Dhaka", "Khulna", "Mymensingh", "Rajshahi", "Rangpur", "Sylhet"
 ];
 
-const BD_CITIES = [
-  "Dhaka", "Chattogram", "Khulna", "Rajshahi", "Sylhet", "Rangpur", "Barishal", "Comilla",
-  "Gazipur", "Narayanganj", "Mymensingh", "Bogra", "Cox's Bazar", "Jessore", "Dinajpur"
+const BD_DISTRICTS = [
+  "Barguna","Barishal","Bhola","Jhalokati","Patuakhali","Pirojpur",
+  "Bandarban","Brahmanbaria","Chandpur","Chattogram","Comilla","Cox's Bazar","Feni","Khagrachhari","Lakshmipur","Noakhali","Rangamati",
+  "Dhaka","Faridpur","Gazipur","Gopalganj","Kishoreganj","Madaripur","Manikganj","Munshiganj","Narayanganj","Narsingdi","Rajbari","Shariatpur","Tangail",
+  "Bagerhat","Chuadanga","Jessore","Jhenaidah","Khulna","Kushtia","Magura","Meherpur","Narail","Satkhira",
+  "Jamalpur","Mymensingh","Netrokona","Sherpur",
+  "Bogra","Chapainawabganj","Joypurhat","Naogaon","Natore","Nawabganj","Pabna","Rajshahi","Sirajganj",
+  "Dinajpur","Gaibandha","Kurigram","Lalmonirhat","Nilphamari","Panchagarh","Rangpur","Thakurgaon",
+  "Habiganj","Moulvibazar","Sunamganj","Sylhet"
 ];
 
 const Checkout = () => {
@@ -29,6 +38,7 @@ const Checkout = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [cityOpen, setCityOpen] = useState(false);
 
   const [form, setForm] = useState({
     fullName: "",
@@ -42,7 +52,6 @@ const Checkout = () => {
     country: "Bangladesh",
   });
 
-  // Pre-fill from profile & auth
   useEffect(() => {
     setForm((prev) => ({
       ...prev,
@@ -57,6 +66,10 @@ const Checkout = () => {
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.city) {
+      toast({ title: "City required", description: "Please select your city.", variant: "destructive" });
+      return;
+    }
     setLoading(true);
     try {
       const order = await createOrder.mutateAsync({
@@ -115,68 +128,64 @@ const Checkout = () => {
 
           <div className="space-y-2">
             <Label>Full name *</Label>
-            <Input
-              placeholder="Customer name"
-              value={form.fullName}
-              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-              required
-            />
+            <Input placeholder="Customer name" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} required />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Email *</Label>
-              <Input
-                type="email"
-                placeholder="Email address"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                required
-              />
+              <Input type="email" placeholder="Email address" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
             </div>
             <div className="space-y-2">
               <Label>Phone *</Label>
-              <Input
-                placeholder="Phone number"
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                required
-              />
+              <Input placeholder="Phone number" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required />
             </div>
           </div>
 
           <div className="space-y-2">
             <Label>Address line 1 *</Label>
-            <Input
-              placeholder="Street address"
-              value={form.line1}
-              onChange={(e) => setForm({ ...form, line1: e.target.value })}
-              required
-            />
+            <Input placeholder="Street address" value={form.line1} onChange={(e) => setForm({ ...form, line1: e.target.value })} required />
           </div>
 
           <div className="space-y-2">
             <Label>Address line 2</Label>
-            <Input
-              placeholder="Apartment, suite, landmark"
-              value={form.line2}
-              onChange={(e) => setForm({ ...form, line2: e.target.value })}
-            />
+            <Input placeholder="Apartment, suite, landmark" value={form.line2} onChange={(e) => setForm({ ...form, line2: e.target.value })} />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>City *</Label>
-              <Select value={form.city} onValueChange={(v) => setForm({ ...form, city: v })}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select city" />
-                </SelectTrigger>
-                <SelectContent>
-                  {BD_CITIES.map((c) => (
-                    <SelectItem key={c} value={c}>{c}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label>City / District *</Label>
+              <Popover open={cityOpen} onOpenChange={setCityOpen}>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" role="combobox" aria-expanded={cityOpen} className="w-full justify-between font-normal">
+                    {form.city || "Search city..."}
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                  <Command>
+                    <CommandInput placeholder="Search city or district..." />
+                    <CommandList>
+                      <CommandEmpty>No city found.</CommandEmpty>
+                      <CommandGroup>
+                        {BD_DISTRICTS.map((city) => (
+                          <CommandItem
+                            key={city}
+                            value={city}
+                            onSelect={() => {
+                              setForm({ ...form, city });
+                              setCityOpen(false);
+                            }}
+                          >
+                            <Check className={cn("mr-2 h-4 w-4", form.city === city ? "opacity-100" : "opacity-0")} />
+                            {city}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
             </div>
             <div className="space-y-2">
               <Label>Division</Label>
@@ -196,12 +205,7 @@ const Checkout = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Postal code *</Label>
-              <Input
-                placeholder="Postal code"
-                value={form.postal_code}
-                onChange={(e) => setForm({ ...form, postal_code: e.target.value })}
-                required
-              />
+              <Input placeholder="Postal code" value={form.postal_code} onChange={(e) => setForm({ ...form, postal_code: e.target.value })} required />
             </div>
             <div className="space-y-2">
               <Label>Country *</Label>
@@ -221,23 +225,16 @@ const Checkout = () => {
                   src={getImage(item)}
                   alt={item.product?.name || "Product"}
                   className="w-14 h-14 object-cover rounded border border-border"
+                  loading="lazy"
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{item.product?.name}</p>
                   <div className="flex items-center gap-2 mt-1">
-                    <button
-                      type="button"
-                      className="w-7 h-7 flex items-center justify-center border border-border rounded text-xs"
-                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                    >
+                    <button type="button" className="w-7 h-7 flex items-center justify-center border border-border rounded text-xs" onClick={() => updateQuantity(item.id, item.quantity - 1)}>
                       <Minus className="w-3 h-3" />
                     </button>
                     <span className="text-sm w-5 text-center">{item.quantity}</span>
-                    <button
-                      type="button"
-                      className="w-7 h-7 flex items-center justify-center border border-border rounded text-xs"
-                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                    >
+                    <button type="button" className="w-7 h-7 flex items-center justify-center border border-border rounded text-xs" onClick={() => updateQuantity(item.id, item.quantity + 1)}>
                       <Plus className="w-3 h-3" />
                     </button>
                   </div>
