@@ -133,12 +133,12 @@ const Navbar = () => {
           </div>
         </div>
 
-        <div className="w-full flex items-center justify-center gap-10 h-11 px-10">
+        <div className="w-full flex items-center justify-center gap-3 h-14 px-10">
           {links.map((link: any) => (
             <Link
               key={link.url}
               to={link.url}
-              className="tracking-[0.15em] uppercase hover:text-muted-foreground transition-colors duration-200 font-semibold text-xs"
+              className="px-5 py-2 border border-border bg-background hover:bg-foreground hover:text-background transition-all duration-200 tracking-[0.12em] uppercase font-semibold text-xs"
             >
               {link.label}
             </Link>
