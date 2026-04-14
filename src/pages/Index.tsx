@@ -12,6 +12,8 @@ import CtaBanner from "@/components/landing/CtaBanner";
 import CustomSection from "@/components/landing/CustomSection";
 import { useProducts } from "@/hooks/useProducts";
 import { useLandingConfig } from "@/hooks/useLandingConfig";
+import SEOHead, { BASE_URL } from "@/components/SEOHead";
+import { useSEOConfig } from "@/hooks/useSEO";
 
 const DEFAULT_ORDER = [
   "hero", "categories", "marquee", "leagues", "promos", "customProductSections", "split", "customSections", "features", "newsletter", "cta",
