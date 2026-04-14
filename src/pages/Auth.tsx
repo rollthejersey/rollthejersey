@@ -9,7 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEffect } from "react";
 import { Separator } from "@/components/ui/separator";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
-import { cr7Base64, lh44Base64 } from "@/assets/authImages";
+import { cr7Base64, lh44Base64, logoBase64 } from "@/assets/authImages";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
