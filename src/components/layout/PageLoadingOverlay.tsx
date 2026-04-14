@@ -21,9 +21,9 @@ const PageLoadingOverlay = () => {
       const hideTimer = setTimeout(() => {
         setShow(false);
         setFadeOut(false);
-      }, 400);
+      }, 200);
       return () => clearTimeout(hideTimer);
-    }, 600);
+    }, 40);
 
     return () => clearTimeout(timer);
   }, [location.pathname, location.search]);
