@@ -65,7 +65,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
             <img
               src={displayImage}
               alt={name}
-              className={`w-full h-full object-cover transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105 ${outOfStock ? "opacity-50" : ""}`}
+              className={`w-full h-full object-cover transition-opacity duration-500 ease-in-out group-hover:opacity-80 ${outOfStock ? "opacity-50" : ""}`}
               loading="lazy"
             />
             {outOfStock && (
