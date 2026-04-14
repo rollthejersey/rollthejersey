@@ -91,8 +91,8 @@ const Auth = () => {
   const formContent = (
     <div className="w-full max-w-sm space-y-6 mx-auto">
       {logoUrl && (
-        <div className="lg:text-left text-center">
-          <img src={logoUrl} alt="Roll The Jersey" className="h-12 w-auto object-contain inline-block" />
+        <div className="text-center">
+          <img src={logoUrl} alt="Roll The Jersey" className="h-20 w-auto object-contain inline-block" />
         </div>
       )}
       <div className="text-center lg:text-left">
