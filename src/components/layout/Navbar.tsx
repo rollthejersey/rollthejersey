@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Search, User, Heart, ShoppingBag, Menu } from "lucide-react";
+import { Search, User, Heart, ShoppingBag, Menu, Headphones } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
 import { useProfile } from "@/hooks/useProfile";
@@ -21,8 +21,12 @@ const Navbar = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const { data: navLinks } = useSiteConfig("nav_links");
   const { data: logoConfig } = useSiteConfig("logo");
+  const { data: navHeader } = useSiteConfig("nav_header");
   const links = (navLinks as any[]) ?? fallbackLinks;
   const logoUrl = (logoConfig as any)?.url;
+
+  const headerTitle = (navHeader as any)?.title || "ROLL THE JERSEY OFFICIAL WEBSITE";
+  const headerSubtitle = (navHeader as any)?.subtitle || "Buy Your Dream Jersey Where Fashion Dreams Come True";
 
   const categories = links.map((l) => ({ name: l.label, slug: l.url }));
 
@@ -33,42 +37,28 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="sticky top-0 z-50 w-full bg-background border-b border-border transition-all duration-200">
-        <div className="w-full flex items-center justify-between h-16 px-6 lg:px-10">
+      <nav className="lg:hidden sticky top-0 z-50 w-full bg-background border-b border-border transition-all duration-200">
+        <div className="w-full flex items-center justify-between h-16 px-6">
           <div className="flex items-center gap-3">
-            <button className="lg:hidden p-2 -ml-2" onClick={() => setMobileOpen(true)} aria-label="Menu">
+            <button className="p-2 -ml-2" onClick={() => setMobileOpen(true)} aria-label="Menu">
               <Menu className="h-4 w-4" />
             </button>
-
-            <Link to="/" className="flex items-center gap-2 lg:gap-3">
+            <Link to="/" className="flex items-center gap-2">
               {logoUrl && (
-                <img src={logoUrl} alt="Logo" className="h-12 lg:h-14 w-auto object-contain" />
+                <img src={logoUrl} alt="Logo" className="h-12 w-auto object-contain" />
               )}
-              <span className="text-xs sm:text-sm lg:text-lg font-semibold tracking-wider uppercase leading-tight">Roll The Jersey</span>
+              <span className="text-xs sm:text-sm font-semibold tracking-wider uppercase leading-tight">Roll The Jersey</span>
             </Link>
           </div>
-
-          <div className="hidden lg:flex items-center gap-8">
-            {links.map((link: any) => (
-              <Link
-                key={link.url}
-                to={link.url}
-                className="tracking-wide hover:text-muted-foreground transition-colors duration-200 font-normal text-base"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3 lg:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button onClick={() => setSearchOpen(true)} aria-label="Search">
-              <Search className="h-4 w-4 lg:h-5 lg:w-5" />
+              <Search className="h-4 w-4" />
             </button>
             <Link to={user ? "/account/wishlist" : "/auth"} className="hidden sm:block" aria-label="Wishlist">
-              <Heart className="h-4 w-4 lg:h-5 lg:w-5" />
+              <Heart className="h-4 w-4" />
             </Link>
             <button className="relative p-0" onClick={() => setCartOpen(true)} aria-label="Cart">
-              <ShoppingBag className="h-4 w-4 lg:h-5 lg:w-5" />
+              <ShoppingBag className="h-4 w-4" />
               {cartCount > 0 && (
                 <span className="absolute -top-2 -right-2 flex h-3.5 w-3.5 items-center justify-center bg-foreground text-background text-[9px] font-medium">
                   {cartCount}
@@ -77,15 +67,82 @@ const Navbar = () => {
             </button>
             <Link to={user ? "/account/profile" : "/auth"} aria-label="Account">
               {user && avatarUrl ? (
-                <Avatar className="h-5 w-5 lg:h-6 lg:w-6">
+                <Avatar className="h-5 w-5">
                   <AvatarImage src={avatarUrl} alt="Profile" />
-                  <AvatarFallback className="text-[8px] lg:text-[10px]">{initials}</AvatarFallback>
+                  <AvatarFallback className="text-[8px]">{initials}</AvatarFallback>
                 </Avatar>
               ) : (
-                <User className="h-4 w-4 lg:h-5 lg:w-5" />
+                <User className="h-4 w-4" />
               )}
             </Link>
           </div>
+        </div>
+      </nav>
+
+      <nav className="hidden lg:block sticky top-0 z-50 w-full bg-background border-b border-border transition-all duration-200">
+        <div className="w-full flex items-center justify-between h-20 px-10 border-b border-border/50">
+          <Link to="/" className="flex items-center gap-3 shrink-0">
+            {logoUrl && (
+              <img src={logoUrl} alt="Logo" className="h-16 w-auto object-contain" />
+            )}
+          </Link>
+
+          <div className="flex flex-col items-center text-center">
+            <span className="text-sm font-bold tracking-[0.2em] uppercase">{headerTitle}</span>
+            <span className="text-xs text-muted-foreground tracking-wide uppercase">{headerSubtitle}</span>
+          </div>
+
+          <div className="flex items-center gap-6 shrink-0">
+            <button onClick={() => setSearchOpen(true)} className="flex flex-col items-center gap-0.5" aria-label="Search">
+              <Search className="h-5 w-5" />
+              <span className="text-[10px] tracking-wide">Search</span>
+            </button>
+            <Link to="/pages/support" className="flex flex-col items-center gap-0.5">
+              <Headphones className="h-5 w-5" />
+              <span className="text-[10px] tracking-wide">Support</span>
+            </Link>
+            <Link to={user ? "/account/profile" : "/auth"} className="flex flex-col items-center gap-0.5" aria-label="Account">
+              {user && avatarUrl ? (
+                <>
+                  <Avatar className="h-5 w-5">
+                    <AvatarImage src={avatarUrl} alt="Profile" />
+                    <AvatarFallback className="text-[8px]">{initials}</AvatarFallback>
+                  </Avatar>
+                  <span className="text-[10px] tracking-wide">Account</span>
+                </>
+              ) : (
+                <>
+                  <User className="h-5 w-5" />
+                  <span className="text-[10px] tracking-wide">Login</span>
+                </>
+              )}
+            </Link>
+            <button className="relative flex flex-col items-center gap-0.5" onClick={() => setCartOpen(true)} aria-label="Cart">
+              <ShoppingBag className="h-5 w-5" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1.5 right-1 flex h-3.5 w-3.5 items-center justify-center bg-foreground text-background text-[9px] font-medium rounded-full">
+                  {cartCount}
+                </span>
+              )}
+              <span className="text-[10px] tracking-wide">Cart</span>
+            </button>
+            <Link to={user ? "/account/wishlist" : "/auth"} className="flex flex-col items-center gap-0.5" aria-label="Wishlist">
+              <Heart className="h-5 w-5" />
+              <span className="text-[10px] tracking-wide">Favorite</span>
+            </Link>
+          </div>
+        </div>
+
+        <div className="w-full flex items-center justify-center gap-10 h-11 px-10">
+          {links.map((link: any) => (
+            <Link
+              key={link.url}
+              to={link.url}
+              className="tracking-[0.15em] uppercase hover:text-muted-foreground transition-colors duration-200 font-semibold text-xs"
+            >
+              {link.label}
+            </Link>
+          ))}
         </div>
       </nav>
 

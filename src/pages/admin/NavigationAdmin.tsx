@@ -3,16 +3,17 @@ import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, GripVertical } from "lucide-react";
+import { Trash2, Plus, GripVertical, Save } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
-import { Save } from "lucide-react";
 
 const AdminNavigation = () => {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [links, setLinks] = useState<{ label: string; url: string }[]>([]);
+  const [headerTitle, setHeaderTitle] = useState("");
+  const [headerSubtitle, setHeaderSubtitle] = useState("");
 
   const { data: config } = useQuery({
     queryKey: ["site-config", "nav_links"],
@@ -22,9 +23,24 @@ const AdminNavigation = () => {
     },
   });
 
+  const { data: headerConfig } = useQuery({
+    queryKey: ["site-config", "nav_header"],
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("site_config").select("value").eq("key", "nav_header").single();
+      return data?.value ?? {};
+    },
+  });
+
   useEffect(() => {
     if (config) setLinks(config);
   }, [config]);
+
+  useEffect(() => {
+    if (headerConfig) {
+      setHeaderTitle(headerConfig.title || "");
+      setHeaderSubtitle(headerConfig.subtitle || "");
+    }
+  }, [headerConfig]);
 
   const addLink = () => setLinks([...links, { label: "", url: "" }]);
   const removeLink = (i: number) => setLinks(links.filter((_, idx) => idx !== i));
@@ -36,10 +52,24 @@ const AdminNavigation = () => {
 
   const handleSave = async () => {
     const filtered = links.filter((l) => l.label && l.url);
-    const { error } = await (supabase as any).from("site_config").upsert({ key: "nav_links", value: filtered, updated_at: new Date().toISOString() }, { onConflict: "key" });
-    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    const now = new Date().toISOString();
+
+    const { error: e1 } = await (supabase as any).from("site_config").upsert(
+      { key: "nav_links", value: filtered, updated_at: now },
+      { onConflict: "key" }
+    );
+    const { error: e2 } = await (supabase as any).from("site_config").upsert(
+      { key: "nav_header", value: { title: headerTitle, subtitle: headerSubtitle }, updated_at: now },
+      { onConflict: "key" }
+    );
+
+    if (e1 || e2) {
+      toast({ title: "Error", description: (e1 || e2).message, variant: "destructive" });
+      return;
+    }
     toast({ title: "Navigation saved!" });
     qc.invalidateQueries({ queryKey: ["site-config", "nav_links"] });
+    qc.invalidateQueries({ queryKey: ["site-config", "nav_header"] });
   };
 
   return (
@@ -47,7 +77,7 @@ const AdminNavigation = () => {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl mb-1">Navigation</h1>
-          <p className="text-sm text-muted-foreground">Manage your store navigation menu links</p>
+          <p className="text-sm text-muted-foreground">Manage your store navigation menu links and header</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={addLink}><Plus className="h-4 w-4 mr-2" />Add Link</Button>
@@ -55,6 +85,22 @@ const AdminNavigation = () => {
         </div>
       </div>
 
+      {/* Header Title & Subtitle */}
+      <div className="border border-border p-4 mb-6 space-y-4">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Navbar Header (Desktop)</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <Label className="text-xs">Title</Label>
+            <Input value={headerTitle} onChange={(e) => setHeaderTitle(e.target.value)} placeholder="e.g. ROLL THE JERSEY OFFICIAL WEBSITE" />
+          </div>
+          <div>
+            <Label className="text-xs">Subtitle</Label>
+            <Input value={headerSubtitle} onChange={(e) => setHeaderSubtitle(e.target.value)} placeholder="e.g. Buy Your Dream Jersey..." />
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation Links */}
       <div className="border border-border divide-y divide-border">
         {links.map((link, i) => (
           <div key={i} className="p-4 flex items-center gap-4">
