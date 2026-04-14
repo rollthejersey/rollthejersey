@@ -7,7 +7,7 @@ interface SEOHeadProps {
   image?: string;
   url?: string;
   type?: string;
-  jsonLd?: Record<string, any>;
+  jsonLd?: Record<string, any> | Record<string, any>[];
 }
 
 const SITE_NAME = "Roll The Jersey";
