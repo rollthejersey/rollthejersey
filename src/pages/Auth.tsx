@@ -92,7 +92,7 @@ const Auth = () => {
     <div className="w-full max-w-sm space-y-6 mx-auto">
       {logoUrl && (
         <div className="text-center">
-          <img src={logoUrl} alt="Roll The Jersey" className="h-20 w-auto object-contain inline-block" />
+          <img src={logoUrl} alt="Roll The Jersey" className="h-32 w-auto object-contain inline-block" />
         </div>
       )}
       <div className="text-center lg:text-left">
