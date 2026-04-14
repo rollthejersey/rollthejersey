@@ -26,13 +26,13 @@ const adminLinks = [
   { to: "/admin/coupons", label: "Coupons", icon: Ticket },
   { to: "/admin/notices", label: "Notices", icon: Megaphone },
   { to: "/admin/landing-page", label: "Landing Page", icon: Layout },
-  { to: "/admin/navigation", label: "Navigation", icon: Navigation },
+  { to: "/admin/navigation", label: "Navigation Bar", icon: Navigation },
   { to: "/admin/footer", label: "Footer", icon: PanelBottom },
   { to: "/admin/social-links", label: "Social Links", icon: Share2 },
   { to: "/admin/pages", label: "Pages", icon: FileText },
   { to: "/admin/media", label: "Media", icon: Image },
   { to: "/admin/filters", label: "Filters", icon: Filter },
-  { to: "/admin/bot", label: "Bot", icon: Bot },
+  { to: "/admin/bot", label: "Telegram Bot", icon: Bot },
 ];
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {
