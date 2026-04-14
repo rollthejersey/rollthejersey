@@ -6,20 +6,34 @@ const FeaturedCollections = () => {
 
   if (categories.length === 0) return null;
 
+  // Group categories into rows of 4 for mobile swipe
+  const rows: typeof categories[] = [];
+  for (let i = 0; i < categories.length; i += 4) {
+    rows.push(categories.slice(i, i + 4));
+  }
+
   return (
     <section className="border-b border-border bg-background lg:hidden">
-      <div className="overflow-x-auto scrollbar-hide">
-        <div className="flex flex-wrap md:justify-center">
-          {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              to={`/category/${cat.slug}`}
-              className="font-sans text-[11px] md:text-base uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap py-3 px-2 w-[25%] md:w-auto md:px-6 text-center"
+      <div className="overflow-x-auto scrollbar-hide snap-x snap-mandatory">
+        <div className="flex" style={{ width: `${rows.length * 100}%` }}>
+          {rows.map((row, idx) => (
+            <div
+              key={idx}
+              className="snap-start flex-shrink-0 grid grid-cols-4"
+              style={{ width: `${100 / rows.length}%` }}
             >
-              <span className="flex items-center justify-center w-full">
-                {cat.name}
-              </span>
-            </Link>
+              {row.map((cat) => (
+                <Link
+                  key={cat.id}
+                  to={`/category/${cat.slug}`}
+                  className="font-sans text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap py-3 px-1 text-center"
+                >
+                  <span className="flex items-center justify-center w-full">
+                    {cat.name}
+                  </span>
+                </Link>
+              ))}
+            </div>
           ))}
         </div>
       </div>
