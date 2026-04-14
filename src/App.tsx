@@ -42,6 +42,7 @@ import AdminFilters from "./pages/admin/FiltersAdmin";
 import AdminBot from "./pages/admin/BotAdmin";
 import AdminNotices from "./pages/admin/Notices";
 import AdminSocialLinks from "./pages/admin/SocialLinksAdmin";
+import AdminSEO from "./pages/admin/SEOAdmin";
 import AdminProductEdit from "./pages/admin/ProductEdit";
 import Shop from "./pages/Shop";
 import StaticPage from "./pages/StaticPage";
@@ -101,6 +102,7 @@ const App = () => (
             <Route path="/admin/bot" element={<ProtectedRoute><AdminBot /></ProtectedRoute>} />
             <Route path="/admin/notices" element={<ProtectedRoute><AdminNotices /></ProtectedRoute>} />
             <Route path="/admin/social-links" element={<ProtectedRoute><AdminSocialLinks /></ProtectedRoute>} />
+            <Route path="/admin/seo" element={<ProtectedRoute><AdminSEO /></ProtectedRoute>} />
             <Route path="/admin/products/:id" element={<ProtectedRoute><AdminProductEdit /></ProtectedRoute>} />
 
             <Route path="*" element={<NotFound />} />
