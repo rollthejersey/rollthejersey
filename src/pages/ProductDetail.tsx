@@ -4,11 +4,12 @@ import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus } from "lucide-react";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
 import ImageMagnifier from "@/components/ImageMagnifier";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
+import { useSwipe } from "@/hooks/useSwipe";
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -19,6 +20,27 @@ const ProductDetail = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
   const { toast } = useToast();
+
+  const images = (product?.images as string[]) ?? [];
+
+  const nextImg = useCallback(() => {
+    if (images.length > 1) {
+      setSelectedImage((p) => (p + 1) % images.length);
+      setSelectedVariantId(null);
+    }
+  }, [images.length]);
+
+  const prevImg = useCallback(() => {
+    if (images.length > 1) {
+      setSelectedImage((p) => (p - 1 + images.length) % images.length);
+      setSelectedVariantId(null);
+    }
+  }, [images.length]);
+
+  const swipeHandlers = useSwipe({
+    onSwipeLeft: nextImg,
+    onSwipeRight: prevImg,
+  });
 
   if (isLoading) {
     return (
@@ -39,7 +61,6 @@ const ProductDetail = () => {
     return <div className="container mx-auto px-4 py-16 text-center text-muted-foreground">Product not found.</div>;
   }
 
-  const images = (product.images as string[]) ?? [];
   const variants = product.variants ?? [];
   const selectedVariant = variants.find((v: any) => v.id === selectedVariantId);
   const displayPrice = selectedVariant?.price ?? product.price;
@@ -69,7 +90,6 @@ const ProductDetail = () => {
   const handleVariantSelect = (variantId: string) => {
     const newId = variantId === selectedVariantId ? null : variantId;
     setSelectedVariantId(newId);
-    // If the variant has an image_url, we'll show it via displayImageSrc
   };
 
   const handleAddToCart = () => {
@@ -97,31 +117,49 @@ const ProductDetail = () => {
         jsonLd={productLd}
       />
       <p className="text-xs text-muted-foreground uppercase tracking-wide mb-6 font-normal">
-        <Link to="/" className="hover:text-foreground">Home</Link>
+        <Link to="/" className="hover:text-foreground transition-colors duration-300">Home</Link>
         {product.category && (
-          <> / <Link to={`/category/${product.category.slug}`} className="hover:text-foreground">{product.category.name}</Link></>
+          <> / <Link to={`/category/${product.category.slug}`} className="hover:text-foreground transition-colors duration-300">{product.category.name}</Link></>
         )}
         {" / "}{product.name}
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-        {/* Image Gallery */}
+        {/* Image Gallery — swipeable on touch */}
         <div className="space-y-4">
-          <div className="aspect-square bg-secondary overflow-hidden">
+          <div
+            className="aspect-square bg-secondary overflow-hidden touch-pan-y"
+            {...swipeHandlers}
+          >
             <ImageMagnifier src={displayImageSrc} alt={product.name} />
           </div>
           {images.length > 1 && (
-            <div className="flex gap-2">
-              {images.map((img, i) => (
-                <button
-                  key={i}
-                  onClick={() => { setSelectedImage(i); setSelectedVariantId(null); }}
-                  className={`w-16 h-16 border-2 overflow-hidden ${i === selectedImage && !variantImageUrl ? "border-foreground" : "border-transparent"}`}
-                >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
-                </button>
-              ))}
-            </div>
+            <>
+              {/* Dot indicators on mobile */}
+              <div className="flex justify-center gap-1.5 md:hidden">
+                {images.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => { setSelectedImage(i); setSelectedVariantId(null); }}
+                    className={`h-1.5 rounded-full transition-all duration-500 ease-out ${
+                      i === selectedImage && !variantImageUrl ? "w-5 bg-foreground" : "w-1.5 bg-foreground/30"
+                    }`}
+                  />
+                ))}
+              </div>
+              {/* Thumbnail strip on desktop */}
+              <div className="hidden md:flex gap-2">
+                {images.map((img, i) => (
+                  <button
+                    key={i}
+                    onClick={() => { setSelectedImage(i); setSelectedVariantId(null); }}
+                    className={`w-16 h-16 border-2 overflow-hidden transition-all duration-300 ${i === selectedImage && !variantImageUrl ? "border-foreground" : "border-transparent"}`}
+                  >
+                    <img src={img} alt="" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            </>
           )}
         </div>
 
@@ -150,7 +188,7 @@ const ProductDetail = () => {
                     key={v.id}
                     onClick={() => handleVariantSelect(v.id)}
                     disabled={v.stock <= 0}
-                    className={`px-4 py-2 border text-sm transition-colors ${
+                    className={`px-4 py-2 border text-sm transition-all duration-300 ${
                       v.id === selectedVariantId
                         ? "border-foreground bg-foreground text-background"
                         : v.stock <= 0
@@ -169,11 +207,11 @@ const ProductDetail = () => {
           <div className="flex items-center gap-4 font-normal">
             <span className="text-sm uppercase tracking-wide">Quantity</span>
             <div className="flex items-center border border-border">
-              <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-3 py-2">
+              <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-3 py-2 transition-colors duration-200 hover:bg-secondary">
                 <Minus className="h-4 w-4" />
               </button>
               <span className="px-4 py-2 text-sm min-w-[40px] text-center">{quantity}</span>
-              <button onClick={() => setQuantity(quantity + 1)} className="px-3 py-2">
+              <button onClick={() => setQuantity(quantity + 1)} className="px-3 py-2 transition-colors duration-200 hover:bg-secondary">
                 <Plus className="h-4 w-4" />
               </button>
             </div>

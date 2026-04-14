@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Minus, Plus, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
+import { useSwipe } from "@/hooks/useSwipe";
 
 interface QuickViewProps {
   open: boolean;
@@ -38,18 +39,35 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
     enabled: open,
   });
 
+  const images = (product?.images as string[]) ?? [];
+
+  const nextImg = useCallback(() => {
+    if (images.length > 1) {
+      setSelectedImage((p) => (p + 1) % images.length);
+      setSelectedVariantId(null);
+    }
+  }, [images.length]);
+
+  const prevImg = useCallback(() => {
+    if (images.length > 1) {
+      setSelectedImage((p) => (p - 1 + images.length) % images.length);
+      setSelectedVariantId(null);
+    }
+  }, [images.length]);
+
+  const swipeHandlers = useSwipe({
+    onSwipeLeft: nextImg,
+    onSwipeRight: prevImg,
+  });
+
   if (!product) return null;
 
-  const images = (product.images as string[]) ?? [];
   const variants = product.variants ?? [];
   const selectedVariant = variants.find((v: any) => v.id === selectedVariantId);
   const displayPrice = selectedVariant?.price ?? product.price;
   const displayStock = selectedVariant ? selectedVariant.stock : product.stock;
   const variantImage = selectedVariant?.image_url;
   const displayImageSrc = variantImage || images[selectedImage] || "/placeholder.svg";
-
-  const nextImg = () => { setSelectedImage((p) => (p + 1) % images.length); setSelectedVariantId(null); };
-  const prevImg = () => { setSelectedImage((p) => (p - 1 + images.length) % images.length); setSelectedVariantId(null); };
 
   const handleAddToCart = () => {
     if (!user) {
@@ -69,25 +87,29 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl p-0 gap-0 overflow-hidden rounded-none border-border">
         <div className="grid grid-cols-1 md:grid-cols-2">
-          {/* Image gallery */}
-          <div className="relative bg-secondary aspect-square">
+          {/* Image gallery — swipeable on touch, arrows only on desktop */}
+          <div
+            className="relative bg-secondary aspect-square touch-pan-y"
+            {...swipeHandlers}
+          >
             <img
               src={displayImageSrc}
               alt={product.name}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover transition-opacity duration-300"
             />
             {images.length > 1 && (
               <>
+                {/* Arrow buttons — hidden on touch/mobile, visible on desktop */}
                 <button
                   onClick={prevImg}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 bg-background/80 backdrop-blur-sm hover:bg-background transition-all duration-300 hidden md:block"
                   aria-label="Previous image"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
                 <button
                   onClick={nextImg}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-background/80 backdrop-blur-sm hover:bg-background transition-all duration-300 hidden md:block"
                   aria-label="Next image"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -97,7 +119,7 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
                     <button
                       key={i}
                       onClick={() => setSelectedImage(i)}
-                      className={`h-1.5 rounded-full transition-all duration-200 ${
+                      className={`h-1.5 rounded-full transition-all duration-500 ease-out ${
                         i === selectedImage ? "w-5 bg-foreground" : "w-1.5 bg-foreground/30"
                       }`}
                     />
@@ -140,7 +162,7 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
                         key={v.id}
                         onClick={() => setSelectedVariantId(v.id === selectedVariantId ? null : v.id)}
                         disabled={v.stock <= 0}
-                        className={`px-3 py-1.5 border text-[clamp(0.65rem,1vw,0.8rem)] transition-colors ${
+                        className={`px-3 py-1.5 border text-[clamp(0.65rem,1vw,0.8rem)] transition-all duration-300 ${
                           v.id === selectedVariantId
                             ? "border-foreground bg-foreground text-background"
                             : v.stock <= 0
@@ -159,11 +181,11 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
               <div className="flex items-center gap-3">
                 <span className="text-[clamp(0.65rem,1vw,0.8rem)] uppercase tracking-wide font-normal">Qty</span>
                 <div className="flex items-center border border-border">
-                  <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-2.5 py-1.5">
+                  <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-2.5 py-1.5 transition-colors duration-200 hover:bg-secondary">
                     <Minus className="h-3.5 w-3.5" />
                   </button>
                   <span className="px-3 py-1.5 text-sm min-w-[32px] text-center">{quantity}</span>
-                  <button onClick={() => setQuantity(quantity + 1)} className="px-2.5 py-1.5">
+                  <button onClick={() => setQuantity(quantity + 1)} className="px-2.5 py-1.5 transition-colors duration-200 hover:bg-secondary">
                     <Plus className="h-3.5 w-3.5" />
                   </button>
                 </div>
