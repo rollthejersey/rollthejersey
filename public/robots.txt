@@ -22,4 +22,4 @@ Disallow: /admin
 Disallow: /account
 Disallow: /checkout
 
-Sitemap: https://rollthejersey.lovable.app/sitemap.xml
+Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap
