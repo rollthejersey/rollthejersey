@@ -6,10 +6,11 @@ import { useCategories } from "@/hooks/useProducts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Plus, Trash2, Pencil } from "lucide-react";
+import { Plus, Trash2, Pencil, ArrowUp, ArrowDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import ImageUpload from "@/components/admin/ImageUpload";
 
@@ -23,6 +24,8 @@ const AdminCategories = () => {
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
   const slugify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
+  const sorted = [...categories].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
 
   const openNew = () => {
     setEditing(null);
@@ -68,15 +71,33 @@ const AdminCategories = () => {
     setDeleteTarget(null);
   };
 
-  // Build parent name lookup
+  const moveCategory = async (cat: any, dir: "up" | "down") => {
+    const idx = sorted.findIndex((c: any) => c.id === cat.id);
+    const swapIdx = dir === "up" ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= sorted.length) return;
+    const a = sorted[idx];
+    const b = sorted[swapIdx];
+    await Promise.all([
+      supabase.from("categories").update({ sort_order: (b as any).sort_order ?? 0 } as any).eq("id", a.id),
+      supabase.from("categories").update({ sort_order: (a as any).sort_order ?? 0 } as any).eq("id", b.id),
+    ]);
+    qc.invalidateQueries({ queryKey: ["categories"] });
+  };
+
+  const toggleLanding = async (cat: any) => {
+    const newVal = !(cat.show_on_landing ?? true);
+    await supabase.from("categories").update({ show_on_landing: newVal } as any).eq("id", cat.id);
+    qc.invalidateQueries({ queryKey: ["categories"] });
+    toast({ title: newVal ? "Visible on landing" : "Hidden from landing" });
+  };
+
   const getParentName = (parentId: string | null) => {
     if (!parentId) return null;
-    const parent = categories.find(c => c.id === parentId);
+    const parent = categories.find((c: any) => c.id === parentId);
     return parent?.name ?? null;
   };
 
-  // Available parents: exclude current editing category
-  const availableParents = categories.filter(c => !editing || c.id !== editing.id);
+  const availableParents = categories.filter((c: any) => !editing || c.id !== editing.id);
 
   return (
     <AdminLayout>
@@ -95,7 +116,7 @@ const AdminCategories = () => {
                   <SelectTrigger><SelectValue placeholder="None (top-level)" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="__none__">None (top-level)</SelectItem>
-                    {availableParents.map((c) => (
+                    {availableParents.map((c: any) => (
                       <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                     ))}
                   </SelectContent>
@@ -112,20 +133,29 @@ const AdminCategories = () => {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide w-20">Order</th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Name</th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Parent</th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Slug</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Description</th>
+              <th className="text-center p-3 font-medium text-xs uppercase tracking-wide">Landing</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {categories.map((c: any) => (
+            {sorted.map((c: any, idx: number) => (
               <tr key={c.id} className="border-b border-border last:border-0">
+                <td className="p-3">
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" className="h-7 w-7" disabled={idx === 0} onClick={() => moveCategory(c, "up")}><ArrowUp className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" disabled={idx === sorted.length - 1} onClick={() => moveCategory(c, "down")}><ArrowDown className="h-4 w-4" /></Button>
+                  </div>
+                </td>
                 <td className="p-3 font-medium">{c.name}</td>
                 <td className="p-3 text-muted-foreground text-xs">{getParentName(c.parent_id) || "—"}</td>
                 <td className="p-3 text-muted-foreground">/categories/{c.slug}</td>
-                <td className="p-3 text-muted-foreground text-xs">{c.description || "—"}</td>
+                <td className="p-3 text-center">
+                  <Switch checked={c.show_on_landing ?? true} onCheckedChange={() => toggleLanding(c)} />
+                </td>
                 <td className="p-3 text-right space-x-2">
                   <button onClick={() => openEdit(c)}><Pencil className="h-4 w-4 inline" /></button>
                   <button onClick={() => setDeleteTarget({ id: c.id, name: c.name })}><Trash2 className="h-4 w-4 inline text-destructive" /></button>
@@ -133,7 +163,7 @@ const AdminCategories = () => {
               </tr>
             ))}
             {categories.length === 0 && (
-              <tr><td colSpan={5} className="p-6 text-center text-muted-foreground">No categories yet</td></tr>
+              <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">No categories yet</td></tr>
             )}
           </tbody>
         </table>
