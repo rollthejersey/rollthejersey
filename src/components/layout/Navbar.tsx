@@ -25,8 +25,8 @@ const Navbar = () => {
   const links = (navLinks as any[]) ?? fallbackLinks;
   const logoUrl = (logoConfig as any)?.url;
 
-  const headerTitle = (navHeader as any)?.title || "ROLL THE JERSEY OFFICIAL WEBSITE";
-  const headerSubtitle = (navHeader as any)?.subtitle || "Buy Your Dream Jersey Where Fashion Dreams Come True";
+  const headerTitle = (navHeader as any)?.title || "";
+  const headerSubtitle = (navHeader as any)?.subtitle || "";
 
   const categories = links.map((l) => ({ name: l.label, slug: l.url }));
 
