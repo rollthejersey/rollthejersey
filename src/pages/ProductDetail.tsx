@@ -45,9 +45,26 @@ const ProductDetail = () => {
   const displayPrice = selectedVariant?.price ?? product.price;
   const displayStock = selectedVariant ? selectedVariant.stock : product.stock;
 
-  // When a variant is selected and has an image, show that image
   const variantImageUrl = selectedVariant?.image_url;
   const displayImageSrc = variantImageUrl || images[selectedImage] || "/placeholder.svg";
+
+  const productLd = useMemo(() => ({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": product.name,
+    "description": product.description || product.name,
+    "image": images,
+    "brand": product.brand ? { "@type": "Brand", "name": product.brand } : undefined,
+    "offers": {
+      "@type": "Offer",
+      "price": displayPrice,
+      "priceCurrency": "BDT",
+      "availability": displayStock > 0
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+      "url": `${BASE_URL}/product/${product.slug}`,
+    },
+  }), [product, displayPrice, displayStock, images]);
 
   const handleVariantSelect = (variantId: string) => {
     const newId = variantId === selectedVariantId ? null : variantId;
