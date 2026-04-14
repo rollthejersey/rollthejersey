@@ -140,7 +140,7 @@ const Navbar = () => {
             <Link
               key={cat.id}
               to={`/category/${cat.slug}`}
-              className="tracking-[0.15em] uppercase font-semibold hover:text-primary transition-colors duration-200 whitespace-nowrap text-sm"
+              className="tracking-[0.15em] uppercase hover:text-primary transition-colors duration-200 whitespace-nowrap text-sm font-normal"
             >
               {cat.name}
             </Link>
