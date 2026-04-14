@@ -24,18 +24,32 @@ const Index = () => {
   const { data: cfg } = useLandingConfig();
   const { data: seo } = useSEOConfig("home");
 
-  const homeLd = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "Roll The Jersey",
-    "url": BASE_URL,
-    "description": seo?.description || "Premium sports jerseys — football, cricket, basketball & retro kits.",
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": `${BASE_URL}/shop?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
+  const homeLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Roll The Jersey",
+      "url": BASE_URL,
+      "description": seo?.description || "Premium sports jerseys — football, cricket, basketball & retro kits.",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": `${BASE_URL}/shop?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
     },
-  };
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "itemListElement": [
+        { "@type": "SiteNavigationElement", "position": 1, "name": "Shop All Jerseys", "url": `${BASE_URL}/shop` },
+        { "@type": "SiteNavigationElement", "position": 2, "name": "Football Jerseys", "url": `${BASE_URL}/category/football` },
+        { "@type": "SiteNavigationElement", "position": 3, "name": "Away Kits", "url": `${BASE_URL}/category/away-kits` },
+        { "@type": "SiteNavigationElement", "position": 4, "name": "Home Kits", "url": `${BASE_URL}/category/home-kits` },
+        { "@type": "SiteNavigationElement", "position": 5, "name": "Retro Classic", "url": `${BASE_URL}/category/retro-classic` },
+        { "@type": "SiteNavigationElement", "position": 6, "name": "Contact Us", "url": `${BASE_URL}/pages/contact` },
+      ],
+    },
+  ];
 
   const toggles = cfg?.toggles ?? {};
   const picks = cfg?.products ?? {};
