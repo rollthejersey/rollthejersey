@@ -138,7 +138,37 @@ const AdminCustomers = () => {
         <span className="text-xs text-muted-foreground">{filtered.length} customers</span>
       </div>
 
-      <div className="border border-border">
+      {/* Mobile card view */}
+      <div className="sm:hidden space-y-3">
+        {paginated.map((p: any) => (
+          <div key={p.id} className="border border-border p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 min-w-0">
+                <Avatar className="h-8 w-8 shrink-0">
+                  {p.avatar_url ? <AvatarImage src={p.avatar_url} alt={p.full_name ?? "User"} /> : null}
+                  <AvatarFallback className="text-xs">{(p.full_name ?? "U")[0]?.toUpperCase()}</AvatarFallback>
+                </Avatar>
+                <span className="font-medium text-sm truncate">{p.full_name || "—"}</span>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <button onClick={() => setViewing(p)} className="p-1 hover:bg-secondary rounded-sm"><Eye className="h-4 w-4" /></button>
+                <button onClick={() => openEdit(p)} className="p-1 hover:bg-secondary rounded-sm"><Pencil className="h-4 w-4" /></button>
+              </div>
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{p.phone || "No phone"}</span>
+              <div className="flex items-center gap-2">
+                {statusBadge(p.status ?? "active")}
+                <span>{format(new Date(p.created_at), "PP")}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+        {paginated.length === 0 && <p className="text-center text-muted-foreground py-6">No customers found</p>}
+      </div>
+
+      {/* Desktop table view */}
+      <div className="border border-border hidden sm:block">
         <table className="w-full text-sm" aria-label="Customers table">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
