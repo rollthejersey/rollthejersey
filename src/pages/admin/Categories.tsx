@@ -78,8 +78,8 @@ const AdminCategories = () => {
     const a = sorted[idx];
     const b = sorted[swapIdx];
     await Promise.all([
-      supabase.from("categories").update({ sort_order: b.sort_order ?? 0 } as any).eq("id", a.id),
-      supabase.from("categories").update({ sort_order: a.sort_order ?? 0 } as any).eq("id", b.id),
+      supabase.from("categories").update({ sort_order: (b as any).sort_order ?? 0 } as any).eq("id", a.id),
+      supabase.from("categories").update({ sort_order: (a as any).sort_order ?? 0 } as any).eq("id", b.id),
     ]);
     qc.invalidateQueries({ queryKey: ["categories"] });
   };
