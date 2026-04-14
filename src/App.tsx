@@ -59,6 +59,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <RouteLoadingBar />
+          <PageLoadingOverlay />
           <Routes>
             {/* Auth (no layout) */}
             <Route path="/auth" element={<Auth />} />
