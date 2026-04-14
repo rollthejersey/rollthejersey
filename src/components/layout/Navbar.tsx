@@ -90,8 +90,8 @@ const Navbar = () => {
           </Link>
 
           <div className="flex flex-col items-center text-center">
-            <span className="text-sm font-bold tracking-[0.2em] uppercase">{headerTitle}</span>
-            <span className="text-xs text-muted-foreground tracking-wide uppercase">{headerSubtitle}</span>
+            <span className="font-bold tracking-[0.2em] uppercase text-base">{headerTitle}</span>
+            <span className="text-muted-foreground tracking-wide uppercase text-sm">{headerSubtitle}</span>
           </div>
 
           <div className="flex items-center gap-6 shrink-0">
@@ -140,7 +140,7 @@ const Navbar = () => {
             <Link
               key={cat.id}
               to={`/category/${cat.slug}`}
-              className="tracking-[0.15em] uppercase font-semibold text-xs hover:text-primary transition-colors duration-200 whitespace-nowrap"
+              className="tracking-[0.15em] uppercase font-semibold hover:text-primary transition-colors duration-200 whitespace-nowrap text-sm"
             >
               {cat.name}
             </Link>
