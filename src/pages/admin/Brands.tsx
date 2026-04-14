@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Pencil } from "lucide-react";
+import { Trash2, Plus, Pencil, ArrowUp, ArrowDown } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -19,6 +19,7 @@ interface Brand {
   name: string;
   logo_url: string | null;
   created_at: string;
+  sort_order?: number;
 }
 
 const AdminBrands = () => {
@@ -33,7 +34,7 @@ const AdminBrands = () => {
   const { data: brands = [] } = useQuery({
     queryKey: ["admin-brands"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("brands").select("*").order("name");
+      const { data, error } = await supabase.from("brands").select("*").order("sort_order").order("name");
       if (error) throw error;
       return data as Brand[];
     },
@@ -48,7 +49,6 @@ const AdminBrands = () => {
     if (editingBrand) {
       const { error } = await supabase.from("brands").update({ name: name.trim(), logo_url: logoUrl || null }).eq("id", editingBrand.id);
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
-      // Also update brand name on products that had the old name
       if (editingBrand.name !== name.trim()) {
         await supabase.from("products").update({ brand: name.trim() }).eq("brand", editingBrand.name);
       }
@@ -65,7 +65,6 @@ const AdminBrands = () => {
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    // Clear brand from products first
     await supabase.from("products").update({ brand: null }).eq("brand", deleteTarget.name);
     const { error } = await supabase.from("brands").delete().eq("id", deleteTarget.id);
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
@@ -73,6 +72,19 @@ const AdminBrands = () => {
     setDeleteTarget(null);
     qc.invalidateQueries({ queryKey: ["admin-brands"] });
     qc.invalidateQueries({ queryKey: ["products"] });
+  };
+
+  const moveBrand = async (brand: Brand, dir: "up" | "down") => {
+    const idx = brands.findIndex((b) => b.id === brand.id);
+    const swapIdx = dir === "up" ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= brands.length) return;
+    const a = brands[idx];
+    const b = brands[swapIdx];
+    await Promise.all([
+      supabase.from("brands").update({ sort_order: b.sort_order ?? 0 } as any).eq("id", a.id),
+      supabase.from("brands").update({ sort_order: a.sort_order ?? 0 } as any).eq("id", b.id),
+    ]);
+    qc.invalidateQueries({ queryKey: ["admin-brands"] });
   };
 
   return (
@@ -89,14 +101,21 @@ const AdminBrands = () => {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
+              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide w-20">Order</th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Logo</th>
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Brand Name</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide w-24">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {brands.map((b) => (
+            {brands.map((b, idx) => (
               <tr key={b.id} className="border-b border-border last:border-0 hover:bg-secondary/20 transition-colors">
+                <td className="p-3">
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" className="h-7 w-7" disabled={idx === 0} onClick={() => moveBrand(b, "up")}><ArrowUp className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" disabled={idx === brands.length - 1} onClick={() => moveBrand(b, "down")}><ArrowDown className="h-4 w-4" /></Button>
+                  </div>
+                </td>
                 <td className="p-3 w-16">
                   {b.logo_url ? (
                     <img src={b.logo_url} alt={b.name} className="h-8 w-8 object-contain" />
@@ -114,7 +133,7 @@ const AdminBrands = () => {
               </tr>
             ))}
             {brands.length === 0 && (
-              <tr><td colSpan={3} className="p-6 text-center text-muted-foreground text-sm">No brands yet. Click "Add Brand" to create one.</td></tr>
+              <tr><td colSpan={4} className="p-6 text-center text-muted-foreground text-sm">No brands yet. Click "Add Brand" to create one.</td></tr>
             )}
           </tbody>
         </table>

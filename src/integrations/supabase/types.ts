@@ -95,18 +95,21 @@ export type Database = {
           id: string
           logo_url: string | null
           name: string
+          sort_order: number
         }
         Insert: {
           created_at?: string
           id?: string
           logo_url?: string | null
           name: string
+          sort_order?: number
         }
         Update: {
           created_at?: string
           id?: string
           logo_url?: string | null
           name?: string
+          sort_order?: number
         }
         Relationships: []
       }
@@ -160,7 +163,9 @@ export type Database = {
           image_url: string | null
           name: string
           parent_id: string | null
+          show_on_landing: boolean
           slug: string
+          sort_order: number
         }
         Insert: {
           created_at?: string
@@ -169,7 +174,9 @@ export type Database = {
           image_url?: string | null
           name: string
           parent_id?: string | null
+          show_on_landing?: boolean
           slug: string
+          sort_order?: number
         }
         Update: {
           created_at?: string
@@ -178,7 +185,9 @@ export type Database = {
           image_url?: string | null
           name?: string
           parent_id?: string | null
+          show_on_landing?: boolean
           slug?: string
+          sort_order?: number
         }
         Relationships: [
           {
