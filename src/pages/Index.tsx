@@ -22,6 +22,20 @@ const DEFAULT_ORDER = [
 const Index = () => {
   const { data: products = [] } = useProducts();
   const { data: cfg } = useLandingConfig();
+  const { data: seo } = useSEOConfig("home");
+
+  const homeLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Roll The Jersey",
+    "url": BASE_URL,
+    "description": seo?.description || "Premium sports jerseys — football, cricket, basketball & retro kits.",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": `${BASE_URL}/shop?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
 
   const toggles = cfg?.toggles ?? {};
   const picks = cfg?.products ?? {};
