@@ -7,6 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import MainLayout from "@/components/layout/MainLayout";
 import RouteLoadingBar from "@/components/layout/RouteLoadingBar";
+import PageLoadingOverlay from "@/components/layout/PageLoadingOverlay";
 
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
@@ -58,6 +59,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <RouteLoadingBar />
+          <PageLoadingOverlay />
           <Routes>
             {/* Auth (no layout) */}
             <Route path="/auth" element={<Auth />} />
