@@ -61,7 +61,7 @@ const LeagueCategories = () => {
     <section className="py-10 md:py-14">
       <div className="container mx-auto px-4">
         <div className="text-center mb-6 md:mb-8">
-          <p className="uppercase tracking-[0.3em] text-muted-foreground mb-1.5 font-normal text-xs">Browse</p>
+          <p className="uppercase tracking-[0.3em] text-muted-foreground mb-1.5 font-normal text-sm">Browse</p>
           <h2 className="text-2xl md:text-2xl">Shop Your Favorite League</h2>
         </div>
 
