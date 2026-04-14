@@ -177,13 +177,18 @@ const Auth = () => {
         {isLogin || isForgot ? (
           <>
             {/* CR7 left */}
-            <div className="w-1/2 relative overflow-hidden bg-muted">
+            <div className="w-1/2 relative overflow-hidden bg-background">
               <img
                 src={currentImage}
                 alt=""
-                className="absolute inset-0 w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-background/20 to-transparent" />
+              {/* Blur edge: right fade into form */}
+              <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-background via-background/80 to-transparent backdrop-blur-sm" />
+              <div className="absolute inset-y-0 right-0 w-48 bg-gradient-to-l from-background/60 to-transparent" />
+              {/* Top & bottom soft edges */}
+              <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-background/40 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background/40 to-transparent" />
             </div>
             {/* Form right */}
             <div className="w-1/2 flex items-center justify-center px-8">
@@ -197,13 +202,18 @@ const Auth = () => {
               {formContent}
             </div>
             {/* LH44 right */}
-            <div className="w-1/2 relative overflow-hidden bg-muted">
+            <div className="w-1/2 relative overflow-hidden bg-background">
               <img
                 src={currentImage}
                 alt=""
-                className="absolute inset-0 w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-l from-background/20 to-transparent" />
+              {/* Blur edge: left fade into form */}
+              <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-background via-background/80 to-transparent backdrop-blur-sm" />
+              <div className="absolute inset-y-0 left-0 w-48 bg-gradient-to-r from-background/60 to-transparent" />
+              {/* Top & bottom soft edges */}
+              <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-background/40 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background/40 to-transparent" />
             </div>
           </>
         )}
