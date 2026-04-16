@@ -109,7 +109,7 @@ const HeroBanner = () => {
           )}
           {h.button_link && (
             <Link to={h.button_link} className="mt-4 sm:mt-6">
-              <Button size="sm" className="bg-background text-foreground hover:bg-background/90 text-[clamp(0.65rem,1.2vw,0.85rem)] md:text-sm md:h-11 md:px-7 h-9 px-5" arrow>
+              <Button size="sm" className="bg-background text-foreground border border-muted relative overflow-hidden before:absolute before:inset-0 before:bg-secondary before:origin-center before:scale-0 before:rounded-full hover:before:scale-150 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)] text-[clamp(0.65rem,1.2vw,0.85rem)] md:text-sm md:h-11 md:px-7 h-9 px-5" arrow>
                 {h.button_text || "Shop Now"}
               </Button>
             </Link>
