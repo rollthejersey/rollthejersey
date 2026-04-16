@@ -59,24 +59,40 @@ const ProductSection = ({ label, title, products, viewAllLink }: ProductSectionP
       <div className="container mx-auto px-4">
         <SectionHeader label={label} title={title} viewAllLink={viewAllLink} />
         <div className="relative group">
-          {/* Desktop arrows */}
+          {/* Desktop arrows — circular with secondary color reveal animation */}
           <button
             onClick={() => scrollBy(-1)}
             aria-label="Previous"
-            className={`hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 items-center justify-center w-10 h-10 bg-background border-2 border-muted shadow-sm transition-opacity duration-300 ${
-              canPrev ? "opacity-100" : "opacity-0 pointer-events-none"
+            disabled={!canPrev}
+            className={`hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 items-center justify-center w-11 h-11 rounded-full border-2 border-muted overflow-hidden transition-all duration-300 group/btn ${
+              canPrev
+                ? "bg-secondary text-secondary-foreground hover:scale-110 shadow-md"
+                : "bg-background text-foreground cursor-not-allowed opacity-70"
             }`}
           >
-            <ChevronLeft className="h-5 w-5" />
+            <span
+              className={`absolute inset-0 rounded-full bg-secondary scale-0 group-hover/btn:scale-100 transition-transform duration-500 ease-out ${
+                canPrev ? "" : "hidden"
+              }`}
+            />
+            <ChevronLeft className="h-5 w-5 relative z-10 transition-transform duration-300 group-hover/btn:-translate-x-0.5" />
           </button>
           <button
             onClick={() => scrollBy(1)}
             aria-label="Next"
-            className={`hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 items-center justify-center w-10 h-10 bg-background border-2 border-muted shadow-sm transition-opacity duration-300 ${
-              canNext ? "opacity-100" : "opacity-0 pointer-events-none"
+            disabled={!canNext}
+            className={`hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 items-center justify-center w-11 h-11 rounded-full border-2 border-muted overflow-hidden transition-all duration-300 group/btn ${
+              canNext
+                ? "bg-secondary text-secondary-foreground hover:scale-110 shadow-md"
+                : "bg-background text-foreground cursor-not-allowed opacity-70"
             }`}
           >
-            <ChevronRight className="h-5 w-5" />
+            <span
+              className={`absolute inset-0 rounded-full bg-secondary scale-0 group-hover/btn:scale-100 transition-transform duration-500 ease-out ${
+                canNext ? "" : "hidden"
+              }`}
+            />
+            <ChevronRight className="h-5 w-5 relative z-10 transition-transform duration-300 group-hover/btn:translate-x-0.5" />
           </button>
 
           <div
