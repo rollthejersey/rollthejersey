@@ -125,7 +125,6 @@
   }
   .nav-circle-reveal {
     position: relative;
-    overflow: hidden;
   }
   .nav-circle-reveal::before {
     content: '';

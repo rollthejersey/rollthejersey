@@ -15,21 +15,21 @@ const MenuButton = ({ onClick, className = '' }: MenuButtonProps) => {
       aria-label="Menu"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`p-2 -ml-2 transition-colors ${className}`}
+      className={`p-2 -ml-2 ${className}`}
     >
-      <div className="w-6 h-6 flex items-center justify-center">
+      <div className="w-7 h-7 flex items-center justify-center">
         {hovered ? (
           <DotLottieReact
             src="https://lottie.host/bab025ed-b2a5-4aae-b2b1-29d788ac0b61/fB0zO69zjU.lottie"
             loop
             autoplay
-            style={{ width: 28, height: 28 }}
+            style={{ width: 32, height: 32 }}
           />
         ) : (
-          <div className="flex flex-col gap-[5px]">
-            <span className="block w-6 h-[2px] bg-foreground" />
-            <span className="block w-6 h-[2px] bg-foreground" />
-            <span className="block w-6 h-[2px] bg-foreground" />
+          <div className="flex flex-col gap-[6px]">
+            <span className="block w-7 h-[3px] bg-foreground" />
+            <span className="block w-7 h-[3px] bg-foreground" />
+            <span className="block w-7 h-[3px] bg-foreground" />
           </div>
         )}
       </div>
