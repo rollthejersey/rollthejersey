@@ -42,8 +42,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const Comp = asChild ? Slot : "button";
     return (
       <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props}>
-        {children}
-        {arrow && variant !== "link" && variant !== "ghost" && <ArrowRight className="ml-1 h-4 w-4" />}
+        <span className="relative z-10 inline-flex items-center gap-2">
+          {children}
+          {arrow && variant !== "link" && variant !== "ghost" && <ArrowRight className="ml-1 h-4 w-4" />}
+        </span>
       </Comp>
     );
   },
