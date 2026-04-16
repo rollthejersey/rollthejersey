@@ -10,7 +10,7 @@ interface SectionHeaderProps {
 const SectionHeader = ({ label, title, viewAllLink, center }: SectionHeaderProps) => (
   <div
     className={`relative mb-8 md:mb-10 bg-secondary -mx-4 ${
-      center ? "flex flex-col items-center text-center px-4 py-3" : "flex items-center justify-between px-4 py-3"
+      center ? "flex flex-col items-center text-center py-3 px-[20px]" : "flex items-center justify-between py-3 px-[20px]"
     }`}
   >
     <div className={center ? "text-center" : ""}>
