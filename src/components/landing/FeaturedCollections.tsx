@@ -13,7 +13,7 @@ const FeaturedCollections = () => {
   }
 
   return (
-    <section className="border-b border-border bg-background lg:hidden">
+    <section className="border-b border-border bg-secondary lg:hidden">
       <div className="overflow-x-auto scrollbar-hide snap-x snap-mandatory">
         <div className="flex" style={{ width: `${rows.length * 100}%` }}>
           {rows.map((row, idx) => (
@@ -26,7 +26,7 @@ const FeaturedCollections = () => {
                 <Link
                   key={cat.id}
                   to={`/category/${cat.slug}`}
-                  className="font-sans text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap py-3 px-1 text-center"
+                  className="font-sans text-[10px] uppercase tracking-[0.1em] text-secondary-foreground hover:text-foreground transition-colors whitespace-nowrap py-3 px-1 text-center"
                 >
                   <span className="flex items-center justify-center w-full">
                     {cat.name}
