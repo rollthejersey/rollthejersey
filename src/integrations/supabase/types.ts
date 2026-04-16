@@ -1006,6 +1006,14 @@ export type Database = {
       }
     }
     Functions: {
+      create_order: {
+        Args: {
+          _items: Json
+          _payment_method?: string
+          _shipping_address: Json
+        }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
