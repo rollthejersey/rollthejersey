@@ -352,7 +352,7 @@ const AdminLandingPage = () => {
                     </div>
                   ))}
                 </div>
-                <Link to="/admin/leagues"><Button variant="outline" size="sm">Manage Leagues</Button></Link>
+                <Link to="/rtj-admin/leagues"><Button variant="outline" size="sm">Manage Leagues</Button></Link>
               </AccordionContent>
             </AccordionItem>
           )}
