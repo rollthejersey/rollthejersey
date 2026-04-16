@@ -13,7 +13,7 @@ const SectionHeader = ({ label, title, viewAllLink, center }: SectionHeaderProps
       {label && (
         <p className="uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal text-[clamp(0.7rem,1.2vw,1rem)]">{label}</p>
       )}
-      <h2 className="text-2xl">{title}</h2>
+      <h2 className="text-2xl inline-block"><span className="bg-secondary px-3 py-1 -mx-3">{title}</span></h2>
     </div>
     {viewAllLink && !center && (
       <Link

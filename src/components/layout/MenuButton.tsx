@@ -1,34 +1,24 @@
-import React, { useState } from 'react';
+import React from 'react';
 
-interface MenuButtonProps {
-  onClick: () => void;
-  className?: string;
-}
-
-const MenuButton = ({ onClick, className = '' }: MenuButtonProps) => {
-  const [hovered, setHovered] = useState(false);
-
+const MenuButton = ({ onClick, className = '' }: { onClick: () => void; className?: string }) => {
   return (
     <button 
       onClick={onClick} 
       aria-label="Menu"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className={`p-2 -ml-2 ${className}`}
+      className={`group p-2 -ml-2 ${className}`}
     >
-      <div className="w-5 h-5 lg:w-7 lg:h-7 flex flex-col items-center justify-center gap-[4px] lg:gap-[6px]">
-        <span 
-          className="block bg-foreground transition-all duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]"
-          style={{ width: hovered ? 5 : '100%', borderRadius: hovered ? '50%' : 0, height: hovered ? 5 : 2.5 }}
-        />
-        <span 
-          className="block bg-foreground transition-all duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]"
-          style={{ width: hovered ? 5 : '100%', borderRadius: hovered ? '50%' : 0, height: hovered ? 5 : 2.5 }}
-        />
-        <span 
-          className="block bg-foreground transition-all duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]"
-          style={{ width: hovered ? 5 : '100%', borderRadius: hovered ? '50%' : 0, height: hovered ? 5 : 2.5 }}
-        />
+      <div className="w-5 h-5 lg:w-7 lg:h-7 flex flex-col items-center justify-center gap-[5px] lg:gap-[6px]">
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            className="relative block w-[5px] h-[5px] lg:w-[6px] lg:h-[6px] overflow-hidden"
+          >
+            {/* Default foreground box */}
+            <span className="absolute inset-0 bg-foreground transition-transform duration-300 ease-smooth group-hover:-translate-y-full" />
+            {/* Secondary color slides up on hover */}
+            <span className="absolute inset-0 bg-secondary translate-y-full transition-transform duration-300 ease-smooth group-hover:translate-y-0" />
+          </span>
+        ))}
       </div>
     </button>
   );
