@@ -26,9 +26,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const { toast } = useToast();
 
   useEffect(() => {
+    // Set up listener FIRST to catch auth events from OAuth redirects
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setSession(session);
-      setLoading(false);
+      // Use setTimeout to avoid potential deadlocks with Supabase internals
+      setTimeout(() => {
+        setSession(session);
+        setLoading(false);
+      }, 0);
 
       if (event === "SIGNED_IN" && session && !hasShownWelcome.current) {
         hasShownWelcome.current = true;
@@ -38,7 +42,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             title: `Welcome back${name ? `, ${name}` : ""}! 👋`,
             description: "Lemme take you back in...",
           });
-        }, 500);
+        }, 800);
       }
 
       if (event === "SIGNED_OUT") {
@@ -46,6 +50,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     });
 
+    // Then restore session from storage
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setLoading(false);
