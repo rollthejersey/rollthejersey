@@ -20,7 +20,7 @@ const MenuButton = ({ onClick, className = '' }: MenuButtonProps) => {
       <div className="w-7 h-7 flex items-center justify-center">
         {hovered ? (
           <DotLottieReact
-            src="https://lottie.host/bab025ed-b2a5-4aae-b2b1-29d788ac0b61/fB0zO69zjU.lottie"
+            src="https://lottie.host/96c90db3-c363-42d4-84a2-c27a703d3bca/U7iVLwDN9c.lottie"
             loop
             autoplay
             style={{ width: 32, height: 32 }}
