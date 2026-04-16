@@ -85,10 +85,11 @@ const Navbar = () => {
           <div className="flex items-center gap-4">
             <MenuButton onClick={() => setMobileOpen(true)} className="!p-0" />
             <Link to="/" className="flex items-center gap-3 shrink-0">
-            {logoUrl && (
-              <img src={logoUrl} alt="Logo" className="h-20 w-auto object-contain" />
-            )}
-          </Link>
+              {logoUrl && (
+                <img src={logoUrl} alt="Logo" className="h-20 w-auto object-contain" />
+              )}
+            </Link>
+          </div>
 
           <div className="flex flex-col items-center text-center absolute left-1/2 -translate-x-1/2">
             <span className="font-bold tracking-[0.2em] uppercase text-xl">{headerTitle}</span>
