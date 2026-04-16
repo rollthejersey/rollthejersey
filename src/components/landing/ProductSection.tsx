@@ -1,7 +1,6 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import ProductCard from "@/components/ProductCard";
 import SectionHeader from "./SectionHeader";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface Product {
   id: string;
