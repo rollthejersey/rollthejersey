@@ -21,26 +21,31 @@ export const useOrders = () => {
   });
 
   const createOrder = useMutation({
-    mutationFn: async ({ total, shippingAddress, items }: {
-      total: number;
+    mutationFn: async ({ shippingAddress, items, paymentMethod }: {
       shippingAddress: Record<string, string>;
-      items: { product_id: string; variant_id?: string; quantity: number; unit_price: number }[];
+      items: { product_id: string; variant_id?: string | null; quantity: number }[];
+      paymentMethod?: string;
     }) => {
       if (!user) throw new Error("Must be logged in");
-      const { data: order, error: oErr } = await supabase
-        .from("orders")
-        .insert({ user_id: user.id, total, shipping_address: shippingAddress })
-        .select()
-        .single();
-      if (oErr) throw oErr;
 
-      const orderItems = items.map((i) => ({ order_id: order.id, ...i }));
-      const { error: iErr } = await supabase.from("order_items").insert(orderItems);
-      if (iErr) throw iErr;
+      // Use server-side RPC that validates prices from the database
+      const { data, error } = await supabase.rpc("create_order", {
+        _items: items.map(i => ({
+          product_id: i.product_id,
+          variant_id: i.variant_id || null,
+          quantity: i.quantity,
+        })),
+        _shipping_address: shippingAddress,
+        _payment_method: paymentMethod || "cod",
+      });
 
-      return order;
+      if (error) throw error;
+      return data as { order_id: string; total: number; subtotal: number; shipping: number };
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["orders"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["orders"] });
+      qc.invalidateQueries({ queryKey: ["cart"] });
+    },
   });
 
   return { orders, isLoading, createOrder };
