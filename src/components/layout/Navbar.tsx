@@ -95,42 +95,42 @@ const Navbar = () => {
           </div>
 
           <div className="flex items-center gap-8 shrink-0">
-            <button onClick={() => setSearchOpen(true)} className="flex flex-col items-center gap-1" aria-label="Search">
-              <Search className="h-6 w-6" />
-              <span className="tracking-wide text-sm">Search</span>
+            <button onClick={() => setSearchOpen(true)} className="flex flex-col items-center gap-1 group relative overflow-hidden px-3 py-2 before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]" aria-label="Search">
+              <Search className="h-6 w-6 relative z-10" />
+              <span className="tracking-wide text-sm relative z-10">Search</span>
             </button>
-            <Link to="/pages/support" className="flex flex-col items-center gap-1">
-              <Headphones className="h-6 w-6" />
-              <span className="tracking-wide text-sm">Support</span>
+            <Link to="/pages/support" className="flex flex-col items-center gap-1 group relative overflow-hidden px-3 py-2 before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]">
+              <Headphones className="h-6 w-6 relative z-10" />
+              <span className="tracking-wide text-sm relative z-10">Support</span>
             </Link>
-            <Link to={user ? "/account/profile" : "/auth"} className="flex flex-col items-center gap-1" aria-label="Account">
+            <Link to={user ? "/account/profile" : "/auth"} className="flex flex-col items-center gap-1 group relative overflow-hidden px-3 py-2 before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]" aria-label="Account">
               {user && avatarUrl ? (
                 <>
-                  <Avatar className="h-6 w-6">
+                  <Avatar className="h-6 w-6 relative z-10">
                     <AvatarImage src={avatarUrl} alt="Profile" />
                     <AvatarFallback className="text-[9px]">{initials}</AvatarFallback>
                   </Avatar>
-                  <span className="tracking-wide text-sm">Account</span>
+                  <span className="tracking-wide text-sm relative z-10">Account</span>
                 </>
               ) : (
                 <>
-                  <User className="h-6 w-6" />
-                  <span className="text-[11px] tracking-wide">Login</span>
+                  <User className="h-6 w-6 relative z-10" />
+                  <span className="text-[11px] tracking-wide relative z-10">Login</span>
                 </>
               )}
             </Link>
-            <button className="relative flex flex-col items-center gap-1" onClick={() => setCartOpen(true)} aria-label="Cart">
-              <ShoppingBag className="h-6 w-6" />
+            <button className="relative flex flex-col items-center gap-1 group overflow-hidden px-3 py-2 before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]" onClick={() => setCartOpen(true)} aria-label="Cart">
+              <ShoppingBag className="h-6 w-6 relative z-10" />
               {cartCount > 0 && (
-                <span className="absolute -top-1.5 right-0 flex h-4 w-4 items-center justify-center bg-foreground text-background text-[10px] font-medium rounded-full">
+                <span className="absolute -top-1.5 right-0 flex h-4 w-4 items-center justify-center bg-foreground text-background text-[10px] font-medium rounded-full z-20">
                   {cartCount}
                 </span>
               )}
-              <span className="tracking-wide text-sm">Bag</span>
+              <span className="tracking-wide text-sm relative z-10">Bag</span>
             </button>
-            <Link to={user ? "/account/wishlist" : "/auth"} className="flex flex-col items-center gap-1" aria-label="Wishlist">
-              <Heart className="h-6 w-6" />
-              <span className="tracking-wide text-sm">Wishlist</span>
+            <Link to={user ? "/account/wishlist" : "/auth"} className="flex flex-col items-center gap-1 group relative overflow-hidden px-3 py-2 before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]" aria-label="Wishlist">
+              <Heart className="h-6 w-6 relative z-10" />
+              <span className="tracking-wide text-sm relative z-10">Wishlist</span>
             </Link>
           </div>
         </div>
