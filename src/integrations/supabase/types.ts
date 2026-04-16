@@ -983,7 +983,27 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_reviews: {
+        Row: {
+          body: string | null
+          created_at: string | null
+          id: string | null
+          product_id: string | null
+          rating: number | null
+          reviewer_name: string | null
+          title: string | null
+          updated_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       has_role: {
@@ -992,6 +1012,18 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      validate_coupon: {
+        Args: { _code: string; _order_total: number }
+        Returns: {
+          code: string
+          id: string
+          is_valid: boolean
+          message: string
+          min_order: number
+          type: string
+          value: number
+        }[]
       }
     }
     Enums: {
