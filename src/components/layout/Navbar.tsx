@@ -82,7 +82,9 @@ const Navbar = () => {
 
       <nav className="hidden lg:block sticky top-0 z-50 w-full bg-background border-b border-border transition-all duration-200">
         <div className="w-full flex items-center justify-between h-24 px-14 border-b border-border/50">
-          <Link to="/" className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-4">
+            <MenuButton onClick={() => setMobileOpen(true)} className="!p-0" />
+            <Link to="/" className="flex items-center gap-3 shrink-0">
             {logoUrl && (
               <img src={logoUrl} alt="Logo" className="h-20 w-auto object-contain" />
             )}
