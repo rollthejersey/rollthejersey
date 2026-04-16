@@ -121,7 +121,7 @@ const Navbar = () => {
                 </>
               )}
             </Link>
-            <button className="relative flex flex-col items-center gap-1 group overflow-hidden px-3 py-2 before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]" onClick={() => setCartOpen(true)} aria-label="Cart">
+            <button className="relative flex flex-col items-center gap-1 group overflow-hidden px-3 py-2 before:absolute before:inset-0 before:bg-secondary before:origin-center before:scale-0 before:rounded-full hover:before:scale-150 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]" onClick={() => setCartOpen(true)} aria-label="Cart">
               <ShoppingBag className="h-6 w-6 relative z-10" />
               {cartCount > 0 && (
                 <span className="absolute -top-1.5 right-0 flex h-4 w-4 items-center justify-center bg-foreground text-background text-[10px] font-medium rounded-full z-20">
@@ -130,7 +130,7 @@ const Navbar = () => {
               )}
               <span className="tracking-wide text-sm relative z-10">Bag</span>
             </button>
-            <Link to={user ? "/account/wishlist" : "/auth"} className="flex flex-col items-center gap-1 group relative overflow-hidden px-3 py-2 before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]" aria-label="Wishlist">
+            <Link to={user ? "/account/wishlist" : "/auth"} className="flex flex-col items-center gap-1 group relative overflow-hidden px-3 py-2 before:absolute before:inset-0 before:bg-secondary before:origin-center before:scale-0 before:rounded-full hover:before:scale-150 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]" aria-label="Wishlist">
               <Heart className="h-6 w-6 relative z-10" />
               <span className="tracking-wide text-sm relative z-10">Wishlist</span>
             </Link>

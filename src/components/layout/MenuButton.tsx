@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState } from 'react';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
 interface MenuButtonProps {
@@ -15,9 +15,9 @@ const MenuButton = ({ onClick, className = '' }: MenuButtonProps) => {
       aria-label="Menu"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`p-2 -ml-2 relative overflow-hidden before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)] transition-colors ${className}`}
+      className={`p-2 -ml-2 transition-colors ${className}`}
     >
-      <div className="relative z-10 w-6 h-6 flex items-center justify-center">
+      <div className="w-6 h-6 flex items-center justify-center">
         {hovered ? (
           <DotLottieReact
             src="https://lottie.host/bab025ed-b2a5-4aae-b2b1-29d788ac0b61/fB0zO69zjU.lottie"
