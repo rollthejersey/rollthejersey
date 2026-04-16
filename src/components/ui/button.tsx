@@ -5,11 +5,11 @@ import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-[clamp(0.75rem,1.4vw,1rem)] font-normal ring-offset-background transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.97] hover:scale-[1.02]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-[clamp(0.75rem,1.4vw,1rem)] font-normal ring-offset-background transition-all duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.97]",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 rounded-none uppercase tracking-widest font-normal",
+        default: "bg-primary text-primary-foreground hover:bg-secondary hover:text-secondary-foreground rounded-none uppercase tracking-widest font-normal",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-md",
         outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-md",
