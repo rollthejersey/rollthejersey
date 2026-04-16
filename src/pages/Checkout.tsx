@@ -72,8 +72,7 @@ const Checkout = () => {
     }
     setLoading(true);
     try {
-      const order = await createOrder.mutateAsync({
-        total,
+      const result = await createOrder.mutateAsync({
         shippingAddress: {
           line1: form.line1,
           line2: form.line2,
@@ -87,13 +86,11 @@ const Checkout = () => {
         },
         items: cartItems.map((i) => ({
           product_id: i.product_id,
-          variant_id: i.variant_id ?? undefined,
+          variant_id: i.variant_id ?? null,
           quantity: i.quantity,
-          unit_price: i.product?.price ?? 0,
         })),
       });
-      supabase.functions.invoke("notify-order", { body: { order_id: order.id } }).catch(console.error);
-      await clearCart();
+      supabase.functions.invoke("notify-order", { body: { order_id: result.order_id } }).catch(console.error);
       toast({ title: "Order placed!", description: "Your order has been placed. We will contact you within 24 hours." });
       navigate("/account/orders");
     } catch (err: any) {
