@@ -43,7 +43,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
           ))}
           {isAdmin && (
             <Link
-              to="/admin"
+              to="/rtj-admin"
               className="whitespace-nowrap text-sm py-3 border-b-2 border-transparent font-medium text-primary hover:text-primary/80"
             >
               Admin Dashboard

@@ -340,7 +340,7 @@ const AdminLandingPage = () => {
             <AccordionItem value="leagues" className="border border-border px-4">
               <AccordionTrigger className="text-sm font-medium">League Categories</AccordionTrigger>
               <AccordionContent className="space-y-4 pt-2">
-                <p className="text-sm text-muted-foreground">Leagues are managed from the <Link to="/admin/leagues" className="underline font-medium text-foreground">Leagues page</Link>. Changes there automatically update this section.</p>
+                <p className="text-sm text-muted-foreground">Leagues are managed from the <Link to="/rtj-admin/leagues" className="underline font-medium text-foreground">Leagues page</Link>. Changes there automatically update this section.</p>
                 {dbLeagues.length === 0 && <p className="text-sm text-muted-foreground">No active leagues yet.</p>}
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
                   {dbLeagues.map((l) => (

@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import AdminRoute from "@/components/auth/AdminRoute";
 import MainLayout from "@/components/layout/MainLayout";
 import PageLoadingOverlay from "@/components/layout/PageLoadingOverlay";
 
@@ -79,31 +80,30 @@ const App = () => (
             <Route path="/account/wishlist" element={<MainLayout><ProtectedRoute><Wishlist /></ProtectedRoute></MainLayout>} />
             <Route path="/account/addresses" element={<MainLayout><ProtectedRoute><Addresses /></ProtectedRoute></MainLayout>} />
 
-            {/* Admin (protected) */}
-            <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
-            <Route path="/admin/products" element={<ProtectedRoute><AdminProducts /></ProtectedRoute>} />
-            <Route path="/admin/orders" element={<ProtectedRoute><AdminOrders /></ProtectedRoute>} />
-            <Route path="/admin/categories" element={<ProtectedRoute><AdminCategories /></ProtectedRoute>} />
-            <Route path="/admin/customers" element={<ProtectedRoute><AdminCustomers /></ProtectedRoute>} />
-            <Route path="/admin/brands" element={<ProtectedRoute><AdminBrands /></ProtectedRoute>} />
-            <Route path="/admin/leagues" element={<ProtectedRoute><AdminLeagues /></ProtectedRoute>} />
-            <Route path="/admin/teams" element={<ProtectedRoute><AdminTeams /></ProtectedRoute>} />
-            <Route path="/admin/countries" element={<ProtectedRoute><AdminCountries /></ProtectedRoute>} />
-            <Route path="/admin/reviews" element={<ProtectedRoute><AdminReviews /></ProtectedRoute>} />
-            <Route path="/admin/blog" element={<ProtectedRoute><AdminBlog /></ProtectedRoute>} />
-            <Route path="/admin/coupons" element={<ProtectedRoute><AdminCoupons /></ProtectedRoute>} />
-            <Route path="/admin/landing-page" element={<ProtectedRoute><AdminLandingPage /></ProtectedRoute>} />
-            <Route path="/admin/navigation" element={<ProtectedRoute><AdminNavigation /></ProtectedRoute>} />
-            <Route path="/admin/footer" element={<ProtectedRoute><AdminFooter /></ProtectedRoute>} />
-            <Route path="/admin/pages" element={<ProtectedRoute><AdminPages /></ProtectedRoute>} />
-            <Route path="/admin/media" element={<ProtectedRoute><AdminMedia /></ProtectedRoute>} />
-            <Route path="/admin/filters" element={<ProtectedRoute><AdminFilters /></ProtectedRoute>} />
-            
-            <Route path="/admin/bot" element={<ProtectedRoute><AdminBot /></ProtectedRoute>} />
-            <Route path="/admin/notices" element={<ProtectedRoute><AdminNotices /></ProtectedRoute>} />
-            <Route path="/admin/social-links" element={<ProtectedRoute><AdminSocialLinks /></ProtectedRoute>} />
-            <Route path="/admin/seo" element={<ProtectedRoute><AdminSEO /></ProtectedRoute>} />
-            <Route path="/admin/products/:id" element={<ProtectedRoute><AdminProductEdit /></ProtectedRoute>} />
+            {/* Admin (admin role required) — URL: /rtj-admin */}
+            <Route path="/rtj-admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+            <Route path="/rtj-admin/products" element={<AdminRoute><AdminProducts /></AdminRoute>} />
+            <Route path="/rtj-admin/products/:id" element={<AdminRoute><AdminProductEdit /></AdminRoute>} />
+            <Route path="/rtj-admin/orders" element={<AdminRoute><AdminOrders /></AdminRoute>} />
+            <Route path="/rtj-admin/categories" element={<AdminRoute><AdminCategories /></AdminRoute>} />
+            <Route path="/rtj-admin/customers" element={<AdminRoute><AdminCustomers /></AdminRoute>} />
+            <Route path="/rtj-admin/brands" element={<AdminRoute><AdminBrands /></AdminRoute>} />
+            <Route path="/rtj-admin/leagues" element={<AdminRoute><AdminLeagues /></AdminRoute>} />
+            <Route path="/rtj-admin/teams" element={<AdminRoute><AdminTeams /></AdminRoute>} />
+            <Route path="/rtj-admin/countries" element={<AdminRoute><AdminCountries /></AdminRoute>} />
+            <Route path="/rtj-admin/reviews" element={<AdminRoute><AdminReviews /></AdminRoute>} />
+            <Route path="/rtj-admin/blog" element={<AdminRoute><AdminBlog /></AdminRoute>} />
+            <Route path="/rtj-admin/coupons" element={<AdminRoute><AdminCoupons /></AdminRoute>} />
+            <Route path="/rtj-admin/landing-page" element={<AdminRoute><AdminLandingPage /></AdminRoute>} />
+            <Route path="/rtj-admin/navigation" element={<AdminRoute><AdminNavigation /></AdminRoute>} />
+            <Route path="/rtj-admin/footer" element={<AdminRoute><AdminFooter /></AdminRoute>} />
+            <Route path="/rtj-admin/pages" element={<AdminRoute><AdminPages /></AdminRoute>} />
+            <Route path="/rtj-admin/media" element={<AdminRoute><AdminMedia /></AdminRoute>} />
+            <Route path="/rtj-admin/filters" element={<AdminRoute><AdminFilters /></AdminRoute>} />
+            <Route path="/rtj-admin/seo" element={<AdminRoute><AdminSEO /></AdminRoute>} />
+            <Route path="/rtj-admin/bot" element={<AdminRoute><AdminBot /></AdminRoute>} />
+            <Route path="/rtj-admin/notices" element={<AdminRoute><AdminNotices /></AdminRoute>} />
+            <Route path="/rtj-admin/social-links" element={<AdminRoute><AdminSocialLinks /></AdminRoute>} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>

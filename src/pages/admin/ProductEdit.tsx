@@ -202,13 +202,13 @@ const ProductEdit = () => {
     toast({ title: isNew ? "Product created!" : "Product updated!" });
     qc.invalidateQueries({ queryKey: ["admin-products"] });
     qc.invalidateQueries({ queryKey: ["admin-product", id] });
-    navigate("/admin/products");
+    navigate("/rtj-admin/products");
   };
 
   return (
     <AdminLayout>
       <div className="max-w-3xl">
-        <Button variant="ghost" onClick={() => navigate("/admin/products")} className="mb-4">
+        <Button variant="ghost" onClick={() => navigate("/rtj-admin/products")} className="mb-4">
           <ArrowLeft className="h-4 w-4 mr-2" />{isNew ? "Back to Products" : "Back"}
         </Button>
 
@@ -367,7 +367,7 @@ const ProductEdit = () => {
             <Button onClick={handleSave} disabled={saving} className="min-w-[120px]">
               {saving ? "Saving..." : isNew ? "Create Product" : "Save Changes"}
             </Button>
-            <Button variant="outline" onClick={() => navigate("/admin/products")}>Cancel</Button>
+            <Button variant="outline" onClick={() => navigate("/rtj-admin/products")}>Cancel</Button>
           </div>
         </div>
       </div>

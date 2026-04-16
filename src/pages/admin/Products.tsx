@@ -317,7 +317,7 @@ const AdminProducts = () => {
             <div className="flex items-center justify-between">
               <span className="font-medium text-sm truncate mr-2">{p.name}</span>
               <div className="flex items-center gap-2 shrink-0">
-                <button onClick={() => navigate(`/admin/products/${p.id}`)}><Pencil className="h-4 w-4" /></button>
+                <button onClick={() => navigate(`/rtj-admin/products/${p.id}`)}><Pencil className="h-4 w-4" /></button>
                 <button onClick={() => handleDelete(p.id)}><Trash2 className="h-4 w-4 text-destructive" /></button>
               </div>
             </div>
@@ -362,7 +362,7 @@ const AdminProducts = () => {
                   <Switch checked={p.is_active} onCheckedChange={() => toggleActive(p.id, p.is_active)} />
                 </td>
                 <td className="p-3 text-right space-x-2">
-                  <button onClick={() => navigate(`/admin/products/${p.id}`)}><Pencil className="h-4 w-4 inline" /></button>
+                  <button onClick={() => navigate(`/rtj-admin/products/${p.id}`)}><Pencil className="h-4 w-4 inline" /></button>
                   <button onClick={() => handleDelete(p.id)}><Trash2 className="h-4 w-4 inline text-destructive" /></button>
                 </td>
               </tr>
