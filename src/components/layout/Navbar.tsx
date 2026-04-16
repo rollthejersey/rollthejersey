@@ -91,9 +91,9 @@ const Navbar = () => {
             </Link>
           </div>
 
-          <div className="flex flex-col items-center text-center absolute left-1/2 -translate-x-1/2">
-            <span className="font-bold tracking-[0.2em] uppercase text-xl">{headerTitle}</span>
-            <span className="text-muted-foreground tracking-wide uppercase text-sm">{headerSubtitle}</span>
+          <div className="flex flex-col items-center text-center absolute left-1/2 -translate-x-1/2 max-w-[40%] pointer-events-none">
+            <span className="font-bold tracking-[0.2em] uppercase text-xl whitespace-nowrap">{headerTitle}</span>
+            <span className="text-muted-foreground tracking-wide uppercase text-sm whitespace-nowrap truncate max-w-full">{headerSubtitle}</span>
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
