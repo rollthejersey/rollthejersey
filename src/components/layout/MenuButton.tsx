@@ -2,23 +2,18 @@ import React from 'react';
 
 const MenuButton = ({ onClick, className = '' }: { onClick: () => void; className?: string }) => {
   return (
-    <button 
-      onClick={onClick} 
+    <button
+      onClick={onClick}
       aria-label="Menu"
       className={`group p-2 -ml-2 ${className}`}
     >
-      <div className="w-5 h-5 lg:w-7 lg:h-7 flex flex-col items-center justify-center gap-[5px] lg:gap-[6px]">
-        {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            className="relative block w-[5px] h-[5px] lg:w-[6px] lg:h-[6px] overflow-hidden"
-          >
-            {/* Default foreground box */}
-            <span className="absolute inset-0 bg-foreground transition-transform duration-300 ease-smooth group-hover:-translate-y-full" />
-            {/* Secondary color slides up on hover */}
-            <span className="absolute inset-0 bg-secondary translate-y-full transition-transform duration-300 ease-smooth group-hover:translate-y-0" />
-          </span>
-        ))}
+      <div className="relative w-6 h-6 lg:w-7 lg:h-7 flex flex-col items-start justify-center gap-[5px]">
+        {/* Top bar: full width, shrinks on hover */}
+        <span className="block h-[2px] bg-foreground w-full origin-left transition-all duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)] group-hover:w-[60%] group-hover:bg-secondary-foreground" />
+        {/* Middle bar: medium width, expands on hover */}
+        <span className="block h-[2px] bg-foreground w-[70%] transition-all duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)] delay-[40ms] group-hover:w-full group-hover:bg-secondary-foreground" />
+        {/* Bottom bar: short, expands on hover */}
+        <span className="block h-[2px] bg-foreground w-[40%] transition-all duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)] delay-[80ms] group-hover:w-[80%] group-hover:bg-secondary-foreground" />
       </div>
     </button>
   );
