@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
-import { Search, User, Heart, ShoppingBag, Menu, Headphones } from "lucide-react";
+import { Search, User, Heart, ShoppingBag, Headphones } from "lucide-react";
 import { useCategories } from "@/hooks/useProducts";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
 import { useProfile } from "@/hooks/useProfile";
 import { useState } from "react";
 import MobileMenu from "./MobileMenu";
+import MenuButton from "./MenuButton";
 import CartDrawer from "./CartDrawer";
 import SearchPopup from "@/components/SearchPopup";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
@@ -42,9 +43,7 @@ const Navbar = () => {
       <nav className="lg:hidden sticky top-0 z-50 w-full bg-background border-b border-border transition-all duration-200">
         <div className="w-full flex items-center justify-between h-16 px-6">
           <div className="flex items-center gap-3">
-            <button className="p-2 -ml-2" onClick={() => setMobileOpen(true)} aria-label="Menu">
-              <Menu className="h-4 w-4" />
-            </button>
+            <MenuButton onClick={() => setMobileOpen(true)} />
             <Link to="/" className="flex items-center gap-2">
               {logoUrl && (
                 <img src={logoUrl} alt="Logo" className="h-12 w-auto object-contain" />
