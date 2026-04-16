@@ -10,13 +10,13 @@ interface MobileMenuProps {
 }
 
 const menuItemBase =
-  "group relative overflow-hidden block w-full text-left uppercase tracking-widest text-xs font-normal px-4 py-2.5 border border-muted bg-secondary text-secondary-foreground active:scale-[0.97] transition-transform";
+  "group relative overflow-hidden block w-full text-left uppercase tracking-widest text-xs font-normal px-4 py-2.5 border-2 border-muted bg-background text-foreground active:scale-[0.97] transition-transform";
 
 const menuItemOverlay =
-  "absolute inset-0 bg-foreground origin-left scale-x-0 group-hover:scale-x-100 group-active:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)]";
+  "absolute inset-0 bg-secondary origin-left scale-x-0 group-hover:scale-x-100 group-active:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)]";
 
 const menuItemText =
-  "relative z-10 inline-block transition-colors duration-300 group-hover:text-background group-active:text-background";
+  "relative z-10 inline-block transition-colors duration-300 group-hover:text-secondary-foreground group-active:text-secondary-foreground";
 
 const MobileMenu = ({ open, onClose, categories }: MobileMenuProps) => {
   const { user, signOut } = useAuth();
@@ -65,7 +65,7 @@ const MobileMenu = ({ open, onClose, categories }: MobileMenuProps) => {
                   className={cn(menuItemBase, "text-destructive")}
                 >
                   <span className={menuItemOverlay} />
-                  <span className={cn(menuItemText, "text-destructive group-hover:text-background group-active:text-background")}>
+                  <span className={cn(menuItemText, "text-destructive group-hover:text-secondary-foreground group-active:text-secondary-foreground")}>
                     Sign Out
                   </span>
                 </button>
