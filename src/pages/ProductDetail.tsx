@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import ImageMagnifier from "@/components/ImageMagnifier";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
 import { useSwipe } from "@/hooks/useSwipe";
+import RelatedProducts from "@/components/RelatedProducts";
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -241,6 +242,12 @@ const ProductDetail = () => {
           </Accordion>
         </div>
       </div>
+
+      <RelatedProducts
+        categoryId={product.category_id ?? null}
+        excludeId={product.id}
+        categoryName={product.category?.name}
+      />
     </div>
   );
 };
