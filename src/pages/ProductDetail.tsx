@@ -188,12 +188,12 @@ const ProductDetail = () => {
                     key={v.id}
                     onClick={() => handleVariantSelect(v.id)}
                     disabled={v.stock <= 0}
-                    className={`px-4 py-2 border text-sm transition-all duration-300 ${
+                    className={`px-4 py-2 border text-sm transition-all duration-300 relative overflow-hidden ${
                       v.id === selectedVariantId
-                        ? "border-foreground bg-foreground text-background"
+                        ? "border-muted bg-secondary text-secondary-foreground"
                         : v.stock <= 0
-                        ? "border-border text-muted-foreground opacity-50 cursor-not-allowed line-through"
-                        : "border-border hover:border-foreground"
+                        ? "border-muted text-muted-foreground opacity-50 cursor-not-allowed line-through"
+                        : "border-muted bg-background before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]"
                     }`}
                   >
                     {v.name}

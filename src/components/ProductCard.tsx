@@ -153,14 +153,14 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
           <button
             onClick={handleAddToCart}
             disabled={outOfStock}
-            className="flex-1 bg-secondary text-secondary-foreground text-[10px] md:text-sm uppercase tracking-wider py-2 md:py-2.5 active:scale-[0.97] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed font-thin relative overflow-hidden before:absolute before:inset-0 before:bg-foreground before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)] hover:text-background"
+            className="flex-1 bg-secondary text-secondary-foreground border border-muted text-[10px] md:text-sm uppercase tracking-wider py-2 md:py-2.5 active:scale-[0.97] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed font-thin relative overflow-hidden before:absolute before:inset-0 before:bg-background before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]"
           >
             <span className="relative z-10">Add to Bag</span>
           </button>
           <button
             onClick={handleBuyNow}
             disabled={outOfStock}
-            className="flex-1 border border-foreground text-foreground text-[10px] md:text-sm uppercase tracking-wider py-2 md:py-2.5 active:scale-[0.97] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed font-thin relative overflow-hidden before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]"
+            className="flex-1 bg-background text-foreground border border-muted text-[10px] md:text-sm uppercase tracking-wider py-2 md:py-2.5 active:scale-[0.97] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed font-thin relative overflow-hidden before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]"
           >
             <span className="relative z-10">Buy Now</span>
           </button>
