@@ -1,13 +1,66 @@
 import { Link } from "react-router-dom";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface SectionHeaderProps {
   label?: string;
   title: string;
   viewAllLink?: string;
   center?: boolean;
+  showArrows?: boolean;
+  canPrev?: boolean;
+  canNext?: boolean;
+  onPrev?: () => void;
+  onNext?: () => void;
 }
 
-const SectionHeader = ({ label, title, viewAllLink, center }: SectionHeaderProps) => (
+const ArrowButton = ({
+  direction,
+  active,
+  onClick,
+}: {
+  direction: "left" | "right";
+  active: boolean;
+  onClick?: () => void;
+}) => {
+  const Icon = direction === "left" ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      onClick={active ? onClick : undefined}
+      aria-label={direction === "left" ? "Previous" : "Next"}
+      aria-disabled={!active}
+      className={`hidden md:flex relative items-center justify-center w-10 h-10 rounded-full border-2 border-muted overflow-hidden transition-all duration-300 group/btn ${
+        active
+          ? "bg-secondary text-secondary-foreground hover:scale-110 cursor-pointer"
+          : "bg-background text-foreground cursor-default"
+      }`}
+    >
+      {active && (
+        <span className="absolute inset-0 rounded-full bg-background scale-0 group-hover/btn:scale-100 transition-transform duration-500 ease-out" />
+      )}
+      <Icon
+        className={`h-5 w-5 relative z-10 transition-transform duration-300 ${
+          active
+            ? direction === "left"
+              ? "group-hover/btn:-translate-x-0.5 group-hover/btn:text-foreground"
+              : "group-hover/btn:translate-x-0.5 group-hover/btn:text-foreground"
+            : ""
+        }`}
+      />
+    </button>
+  );
+};
+
+const SectionHeader = ({
+  label,
+  title,
+  viewAllLink,
+  center,
+  showArrows,
+  canPrev,
+  canNext,
+  onPrev,
+  onNext,
+}: SectionHeaderProps) => (
   <div
     className={`relative mb-8 md:mb-10 bg-secondary w-screen left-1/2 -translate-x-1/2 ${
       center
@@ -23,13 +76,23 @@ const SectionHeader = ({ label, title, viewAllLink, center }: SectionHeaderProps
       )}
       <h2 className="text-2xl font-normal">{title}</h2>
     </div>
-    {viewAllLink && !center && (
-      <Link
-        to={viewAllLink}
-        className="hidden sm:inline-block uppercase tracking-[0.2em] border-b border-foreground pb-1 hover:text-muted-foreground transition-colors font-normal text-sm"
-      >
-        View All
-      </Link>
+    {!center && (showArrows || viewAllLink) && (
+      <div className="flex items-center gap-3">
+        {showArrows && (
+          <div className="flex items-center gap-2">
+            <ArrowButton direction="left" active={!!canPrev} onClick={onPrev} />
+            <ArrowButton direction="right" active={!!canNext} onClick={onNext} />
+          </div>
+        )}
+        {viewAllLink && (
+          <Link
+            to={viewAllLink}
+            className="hidden sm:inline-block uppercase tracking-[0.2em] border-b border-foreground pb-1 hover:text-muted-foreground transition-colors font-normal text-sm"
+          >
+            View All
+          </Link>
+        )}
+      </div>
     )}
   </div>
 );
