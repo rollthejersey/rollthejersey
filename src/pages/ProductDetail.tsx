@@ -196,7 +196,7 @@ const ProductDetail = () => {
                         : "border-muted bg-background before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]"
                     }`}
                   >
-                    {v.name}
+                    <span className="relative z-10">{v.name}</span>
                   </button>
                 ))}
               </div>
@@ -217,7 +217,7 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          <Button onClick={handleAddToCart} className="w-full" size="lg" arrow disabled={displayStock <= 0}>
+          <Button onClick={handleAddToCart} className="w-full bg-secondary text-secondary-foreground border border-muted before:bg-background" size="lg" arrow disabled={displayStock <= 0}>
             {displayStock <= 0 ? "Out of Stock" : "Add to Bag"}
           </Button>
 
