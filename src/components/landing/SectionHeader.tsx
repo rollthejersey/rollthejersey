@@ -8,12 +8,18 @@ interface SectionHeaderProps {
 }
 
 const SectionHeader = ({ label, title, viewAllLink, center }: SectionHeaderProps) => (
-  <div className={`flex items-end justify-between mb-8 md:mb-10 ${center ? "flex-col items-center text-center" : ""}`}>
+  <div
+    className={`relative mb-8 md:mb-10 bg-secondary ${
+      center ? "flex flex-col items-center text-center px-4 py-3" : "flex items-center justify-between px-4 py-3"
+    }`}
+  >
     <div className={center ? "text-center" : ""}>
       {label && (
-        <p className="uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal text-[clamp(0.7rem,1.2vw,1rem)]">{label}</p>
+        <p className="uppercase tracking-[0.3em] text-muted-foreground mb-1 font-normal text-[clamp(0.7rem,1.2vw,1rem)]">
+          {label}
+        </p>
       )}
-      <h2 className="text-2xl inline-block"><span className="bg-secondary px-3 py-1 -mx-3">{title}</span></h2>
+      <h2 className="text-2xl font-normal">{title}</h2>
     </div>
     {viewAllLink && !center && (
       <Link
