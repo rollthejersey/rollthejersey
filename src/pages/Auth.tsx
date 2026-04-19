@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,9 @@ import { useEffect } from "react";
 import { Separator } from "@/components/ui/separator";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
 import { cr7Base64, lh44Base64, logoBase64 } from "@/assets/authImages";
+import HCaptcha from "@hcaptcha/react-hcaptcha";
+
+const HCAPTCHA_SITE_KEY = import.meta.env.VITE_HCAPTCHA_SITE_KEY || "10000000-ffff-ffff-ffff-000000000001";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -19,6 +22,8 @@ const Auth = () => {
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<HCaptcha | null>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -70,15 +75,23 @@ const Auth = () => {
         navigate("/");
       }
     } else {
+      if (!captchaToken) {
+        setLoading(false);
+        toast({ title: "Verification required", description: "Please complete the captcha.", variant: "destructive" });
+        return;
+      }
       const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           data: { full_name: fullName },
           emailRedirectTo: window.location.origin,
+          captchaToken,
         },
       });
       setLoading(false);
+      captchaRef.current?.resetCaptcha();
+      setCaptchaToken(null);
       if (error) {
         toast({ title: "Error", description: error.message, variant: "destructive" });
       } else {
@@ -154,6 +167,16 @@ const Auth = () => {
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
             <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+          </div>
+        )}
+        {!isLogin && !isForgot && (
+          <div className="flex justify-center">
+            <HCaptcha
+              ref={captchaRef}
+              sitekey={HCAPTCHA_SITE_KEY}
+              onVerify={(token) => setCaptchaToken(token)}
+              onExpire={() => setCaptchaToken(null)}
+            />
           </div>
         )}
         <Button type="submit" className="w-full" disabled={loading} arrow>
