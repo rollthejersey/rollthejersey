@@ -23,7 +23,7 @@ const PageLoadingOverlay = () => {
         setFadeOut(false);
       }, 200);
       return () => clearTimeout(hideTimer);
-    }, 500);
+    }, 450);
 
     return () => clearTimeout(timer);
   }, [location.pathname, location.search]);
