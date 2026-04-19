@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -10,44 +11,46 @@ import MainLayout from "@/components/layout/MainLayout";
 import PageLoadingOverlay from "@/components/layout/PageLoadingOverlay";
 
 import Index from "./pages/Index";
-import Auth from "./pages/Auth";
-import ResetPassword from "./pages/ResetPassword";
-import Category from "./pages/Category";
-import League from "./pages/League";
-import ProductDetail from "./pages/ProductDetail";
-import Cart from "./pages/Cart";
-import Checkout from "./pages/Checkout";
-import Profile from "./pages/account/Profile";
-import Orders from "./pages/account/Orders";
-import Wishlist from "./pages/account/Wishlist";
-import Addresses from "./pages/account/Addresses";
-import AdminDashboard from "./pages/admin/Dashboard";
-import AdminProducts from "./pages/admin/Products";
-import AdminOrders from "./pages/admin/Orders";
-import AdminCategories from "./pages/admin/Categories";
-import AdminCustomers from "./pages/admin/Customers";
-import AdminBrands from "./pages/admin/Brands";
-import AdminLeagues from "./pages/admin/Leagues";
-import AdminTeams from "./pages/admin/Teams";
-import AdminCountries from "./pages/admin/Countries";
-import AdminReviews from "./pages/admin/Reviews";
-import AdminBlog from "./pages/admin/Blog";
-import AdminCoupons from "./pages/admin/Coupons";
-import AdminLandingPage from "./pages/admin/LandingPage";
-import AdminNavigation from "./pages/admin/NavigationAdmin";
-import AdminFooter from "./pages/admin/FooterAdmin";
-import AdminPages from "./pages/admin/PagesAdmin";
-import AdminMedia from "./pages/admin/Media";
-import AdminFilters from "./pages/admin/FiltersAdmin";
-
-import AdminBot from "./pages/admin/BotAdmin";
-import AdminNotices from "./pages/admin/Notices";
-import AdminSocialLinks from "./pages/admin/SocialLinksAdmin";
-import AdminSEO from "./pages/admin/SEOAdmin";
-import AdminProductEdit from "./pages/admin/ProductEdit";
-import Shop from "./pages/Shop";
-import StaticPage from "./pages/StaticPage";
 import NotFound from "./pages/NotFound";
+
+// Lazy-load all non-critical routes for faster initial load
+const Auth = lazy(() => import("./pages/Auth"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Category = lazy(() => import("./pages/Category"));
+const League = lazy(() => import("./pages/League"));
+const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+const Cart = lazy(() => import("./pages/Cart"));
+const Checkout = lazy(() => import("./pages/Checkout"));
+const Profile = lazy(() => import("./pages/account/Profile"));
+const Orders = lazy(() => import("./pages/account/Orders"));
+const Wishlist = lazy(() => import("./pages/account/Wishlist"));
+const Addresses = lazy(() => import("./pages/account/Addresses"));
+const Shop = lazy(() => import("./pages/Shop"));
+const StaticPage = lazy(() => import("./pages/StaticPage"));
+
+const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
+const AdminProducts = lazy(() => import("./pages/admin/Products"));
+const AdminOrders = lazy(() => import("./pages/admin/Orders"));
+const AdminCategories = lazy(() => import("./pages/admin/Categories"));
+const AdminCustomers = lazy(() => import("./pages/admin/Customers"));
+const AdminBrands = lazy(() => import("./pages/admin/Brands"));
+const AdminLeagues = lazy(() => import("./pages/admin/Leagues"));
+const AdminTeams = lazy(() => import("./pages/admin/Teams"));
+const AdminCountries = lazy(() => import("./pages/admin/Countries"));
+const AdminReviews = lazy(() => import("./pages/admin/Reviews"));
+const AdminBlog = lazy(() => import("./pages/admin/Blog"));
+const AdminCoupons = lazy(() => import("./pages/admin/Coupons"));
+const AdminLandingPage = lazy(() => import("./pages/admin/LandingPage"));
+const AdminNavigation = lazy(() => import("./pages/admin/NavigationAdmin"));
+const AdminFooter = lazy(() => import("./pages/admin/FooterAdmin"));
+const AdminPages = lazy(() => import("./pages/admin/PagesAdmin"));
+const AdminMedia = lazy(() => import("./pages/admin/Media"));
+const AdminFilters = lazy(() => import("./pages/admin/FiltersAdmin"));
+const AdminBot = lazy(() => import("./pages/admin/BotAdmin"));
+const AdminNotices = lazy(() => import("./pages/admin/Notices"));
+const AdminSocialLinks = lazy(() => import("./pages/admin/SocialLinksAdmin"));
+const AdminSEO = lazy(() => import("./pages/admin/SEOAdmin"));
+const AdminProductEdit = lazy(() => import("./pages/admin/ProductEdit"));
 
 const queryClient = new QueryClient();
 
@@ -59,6 +62,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <PageLoadingOverlay />
+          <Suspense fallback={null}>
           <Routes>
             {/* Auth (no layout) */}
             <Route path="/auth" element={<Auth />} />
@@ -107,6 +111,7 @@ const App = () => (
 
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>
