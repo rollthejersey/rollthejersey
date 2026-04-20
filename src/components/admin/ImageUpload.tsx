@@ -18,6 +18,27 @@ type AspectMode = "free" | "square" | "rectangle";
 
 const SUPABASE_URL = "https://efubffrsnjeiqttqxlfd.supabase.co";
 
+/**
+ * Extract bucket + path from a Supabase public storage URL.
+ * Returns null if the URL isn't a Supabase storage URL we manage.
+ */
+function parseStoragePath(url: string): { bucket: string; path: string } | null {
+  if (!url || !url.startsWith(SUPABASE_URL)) return null;
+  const marker = "/storage/v1/object/public/";
+  const idx = url.indexOf(marker);
+  if (idx === -1) return null;
+  const rest = url.slice(idx + marker.length);
+  const slash = rest.indexOf("/");
+  if (slash === -1) return null;
+  return { bucket: rest.slice(0, slash), path: rest.slice(slash + 1) };
+}
+
+async function deleteFromStorage(url: string) {
+  const parsed = parseStoragePath(url);
+  if (!parsed) return;
+  await supabase.storage.from(parsed.bucket).remove([parsed.path]);
+}
+
 const createImage = (url: string): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
     const img = new window.Image();
@@ -100,10 +121,12 @@ const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploa
   const handleSaveCrop = async () => {
     if (!croppedAreaPixels || !cropSrc) return;
     setUploading(true);
+    const oldUrl = value;
     try {
       const croppedBlob = await getCroppedImg(cropSrc, croppedAreaPixels);
       const publicUrl = await uploadToSupabase(croppedBlob, bucket, folder);
       onChange(publicUrl);
+      if (oldUrl && oldUrl !== publicUrl) await deleteFromStorage(oldUrl);
       setCropOpen(false);
       setCropSrc("");
       setCropFile(null);
@@ -121,9 +144,11 @@ const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploa
   const handleSkipCrop = async () => {
     if (!cropFile) return;
     setUploading(true);
+    const oldUrl = value;
     try {
       const publicUrl = await uploadToSupabase(cropFile, bucket, folder);
       onChange(publicUrl);
+      if (oldUrl && oldUrl !== publicUrl) await deleteFromStorage(oldUrl);
       setCropOpen(false);
       setCropSrc("");
       setCropFile(null);
@@ -162,7 +187,7 @@ const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploa
             <Button type="button" variant="outline" size="icon" onClick={openCropExisting} title="Crop" aria-label="Crop image">
               <Crop className="h-4 w-4" />
             </Button>
-            <Button type="button" variant="outline" size="icon" onClick={() => onChange("")} title="Remove image" aria-label="Remove image">
+            <Button type="button" variant="outline" size="icon" onClick={async () => { const old = value; onChange(""); await deleteFromStorage(old); }} title="Remove image" aria-label="Remove image">
               <X className="h-4 w-4" />
             </Button>
           </>
