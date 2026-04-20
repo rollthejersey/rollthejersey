@@ -52,7 +52,17 @@ const AdminSocialLinks = lazy(() => import("./pages/admin/SocialLinksAdmin"));
 const AdminSEO = lazy(() => import("./pages/admin/SEOAdmin"));
 const AdminProductEdit = lazy(() => import("./pages/admin/ProductEdit"));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 min — cached data shows instantly on revisit
+      gcTime: 30 * 60 * 1000,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      retry: 1,
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
