@@ -10,9 +10,10 @@ import { useEffect } from "react";
 import { Separator } from "@/components/ui/separator";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
 import { cr7Base64, lh44Base64, logoBase64 } from "@/assets/authImages";
-import HCaptcha from "@hcaptcha/react-hcaptcha";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
-const HCAPTCHA_SITE_KEY = import.meta.env.VITE_HCAPTCHA_SITE_KEY || "10000000-ffff-ffff-ffff-000000000001";
+// Cloudflare Turnstile site key. Falls back to Cloudflare's always-passing test key in dev.
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -23,7 +24,7 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const captchaRef = useRef<HCaptcha | null>(null);
+  const captchaRef = useRef<TurnstileInstance | null>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
   const { user } = useAuth();
