@@ -1,9 +1,10 @@
 import { useEffect, useState, useRef } from "react";
 import { useLocation } from "react-router-dom";
+import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 
 /**
- * Lightweight top progress bar shown only when navigation actually takes a moment.
- * No artificial delay, no heavy Lottie — pages render as soon as their JS chunk is ready.
+ * Lottie loading overlay with blurred backdrop shown during page transitions.
+ * Only appears if navigation takes longer than 120ms (avoids flicker on fast navs).
  */
 const PageLoadingOverlay = () => {
   const location = useLocation();
@@ -17,9 +18,13 @@ const PageLoadingOverlay = () => {
     if (newPath === prevPath.current) return;
     prevPath.current = newPath;
 
-    // Only show the bar if the new page hasn't rendered within 150ms (avoids flicker on fast navs)
-    showTimer.current = setTimeout(() => setVisible(true), 150);
-    hideTimer.current = setTimeout(() => setVisible(false), 600);
+    if (showTimer.current) clearTimeout(showTimer.current);
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+
+    // Show overlay only if page hasn't settled within 120ms
+    showTimer.current = setTimeout(() => setVisible(true), 120);
+    // Auto-hide shortly after — new page is mounted by then
+    hideTimer.current = setTimeout(() => setVisible(false), 650);
 
     return () => {
       if (showTimer.current) clearTimeout(showTimer.current);
@@ -30,15 +35,14 @@ const PageLoadingOverlay = () => {
   if (!visible) return null;
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[9998] h-0.5 overflow-hidden pointer-events-none">
-      <div className="h-full bg-foreground animate-[loadingbar_600ms_ease-out_forwards] origin-left" />
-      <style>{`
-        @keyframes loadingbar {
-          0%   { transform: scaleX(0); }
-          50%  { transform: scaleX(0.7); }
-          100% { transform: scaleX(1); }
-        }
-      `}</style>
+    <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-background/40 backdrop-blur-md pointer-events-none animate-in fade-in duration-150">
+      <div className="w-32 h-32">
+        <DotLottieReact
+          src="https://lottie.host/1de4ae30-ec62-42bd-ad29-b2b3628b6f49/gf6zCcuvTE.lottie"
+          loop
+          autoplay
+        />
+      </div>
     </div>
   );
 };
