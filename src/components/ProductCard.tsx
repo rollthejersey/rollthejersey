@@ -144,7 +144,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
             )}
             <p className="font-medium leading-snug line-clamp-2 text-xs md:text-base min-h-[2.5rem] md:min-h-[3rem]">{name}</p>
             <div className="flex items-center gap-1.5 mt-auto">
-              <span className="font-semibold text-sm md:text-base">৳{price.toLocaleString()}</span>
+              <span className="text-sm md:text-base font-medium">৳{price.toLocaleString()}</span>
               {comparePrice && comparePrice > price && (
                 <span className="text-muted-foreground line-through font-normal text-xs md:text-sm">
                   ৳{comparePrice.toLocaleString()}
