@@ -18,6 +18,27 @@ type AspectMode = "free" | "square" | "rectangle";
 
 const SUPABASE_URL = "https://efubffrsnjeiqttqxlfd.supabase.co";
 
+/**
+ * Extract bucket + path from a Supabase public storage URL.
+ * Returns null if the URL isn't a Supabase storage URL we manage.
+ */
+function parseStoragePath(url: string): { bucket: string; path: string } | null {
+  if (!url || !url.startsWith(SUPABASE_URL)) return null;
+  const marker = "/storage/v1/object/public/";
+  const idx = url.indexOf(marker);
+  if (idx === -1) return null;
+  const rest = url.slice(idx + marker.length);
+  const slash = rest.indexOf("/");
+  if (slash === -1) return null;
+  return { bucket: rest.slice(0, slash), path: rest.slice(slash + 1) };
+}
+
+async function deleteFromStorage(url: string) {
+  const parsed = parseStoragePath(url);
+  if (!parsed) return;
+  await supabase.storage.from(parsed.bucket).remove([parsed.path]);
+}
+
 const createImage = (url: string): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
     const img = new window.Image();
