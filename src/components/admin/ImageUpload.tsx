@@ -121,10 +121,12 @@ const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploa
   const handleSaveCrop = async () => {
     if (!croppedAreaPixels || !cropSrc) return;
     setUploading(true);
+    const oldUrl = value;
     try {
       const croppedBlob = await getCroppedImg(cropSrc, croppedAreaPixels);
       const publicUrl = await uploadToSupabase(croppedBlob, bucket, folder);
       onChange(publicUrl);
+      if (oldUrl && oldUrl !== publicUrl) await deleteFromStorage(oldUrl);
       setCropOpen(false);
       setCropSrc("");
       setCropFile(null);
@@ -142,9 +144,11 @@ const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploa
   const handleSkipCrop = async () => {
     if (!cropFile) return;
     setUploading(true);
+    const oldUrl = value;
     try {
       const publicUrl = await uploadToSupabase(cropFile, bucket, folder);
       onChange(publicUrl);
+      if (oldUrl && oldUrl !== publicUrl) await deleteFromStorage(oldUrl);
       setCropOpen(false);
       setCropSrc("");
       setCropFile(null);
