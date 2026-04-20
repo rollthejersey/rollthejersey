@@ -6,6 +6,7 @@ import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import QuickView from "./QuickView";
+import { prefetchRoute } from "@/lib/prefetch";
 
 interface ProductCardProps {
   id: string;
@@ -65,7 +66,12 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
   return (
     <>
       <div className="group relative flex flex-col h-full">
-        <Link to={`/product/${slug}`} className="flex flex-col flex-1">
+        <Link
+          to={`/product/${slug}`}
+          className="flex flex-col flex-1"
+          onMouseEnter={() => prefetchRoute(`/product/${slug}`)}
+          onTouchStart={() => prefetchRoute(`/product/${slug}`)}
+        >
           {/* Image container with crossfade */}
           <div
             className="aspect-square overflow-hidden bg-secondary relative border border-border"
