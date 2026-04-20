@@ -187,7 +187,7 @@ const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploa
             <Button type="button" variant="outline" size="icon" onClick={openCropExisting} title="Crop" aria-label="Crop image">
               <Crop className="h-4 w-4" />
             </Button>
-            <Button type="button" variant="outline" size="icon" onClick={() => onChange("")} title="Remove image" aria-label="Remove image">
+            <Button type="button" variant="outline" size="icon" onClick={async () => { const old = value; onChange(""); await deleteFromStorage(old); }} title="Remove image" aria-label="Remove image">
               <X className="h-4 w-4" />
             </Button>
           </>
