@@ -14,6 +14,7 @@ import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 // Cloudflare Turnstile site key. Falls back to Cloudflare's always-passing test key in dev.
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
+const LOVABLE_HOST_SUFFIX = ".lovable.app";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -24,12 +25,19 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [turnstileError, setTurnstileError] = useState<string | null>(null);
   const captchaRef = useRef<TurnstileInstance | null>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: logoConfig } = useSiteConfig("logo");
   const logoUrl = (logoConfig as any)?.url;
+  const hostname = window.location.hostname;
+  const isLovableHost =
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname.endsWith(LOVABLE_HOST_SUFFIX);
+  const canBypassCaptcha = isLovableHost && turnstileError === "110200";
 
   useEffect(() => {
     if (user) navigate("/");
@@ -76,7 +84,7 @@ const Auth = () => {
         navigate("/");
       }
     } else {
-      if (!captchaToken) {
+      if (!captchaToken && !canBypassCaptcha) {
         setLoading(false);
         toast({ title: "Verification required", description: "Please complete the captcha.", variant: "destructive" });
         return;
@@ -87,7 +95,7 @@ const Auth = () => {
         options: {
           data: { full_name: fullName },
           emailRedirectTo: window.location.origin,
-          captchaToken,
+          ...(captchaToken ? { captchaToken } : {}),
         },
       });
       setLoading(false);
@@ -171,15 +179,30 @@ const Auth = () => {
           </div>
         )}
         {!isLogin && !isForgot && (
-          <div className="flex justify-center">
-            <Turnstile
-              ref={captchaRef}
-              siteKey={TURNSTILE_SITE_KEY}
-              onSuccess={(token) => setCaptchaToken(token)}
-              onExpire={() => setCaptchaToken(null)}
-              onError={() => setCaptchaToken(null)}
-              options={{ theme: "light" }}
-            />
+          <div className="space-y-3">
+            {!canBypassCaptcha && (
+              <div className="flex justify-center">
+                <Turnstile
+                  ref={captchaRef}
+                  siteKey={TURNSTILE_SITE_KEY.trim()}
+                  onSuccess={(token) => {
+                    setCaptchaToken(token);
+                    setTurnstileError(null);
+                  }}
+                  onExpire={() => setCaptchaToken(null)}
+                  onError={(error) => {
+                    setCaptchaToken(null);
+                    setTurnstileError(typeof error === "string" ? error : "Turnstile failed to load");
+                  }}
+                  options={{ theme: "light" }}
+                />
+              </div>
+            )}
+            {turnstileError === "110200" && (
+              <p className="text-center text-xs text-destructive">
+                Turnstile is blocked on {hostname}. Add this hostname in Cloudflare Turnstile hostnames.
+              </p>
+            )}
           </div>
         )}
         <Button type="submit" className="w-full" disabled={loading} arrow>
@@ -188,13 +211,13 @@ const Auth = () => {
       </form>
       <div className="text-center lg:text-left space-y-2">
         {!isForgot && (
-          <button onClick={() => setIsForgot(true)} className="text-muted-foreground hover:text-foreground transition-colors text-sm font-normal">
+          <button onClick={() => { setIsForgot(true); setCaptchaToken(null); setTurnstileError(null); captchaRef.current?.reset(); }} className="text-muted-foreground hover:text-foreground transition-colors text-sm font-normal">
             Forgot password?
           </button>
         )}
         <div>
           <button
-            onClick={() => { setIsLogin(!isLogin); setIsForgot(false); }}
+            onClick={() => { setIsLogin(!isLogin); setIsForgot(false); setCaptchaToken(null); setTurnstileError(null); captchaRef.current?.reset(); }}
             className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
           >
             {isLogin ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
