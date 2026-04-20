@@ -91,7 +91,7 @@ const Auth = () => {
         },
       });
       setLoading(false);
-      captchaRef.current?.resetCaptcha();
+      captchaRef.current?.reset();
       setCaptchaToken(null);
       if (error) {
         toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -172,11 +172,13 @@ const Auth = () => {
         )}
         {!isLogin && !isForgot && (
           <div className="flex justify-center">
-            <HCaptcha
+            <Turnstile
               ref={captchaRef}
-              sitekey={HCAPTCHA_SITE_KEY}
-              onVerify={(token) => setCaptchaToken(token)}
+              siteKey={TURNSTILE_SITE_KEY}
+              onSuccess={(token) => setCaptchaToken(token)}
               onExpire={() => setCaptchaToken(null)}
+              onError={() => setCaptchaToken(null)}
+              options={{ theme: "light" }}
             />
           </div>
         )}
