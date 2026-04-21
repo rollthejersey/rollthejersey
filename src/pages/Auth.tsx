@@ -247,18 +247,35 @@ const Auth = () => {
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover scale-105"
               />
-              {/* Smooth blurred fade on the right edge */}
+              {/* Horizontal motion-blur fade on the right edge */}
               <div
-                className="absolute inset-y-0 right-0 w-40 pointer-events-none"
+                className="absolute inset-y-0 right-0 w-1/2 pointer-events-none overflow-hidden"
                 style={{
-                  background:
-                    "linear-gradient(to right, transparent 0%, hsl(var(--background) / 0.4) 40%, hsl(var(--background) / 0.85) 70%, hsl(var(--background)) 100%)",
-                  backdropFilter: "blur(12px)",
-                  WebkitBackdropFilter: "blur(12px)",
-                  maskImage: "linear-gradient(to right, transparent, black 60%)",
-                  WebkitMaskImage: "linear-gradient(to right, transparent, black 60%)",
+                  maskImage:
+                    "linear-gradient(to right, transparent 0%, black 35%, black 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(to right, transparent 0%, black 35%, black 100%)",
                 }}
-              />
+              >
+                <img
+                  src={currentImage}
+                  alt=""
+                  aria-hidden
+                  className="absolute inset-y-0 right-0 h-full w-[200%] object-cover"
+                  style={{
+                    filter: "blur(28px) saturate(1.05)",
+                    transform: "scaleX(2.2)",
+                    transformOrigin: "right center",
+                  }}
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(to right, transparent 0%, hsl(var(--background) / 0.35) 55%, hsl(var(--background) / 0.85) 85%, hsl(var(--background)) 100%)",
+                  }}
+                />
+              </div>
             </div>
             {/* Form right */}
             <div className="w-1/2 flex items-center justify-center px-8">
@@ -281,18 +298,35 @@ const Auth = () => {
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover scale-105"
               />
-              {/* Smooth blurred fade on the left edge */}
+              {/* Horizontal motion-blur fade on the left edge */}
               <div
-                className="absolute inset-y-0 left-0 w-40 pointer-events-none"
+                className="absolute inset-y-0 left-0 w-1/2 pointer-events-none overflow-hidden"
                 style={{
-                  background:
-                    "linear-gradient(to left, transparent 0%, hsl(var(--background) / 0.4) 40%, hsl(var(--background) / 0.85) 70%, hsl(var(--background)) 100%)",
-                  backdropFilter: "blur(12px)",
-                  WebkitBackdropFilter: "blur(12px)",
-                  maskImage: "linear-gradient(to left, transparent, black 60%)",
-                  WebkitMaskImage: "linear-gradient(to left, transparent, black 60%)",
+                  maskImage:
+                    "linear-gradient(to left, transparent 0%, black 35%, black 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(to left, transparent 0%, black 35%, black 100%)",
                 }}
-              />
+              >
+                <img
+                  src={currentImage}
+                  alt=""
+                  aria-hidden
+                  className="absolute inset-y-0 left-0 h-full w-[200%] object-cover"
+                  style={{
+                    filter: "blur(28px) saturate(1.05)",
+                    transform: "scaleX(2.2)",
+                    transformOrigin: "left center",
+                  }}
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(to left, transparent 0%, hsl(var(--background) / 0.35) 55%, hsl(var(--background) / 0.85) 85%, hsl(var(--background)) 100%)",
+                  }}
+                />
+              </div>
             </div>
           </>
         )}
