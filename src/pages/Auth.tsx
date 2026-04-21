@@ -247,26 +247,20 @@ const Auth = () => {
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover scale-105"
               />
-              {/* Motion-blur fade on the right edge only */}
+              {/* Smooth blurred fade on the right edge */}
               <div
-                className="absolute inset-y-0 right-0 w-32 pointer-events-none overflow-hidden"
+                className="absolute inset-y-0 right-0 w-56 pointer-events-none"
                 style={{
+                  background:
+                    "linear-gradient(to right, hsl(var(--background) / 0) 0%, hsl(var(--background) / 0.15) 25%, hsl(var(--background) / 0.45) 50%, hsl(var(--background) / 0.75) 75%, hsl(var(--background)) 100%)",
+                  backdropFilter: "blur(16px)",
+                  WebkitBackdropFilter: "blur(16px)",
                   maskImage:
-                    "linear-gradient(to right, transparent 0%, black 50%, black 100%)",
+                    "linear-gradient(to right, transparent 0%, black 100%)",
                   WebkitMaskImage:
-                    "linear-gradient(to right, transparent 0%, black 50%, black 100%)",
+                    "linear-gradient(to right, transparent 0%, black 100%)",
                 }}
-              >
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(to right, transparent 0%, hsl(var(--background) / 0.5) 60%, hsl(var(--background) / 0.9) 85%, hsl(var(--background)) 100%)",
-                    backdropFilter: "blur(20px)",
-                    WebkitBackdropFilter: "blur(20px)",
-                  }}
-                />
-              </div>
+              />
             </div>
             {/* Form right */}
             <div className="w-1/2 flex items-center justify-center px-8">
@@ -289,26 +283,20 @@ const Auth = () => {
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover scale-105"
               />
-              {/* Motion-blur fade on the left edge only */}
+              {/* Smooth blurred fade on the left edge */}
               <div
-                className="absolute inset-y-0 left-0 w-32 pointer-events-none overflow-hidden"
+                className="absolute inset-y-0 left-0 w-56 pointer-events-none"
                 style={{
+                  background:
+                    "linear-gradient(to left, hsl(var(--background) / 0) 0%, hsl(var(--background) / 0.15) 25%, hsl(var(--background) / 0.45) 50%, hsl(var(--background) / 0.75) 75%, hsl(var(--background)) 100%)",
+                  backdropFilter: "blur(16px)",
+                  WebkitBackdropFilter: "blur(16px)",
                   maskImage:
-                    "linear-gradient(to left, transparent 0%, black 50%, black 100%)",
+                    "linear-gradient(to left, transparent 0%, black 100%)",
                   WebkitMaskImage:
-                    "linear-gradient(to left, transparent 0%, black 50%, black 100%)",
+                    "linear-gradient(to left, transparent 0%, black 100%)",
                 }}
-              >
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(to left, transparent 0%, hsl(var(--background) / 0.5) 60%, hsl(var(--background) / 0.9) 85%, hsl(var(--background)) 100%)",
-                    backdropFilter: "blur(20px)",
-                    WebkitBackdropFilter: "blur(20px)",
-                  }}
-                />
-              </div>
+              />
             </div>
           </>
         )}
