@@ -390,6 +390,19 @@ const AdminLandingPage = () => {
                     </div>
                     <div><Label>View All Link</Label><Input value={sec.viewAllLink} onChange={(e) => updateCPS(i, "viewAllLink", e.target.value)} placeholder="/category/football" /></div>
                   </div>
+                  <div>
+                    <Label>Label Animation</Label>
+                    <select
+                      className="w-full h-10 border border-input bg-background px-3 text-sm"
+                      value={sec.headerAnimation ?? "none"}
+                      onChange={(e) => updateCPS(i, "headerAnimation", e.target.value)}
+                      aria-label="Label animation"
+                    >
+                      <option value="none">None</option>
+                      <option value="glitch">Minimal Glitch</option>
+                    </select>
+                    <p className="text-xs text-muted-foreground mt-1 font-normal">Adds a subtle attention-grabbing animation to the section label (e.g. "OFFERS CORNER!").</p>
+                  </div>
                   <ProductPicker label="Products" selectedIds={sec.productIds} onChange={(ids) => updateCPS(i, "productIds", ids)} />
                 </div>
               ))}
