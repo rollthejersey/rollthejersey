@@ -64,7 +64,25 @@ const SectionHeader = ({
   onPrev,
   onNext,
   labelAnimation = "none",
-}: SectionHeaderProps) => (
+}: SectionHeaderProps) => {
+  const animClass =
+    labelAnimation === "glitch" ? "animate-glitch"
+    : labelAnimation === "typewriter" ? "animate-typewriter"
+    : labelAnimation === "fire" ? "animate-fire"
+    : labelAnimation === "box-outline" ? "animate-box-outline"
+    : labelAnimation === "pulse-glow" ? "animate-pulse-glow"
+    : labelAnimation === "shimmer" ? "animate-shimmer"
+    : undefined;
+
+  // Typewriter needs a width hint based on character count
+  const titleStyle = labelAnimation === "typewriter"
+    ? ({ ["--tw-chars" as any]: `${title.length}ch` } as React.CSSProperties)
+    : undefined;
+  const labelStyle = labelAnimation === "typewriter" && label
+    ? ({ ["--tw-chars" as any]: `${label.length}ch` } as React.CSSProperties)
+    : undefined;
+
+  return (
   <div
     className={`relative mb-8 md:mb-10 bg-secondary w-screen left-1/2 -translate-x-1/2 ${
       center
@@ -75,13 +93,13 @@ const SectionHeader = ({
     <div className={center ? "text-center" : ""}>
       {label && (
         <p className="uppercase tracking-[0.3em] text-muted-foreground mb-1 font-normal text-[clamp(0.7rem,1.2vw,1rem)]">
-          <span className={labelAnimation === "glitch" ? "animate-glitch" : undefined}>
+          <span className={animClass} style={labelStyle}>
             {label}
           </span>
         </p>
       )}
       <h2 className="text-2xl font-normal">
-        <span className={labelAnimation === "glitch" ? "animate-glitch" : undefined}>
+        <span className={animClass} style={titleStyle}>
           {title}
         </span>
       </h2>
@@ -105,6 +123,7 @@ const SectionHeader = ({
       </div>
     )}
   </div>
-);
+  );
+};
 
 export default SectionHeader;
