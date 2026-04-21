@@ -29,7 +29,7 @@ interface CustomProductSection {
   viewAllLink: string;
   productIds: string[];
   enabled: boolean;
-  headerAnimation?: "none" | "glitch";
+  headerAnimation?: "none" | "glitch" | "typewriter" | "fire" | "box-outline" | "pulse-glow" | "shimmer";
 }
 
 interface CustomSection {
@@ -399,9 +399,14 @@ const AdminLandingPage = () => {
                       aria-label="Label animation"
                     >
                       <option value="none">None</option>
+                      <option value="typewriter">Typewriter</option>
+                      <option value="fire">Fire</option>
+                      <option value="box-outline">Moving Box Outline</option>
+                      <option value="pulse-glow">Pulse Glow</option>
+                      <option value="shimmer">Shimmer</option>
                       <option value="glitch">Minimal Glitch</option>
                     </select>
-                    <p className="text-xs text-muted-foreground mt-1 font-normal">Adds a subtle attention-grabbing animation to the section label (e.g. "OFFERS CORNER!").</p>
+                    <p className="text-xs text-muted-foreground mt-1 font-normal">Adds an attention-grabbing animation to the section header. Choose "None" to disable.</p>
                   </div>
                   <ProductPicker label="Products" selectedIds={sec.productIds} onChange={(ids) => updateCPS(i, "productIds", ids)} />
                 </div>

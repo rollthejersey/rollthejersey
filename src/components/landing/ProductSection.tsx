@@ -19,7 +19,7 @@ interface ProductSectionProps {
   products: Product[];
   viewAllLink?: string;
   columns?: 2 | 3 | 4;
-  labelAnimation?: "none" | "glitch";
+  labelAnimation?: "none" | "glitch" | "typewriter" | "fire" | "box-outline" | "pulse-glow" | "shimmer";
 }
 
 const ProductSection = ({ label, title, products, viewAllLink, labelAnimation }: ProductSectionProps) => {
