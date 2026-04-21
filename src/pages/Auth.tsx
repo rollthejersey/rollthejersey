@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
 import { cr7Base64, lh44Base64, logoBase64 } from "@/assets/authImages";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import SEOHead from "@/components/SEOHead";
 
 // Cloudflare Turnstile site key. Falls back to Cloudflare's always-passing test key in dev.
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
@@ -233,6 +234,12 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex animate-fade-in">
+      <SEOHead
+        title={isForgot ? "Reset Password" : isLogin ? "Sign In" : "Create Account"}
+        description="Sign in or create an account at Roll The Jersey to shop premium sports jerseys."
+        url="/auth"
+        noindex
+      />
       {/* Desktop split layout */}
       <div className="hidden lg:flex w-full">
         {isLogin || isForgot ? (
