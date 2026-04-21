@@ -2,6 +2,7 @@ import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Home, ArrowLeft, Search } from "lucide-react";
+import SEOHead from "@/components/SEOHead";
 
 const NotFound = () => {
   const location = useLocation();
@@ -12,6 +13,7 @@ const NotFound = () => {
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center bg-background px-4">
+      <SEOHead title="Page Not Found" description="The page you are looking for does not exist." noindex />
       <div className="text-center max-w-md">
         <div className="relative mb-6">
           <span className="text-[clamp(6rem,20vw,10rem)] font-bold leading-none tracking-tighter text-foreground/5 select-none">

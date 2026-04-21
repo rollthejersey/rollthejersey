@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import ProductGrid from "@/components/ProductGrid";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState, useMemo } from "react";
+import SEOHead, { BASE_URL } from "@/components/SEOHead";
 
 const League = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -47,8 +48,36 @@ const League = () => {
 
   const title = league?.name ?? slug ?? "";
 
+  const ld = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": BASE_URL },
+        { "@type": "ListItem", "position": 2, "name": "Leagues", "item": `${BASE_URL}/shop` },
+        { "@type": "ListItem", "position": 3, "name": title, "item": `${BASE_URL}/league/${slug}` },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": `${title} Jerseys`,
+      "url": `${BASE_URL}/league/${slug}`,
+      "description": `Browse all ${title} football jerseys at Roll The Jersey. Authentic team kits with fast delivery in Bangladesh.`,
+    },
+  ];
+
   return (
     <div className="container mx-auto px-4 py-6 md:py-8 animate-fade-in">
+      <SEOHead
+        title={`${title} Jerseys`}
+        description={`Shop official ${title} jerseys & team kits at Roll The Jersey. Premium quality, fast Bangladesh delivery.`}
+        keywords={`${title} jersey, ${title} kit, ${title} football jersey, buy ${title} jersey Bangladesh`}
+        url={`/league/${slug}`}
+        image={league?.logo_url || undefined}
+        imageAlt={`${title} league jerseys`}
+        jsonLd={ld}
+      />
       <div className="flex items-center justify-between mb-6 md:mb-8">
         <div>
           <p className="text-muted-foreground uppercase tracking-wide mb-1 text-[clamp(0.65rem,1.2vw,0.875rem)] font-normal">Home / {title}</p>

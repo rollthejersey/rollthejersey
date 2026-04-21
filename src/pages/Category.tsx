@@ -3,6 +3,7 @@ import { useProducts } from "@/hooks/useProducts";
 import ProductGrid from "@/components/ProductGrid";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState, useMemo } from "react";
+import SEOHead, { BASE_URL } from "@/components/SEOHead";
 
 const Category = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -18,8 +19,47 @@ const Category = () => {
 
   const title = slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : "All";
 
+  const ld = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": BASE_URL },
+        { "@type": "ListItem", "position": 2, "name": "Shop", "item": `${BASE_URL}/shop` },
+        { "@type": "ListItem", "position": 3, "name": title, "item": `${BASE_URL}/category/${slug}` },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": `${title} Jerseys`,
+      "url": `${BASE_URL}/category/${slug}`,
+      "description": `Shop authentic ${title} jerseys at Roll The Jersey. Premium quality, fast delivery in Bangladesh.`,
+      "isPartOf": { "@id": `${BASE_URL}/#website` },
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": sorted.length,
+        "itemListElement": sorted.slice(0, 20).map((p: any, i: number) => ({
+          "@type": "ListItem",
+          "position": i + 1,
+          "url": `${BASE_URL}/product/${p.slug}`,
+          "name": p.name,
+        })),
+      },
+    },
+  ];
+
   return (
     <div className="container mx-auto px-4 py-6 md:py-8 animate-fade-in">
+      <SEOHead
+        title={`${title} Jerseys`}
+        description={`Shop premium ${title} jerseys at Roll The Jersey. Authentic kits, fast delivery across Bangladesh.`}
+        keywords={`${title} jersey, ${title} kit, buy ${title} jersey Bangladesh, ${title} football jersey`}
+        url={`/category/${slug}`}
+        type="website"
+        imageAlt={`${title} jerseys collection`}
+        jsonLd={ld}
+      />
       <div className="flex items-center justify-between mb-6 md:mb-8">
         <div>
           <p className="text-muted-foreground uppercase tracking-wide mb-1 text-[clamp(0.65rem,1.2vw,0.875rem)] font-normal">Home / {title}</p>

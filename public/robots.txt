@@ -1,14 +1,30 @@
+# Roll The Jersey — robots.txt
+# https://rollthejersey.lovable.app
+
 User-agent: Googlebot
 Allow: /
+Disallow: /rtj-admin
 Disallow: /admin
 Disallow: /account
 Disallow: /checkout
+Disallow: /cart
+Disallow: /auth
+Disallow: /reset-password
+Disallow: /*?*sort=
+Disallow: /*?*page=
+
+User-agent: Googlebot-Image
+Allow: /
 
 User-agent: Bingbot
 Allow: /
+Disallow: /rtj-admin
 Disallow: /admin
 Disallow: /account
 Disallow: /checkout
+Disallow: /cart
+Disallow: /auth
+Disallow: /reset-password
 
 User-agent: Twitterbot
 Allow: /
@@ -16,10 +32,38 @@ Allow: /
 User-agent: facebookexternalhit
 Allow: /
 
-User-agent: *
+User-agent: LinkedInBot
 Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: YandexBot
+Allow: /
+Disallow: /rtj-admin
 Disallow: /admin
 Disallow: /account
 Disallow: /checkout
 
+User-agent: *
+Allow: /
+Disallow: /rtj-admin
+Disallow: /admin
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
+Disallow: /auth
+Disallow: /reset-password
+
+# Block known scrapers
+User-agent: GPTBot
+Disallow: /rtj-admin
+
+User-agent: CCBot
+Disallow: /rtj-admin
+
 Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap
+Host: https://rollthejersey.lovable.app

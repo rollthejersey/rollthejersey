@@ -2,6 +2,7 @@ import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import MainLayout from "@/components/layout/MainLayout";
+import SEOHead, { BASE_URL } from "@/components/SEOHead";
 
 const StaticPage = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -33,6 +34,7 @@ const StaticPage = () => {
   if (!page) {
     return (
       <MainLayout>
+        <SEOHead title="Page Not Found" description="This page does not exist." noindex />
         <div className="min-h-[60vh] flex items-center justify-center">
           <div className="text-center">
             <h1 className="text-2xl font-bold mb-2">Page Not Found</h1>
@@ -43,8 +45,43 @@ const StaticPage = () => {
     );
   }
 
+  const description = (page.meta_description || page.content || page.title || "").toString().slice(0, 160);
+  const ld = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": BASE_URL },
+        { "@type": "ListItem", "position": 2, "name": page.title, "item": `${BASE_URL}/pages/${page.slug}` },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": page.meta_title || page.title,
+      "description": description,
+      "url": `${BASE_URL}/pages/${page.slug}`,
+      "inLanguage": page.language || "en",
+      "isPartOf": { "@id": `${BASE_URL}/#website` },
+      "datePublished": page.created_at,
+      "dateModified": page.updated_at,
+    },
+  ];
+
   return (
     <MainLayout>
+      <SEOHead
+        title={page.meta_title || page.title}
+        description={description}
+        keywords={page.meta_keywords || undefined}
+        image={page.image_url || undefined}
+        imageAlt={page.title}
+        url={`/pages/${page.slug}`}
+        type="article"
+        modifiedTime={page.updated_at}
+        publishedTime={page.created_at}
+        jsonLd={ld}
+      />
       <div className="max-w-4xl mx-auto px-4 py-12">
         {page.image_url && (
           <img src={page.image_url} alt={page.title} className="w-full h-64 object-cover mb-8" />
