@@ -29,6 +29,7 @@ interface CustomProductSection {
   viewAllLink: string;
   productIds: string[];
   enabled: boolean;
+  headerAnimation?: "none" | "glitch";
 }
 
 interface CustomSection {
@@ -203,7 +204,7 @@ const AdminLandingPage = () => {
   const addCustomProductSection = () => {
     setCustomProductSections([...customProductSections, {
       id: crypto.randomUUID(), name: "", title: "", subtitle: "", label: "",
-      columns: 4, viewAllLink: "", productIds: [], enabled: true,
+      columns: 4, viewAllLink: "", productIds: [], enabled: true, headerAnimation: "none",
     }]);
   };
   const updateCPS = (i: number, field: string, val: any) => { const n = [...customProductSections]; (n[i] as any)[field] = val; setCustomProductSections(n); };
