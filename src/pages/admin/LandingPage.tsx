@@ -29,7 +29,7 @@ interface CustomProductSection {
   viewAllLink: string;
   productIds: string[];
   enabled: boolean;
-  headerAnimation?: "none" | "glitch";
+  headerAnimation?: "none" | "glitch" | "typewriter" | "fire" | "box-outline" | "pulse-glow" | "shimmer";
 }
 
 interface CustomSection {
