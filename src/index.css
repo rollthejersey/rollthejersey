@@ -202,7 +202,108 @@
     display: inline-block;
     will-change: transform;
   }
+
+  /* Typewriter — text is "typed" then pauses then restarts. Uses ch-based width with a blinking caret. */
+  @keyframes typewriter-type {
+    0%   { width: 0; }
+    50%  { width: var(--tw-chars, 20ch); }
+    90%  { width: var(--tw-chars, 20ch); }
+    100% { width: 0; }
+  }
+  @keyframes typewriter-caret {
+    0%, 100% { border-color: transparent; }
+    50%      { border-color: hsl(var(--foreground)); }
+  }
+  .animate-typewriter {
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+    vertical-align: bottom;
+    border-right: 2px solid hsl(var(--foreground));
+    width: 0;
+    animation:
+      typewriter-type 6s steps(40, end) infinite,
+      typewriter-caret 0.8s step-end infinite;
+    will-change: width;
+  }
+
+  /* Fire — animated gradient + flicker glow behind/over the text */
+  @keyframes fire-gradient {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+  @keyframes fire-flicker {
+    0%, 100% { filter: drop-shadow(0 0 4px hsl(25 100% 55% / 0.7)) drop-shadow(0 0 8px hsl(15 100% 50% / 0.5)); }
+    25%      { filter: drop-shadow(0 0 6px hsl(40 100% 60% / 0.9)) drop-shadow(0 0 12px hsl(20 100% 50% / 0.6)); }
+    50%      { filter: drop-shadow(0 0 3px hsl(15 100% 50% / 0.6)) drop-shadow(0 0 10px hsl(0 100% 50% / 0.5)); }
+    75%      { filter: drop-shadow(0 0 7px hsl(45 100% 65% / 0.95)) drop-shadow(0 0 14px hsl(25 100% 55% / 0.7)); }
+  }
+  .animate-fire {
+    display: inline-block;
+    background: linear-gradient(45deg, hsl(0 100% 50%), hsl(20 100% 55%), hsl(40 100% 60%), hsl(50 100% 65%), hsl(20 100% 55%), hsl(0 100% 50%));
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: fire-gradient 3s ease-in-out infinite, fire-flicker 1.2s ease-in-out infinite;
+    will-change: background-position, filter;
+  }
+
+  /* Moving box outline — animated border that travels around the text */
+  @keyframes box-outline-move {
+    0%   { background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%; }
+    100% { background-position: 200% 0%, 100% 200%, -100% 100%, 0% -100%; }
+  }
+  .animate-box-outline {
+    display: inline-block;
+    padding: 0.4em 0.8em;
+    background-image:
+      linear-gradient(90deg, hsl(var(--foreground)), hsl(var(--foreground))),
+      linear-gradient(0deg, hsl(var(--foreground)), hsl(var(--foreground))),
+      linear-gradient(90deg, hsl(var(--foreground)), hsl(var(--foreground))),
+      linear-gradient(0deg, hsl(var(--foreground)), hsl(var(--foreground)));
+    background-repeat: no-repeat;
+    background-size: 50% 2px, 2px 50%, 50% 2px, 2px 50%;
+    background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%;
+    animation: box-outline-move 3s linear infinite;
+    will-change: background-position;
+  }
+
+  /* Pulse glow — soft pulsing highlight */
+  @keyframes pulse-glow {
+    0%, 100% { text-shadow: 0 0 0 hsl(var(--primary) / 0); transform: scale(1); }
+    50%      { text-shadow: 0 0 12px hsl(var(--primary) / 0.6), 0 0 24px hsl(var(--primary) / 0.3); transform: scale(1.03); }
+  }
+  .animate-pulse-glow {
+    display: inline-block;
+    animation: pulse-glow 2.2s ease-in-out infinite;
+    will-change: transform, text-shadow;
+  }
+
+  /* Shimmer — light sweep across the text */
+  @keyframes shimmer-sweep {
+    0%   { background-position: -150% 0; }
+    100% { background-position: 250% 0; }
+  }
+  .animate-shimmer {
+    display: inline-block;
+    background: linear-gradient(90deg, hsl(var(--foreground)) 0%, hsl(var(--foreground)) 40%, hsl(var(--foreground) / 0.3) 50%, hsl(var(--foreground)) 60%, hsl(var(--foreground)) 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: shimmer-sweep 2.5s linear infinite;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .animate-glitch { animation: none; }
+    .animate-glitch,
+    .animate-typewriter,
+    .animate-fire,
+    .animate-box-outline,
+    .animate-pulse-glow,
+    .animate-shimmer { animation: none; }
+    .animate-typewriter { width: auto; border-right: 0; }
   }
 }
