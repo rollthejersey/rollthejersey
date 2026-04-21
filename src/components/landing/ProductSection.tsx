@@ -19,9 +19,10 @@ interface ProductSectionProps {
   products: Product[];
   viewAllLink?: string;
   columns?: 2 | 3 | 4;
+  labelAnimation?: "none" | "glitch";
 }
 
-const ProductSection = ({ label, title, products, viewAllLink }: ProductSectionProps) => {
+const ProductSection = ({ label, title, products, viewAllLink, labelAnimation }: ProductSectionProps) => {
   const trackRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -65,6 +66,7 @@ const ProductSection = ({ label, title, products, viewAllLink }: ProductSectionP
           canNext={canNext}
           onPrev={() => scrollBy(-1)}
           onNext={() => scrollBy(1)}
+          labelAnimation={labelAnimation}
         />
         <div className="relative group">
           <div

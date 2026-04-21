@@ -86,6 +86,7 @@ const Index = () => {
                   products={sectionProducts}
                   viewAllLink={s.viewAllLink}
                   columns={s.columns ?? 4}
+                  labelAnimation={s.headerAnimation ?? "none"}
                 />
               );
             })}

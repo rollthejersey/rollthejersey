@@ -11,6 +11,7 @@ interface SectionHeaderProps {
   canNext?: boolean;
   onPrev?: () => void;
   onNext?: () => void;
+  labelAnimation?: "none" | "glitch";
 }
 
 const ArrowButton = ({
@@ -60,6 +61,7 @@ const SectionHeader = ({
   canNext,
   onPrev,
   onNext,
+  labelAnimation = "none",
 }: SectionHeaderProps) => (
   <div
     className={`relative mb-8 md:mb-10 bg-secondary w-screen left-1/2 -translate-x-1/2 ${
@@ -71,7 +73,9 @@ const SectionHeader = ({
     <div className={center ? "text-center" : ""}>
       {label && (
         <p className="uppercase tracking-[0.3em] text-muted-foreground mb-1 font-normal text-[clamp(0.7rem,1.2vw,1rem)]">
-          {label}
+          <span className={labelAnimation === "glitch" ? "animate-glitch" : undefined}>
+            {label}
+          </span>
         </p>
       )}
       <h2 className="text-2xl font-normal">{title}</h2>

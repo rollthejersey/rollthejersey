@@ -169,4 +169,40 @@
       transform: translateX(0);
     }
   }
+
+  /* Minimal glitch animation — subtle horizontal jitter + RGB split, runs every few seconds */
+  @keyframes glitch-minimal {
+    0%, 92%, 100% {
+      transform: translate(0, 0);
+      text-shadow: none;
+    }
+    93% {
+      transform: translate(-1px, 0);
+      text-shadow: 1px 0 0 hsl(var(--destructive) / 0.6), -1px 0 0 hsl(var(--primary) / 0.4);
+    }
+    94% {
+      transform: translate(1px, 0);
+      text-shadow: -1px 0 0 hsl(var(--destructive) / 0.6), 1px 0 0 hsl(var(--primary) / 0.4);
+    }
+    95% {
+      transform: translate(0, 1px);
+      text-shadow: 1px 0 0 hsl(var(--destructive) / 0.5);
+    }
+    96% {
+      transform: translate(-1px, -1px);
+      text-shadow: -1px 0 0 hsl(var(--primary) / 0.5);
+    }
+    97% {
+      transform: translate(0, 0);
+      text-shadow: none;
+    }
+  }
+  .animate-glitch {
+    animation: glitch-minimal 4s infinite steps(1, end);
+    display: inline-block;
+    will-change: transform;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-glitch { animation: none; }
+  }
 }
