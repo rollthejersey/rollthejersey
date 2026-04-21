@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search, SlidersHorizontal, X, ChevronDown, ChevronUp } from "lucide-react";
+import SEOHead, { BASE_URL } from "@/components/SEOHead";
 
 /* ─── hooks ─── */
 const useFilters = () =>
@@ -306,6 +307,31 @@ const Shop = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
+      <SEOHead
+        title="Shop All Jerseys"
+        description="Shop premium football, cricket, basketball & retro jerseys. Authentic kits, fast delivery across Bangladesh — Roll The Jersey."
+        keywords="jersey shop, football jersey Bangladesh, cricket jersey, basketball jersey, retro jersey, buy jersey online"
+        url="/shop"
+        imageAlt="Shop all premium sports jerseys"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": BASE_URL },
+              { "@type": "ListItem", "position": 2, "name": "Shop", "item": `${BASE_URL}/shop` },
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": "Shop All Jerseys",
+            "url": `${BASE_URL}/shop`,
+            "description": "Premium football, cricket, basketball & retro jerseys.",
+            "isPartOf": { "@id": `${BASE_URL}/#website` },
+          },
+        ]}
+      />
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
