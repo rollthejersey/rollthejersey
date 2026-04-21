@@ -78,7 +78,11 @@ const SectionHeader = ({
           </span>
         </p>
       )}
-      <h2 className="text-2xl font-normal">{title}</h2>
+      <h2 className="text-2xl font-normal">
+        <span className={labelAnimation === "glitch" ? "animate-glitch" : undefined}>
+          {title}
+        </span>
+      </h2>
     </div>
     {!center && (showArrows || viewAllLink) && (
       <div className="flex items-center gap-3">
