@@ -3,6 +3,7 @@ import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, X } from "lucide-react";
+import SEOHead from "@/components/SEOHead";
 
 const Cart = () => {
   const { cartItems, cartTotal, updateQuantity, removeFromCart } = useCart();
@@ -11,6 +12,7 @@ const Cart = () => {
   if (cartItems.length === 0) {
     return (
       <div className="container mx-auto px-4 py-16 text-center animate-fade-in">
+        <SEOHead title="Your Bag" description="Your shopping bag at Roll The Jersey." url="/cart" noindex />
         <h1 className="text-2xl mb-4">Your Bag is Empty</h1>
         <p className="text-muted-foreground font-light mb-8">Looks like you haven't added anything yet.</p>
         <Link to="/"><Button arrow>Continue Shopping</Button></Link>
@@ -20,6 +22,7 @@ const Cart = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
+      <SEOHead title="Your Bag" description="Review your shopping bag at Roll The Jersey." url="/cart" noindex />
       <h1 className="text-2xl mb-8">Your Bag</h1>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">

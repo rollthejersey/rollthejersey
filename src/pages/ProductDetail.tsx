@@ -70,23 +70,92 @@ const ProductDetail = () => {
   const variantImageUrl = selectedVariant?.image_url;
   const displayImageSrc = variantImageUrl || images[selectedImage] || "/placeholder.svg";
 
-  const productLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": product.name,
-    "description": product.description || product.name,
-    "image": images,
-    "brand": product.brand ? { "@type": "Brand", "name": product.brand } : undefined,
-    "offers": {
-      "@type": "Offer",
-      "price": displayPrice,
-      "priceCurrency": "BDT",
-      "availability": displayStock > 0
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-      "url": `${BASE_URL}/product/${product.slug}`,
+  const productUrl = `${BASE_URL}/product/${product.slug}`;
+  const priceValidUntil = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .split("T")[0];
+
+  const productLd: Record<string, any>[] = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": BASE_URL },
+        { "@type": "ListItem", "position": 2, "name": "Shop", "item": `${BASE_URL}/shop` },
+        ...(product.category
+          ? [{
+              "@type": "ListItem",
+              "position": 3,
+              "name": product.category.name,
+              "item": `${BASE_URL}/category/${product.category.slug}`,
+            }]
+          : []),
+        {
+          "@type": "ListItem",
+          "position": product.category ? 4 : 3,
+          "name": product.name,
+          "item": productUrl,
+        },
+      ],
     },
-  };
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "@id": productUrl,
+      "name": product.name,
+      "description": product.description || `${product.name} — premium quality at Roll The Jersey.`,
+      "image": images.length > 0 ? images : [`${BASE_URL}/placeholder.svg`],
+      "sku": product.id,
+      "mpn": product.id,
+      "category": product.category?.name,
+      "url": productUrl,
+      "brand": {
+        "@type": "Brand",
+        "name": product.brand || "Roll The Jersey",
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": displayPrice,
+        "priceCurrency": "BDT",
+        "priceValidUntil": priceValidUntil,
+        "availability": displayStock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+        "itemCondition": "https://schema.org/NewCondition",
+        "url": productUrl,
+        "seller": {
+          "@type": "Organization",
+          "name": "Roll The Jersey",
+          "url": BASE_URL,
+        },
+        "hasMerchantReturnPolicy": {
+          "@type": "MerchantReturnPolicy",
+          "applicableCountry": "BD",
+          "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+          "merchantReturnDays": 7,
+          "returnMethod": "https://schema.org/ReturnByMail",
+          "returnFees": "https://schema.org/FreeReturn",
+        },
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": displayPrice >= 5000 ? 0 : 150,
+            "currency": "BDT",
+          },
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "BD",
+          },
+          "deliveryTime": {
+            "@type": "ShippingDeliveryTime",
+            "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY" },
+            "transitTime": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 5, "unitCode": "DAY" },
+          },
+        },
+      },
+    },
+  ];
 
   const handleVariantSelect = (variantId: string) => {
     const newId = variantId === selectedVariantId ? null : variantId;
@@ -110,9 +179,10 @@ const ProductDetail = () => {
     <div className="container mx-auto px-4 py-8 animate-fade-in">
       <SEOHead
         title={product.name}
-        description={product.description?.slice(0, 160) || `Buy ${product.name} at Roll The Jersey`}
-        keywords={`${product.name}, ${product.brand || ""}, jersey, sports`}
+        description={product.description?.slice(0, 160) || `Buy ${product.name} at Roll The Jersey — premium quality, fast Bangladesh delivery.`}
+        keywords={`${product.name}, ${product.brand || ""}, ${product.category?.name || ""}, jersey, sports jersey, buy ${product.name} Bangladesh`}
         image={images[0]}
+        imageAlt={product.name}
         url={`/product/${product.slug}`}
         type="product"
         jsonLd={productLd}
