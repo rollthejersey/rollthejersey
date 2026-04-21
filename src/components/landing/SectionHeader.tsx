@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+export type LabelAnimation = "none" | "glitch" | "typewriter" | "fire" | "box-outline" | "pulse-glow" | "shimmer";
+
 interface SectionHeaderProps {
   label?: string;
   title: string;
@@ -11,7 +13,7 @@ interface SectionHeaderProps {
   canNext?: boolean;
   onPrev?: () => void;
   onNext?: () => void;
-  labelAnimation?: "none" | "glitch";
+  labelAnimation?: LabelAnimation;
 }
 
 const ArrowButton = ({
