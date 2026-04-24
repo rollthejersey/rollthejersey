@@ -11,6 +11,7 @@ import CartDrawer from "./CartDrawer";
 import SearchPopup from "@/components/SearchPopup";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { navIconMap } from "@/lib/navIcons";
 
 const fallbackLinks: { label: string; url: string }[] = [];
 
@@ -24,8 +25,10 @@ const Navbar = () => {
   const { data: navLinks } = useSiteConfig("nav_links");
   const { data: logoConfig } = useSiteConfig("logo");
   const { data: navHeader } = useSiteConfig("nav_header");
+  const { data: navButtons } = useSiteConfig("nav_buttons");
   const { data: dbCategories = [] } = useCategories();
   const links = (navLinks as any[]) ?? fallbackLinks;
+  const customButtons = (navButtons as { icon: string; label: string; url: string }[]) ?? [];
   const logoUrl = (logoConfig as any)?.url;
 
   const headerTitle = (navHeader as any)?.title || "";
@@ -105,6 +108,15 @@ const Navbar = () => {
               <Headphones className="h-6 w-6 relative z-10" />
               <span className="tracking-wide text-sm relative z-10">Support</span>
             </Link>
+            {customButtons.map((b, i) => {
+              const Icon = navIconMap[b.icon] ?? navIconMap.Star;
+              return (
+                <Link key={`cb-${i}`} to={b.url || "/"} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label={b.label || b.icon}>
+                  <Icon className="h-6 w-6 relative z-10" />
+                  {b.label && <span className="tracking-wide text-sm relative z-10">{b.label}</span>}
+                </Link>
+              );
+            })}
             <Link to={user ? "/account/profile" : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label="Account">
               {user && avatarUrl ? (
                 <>

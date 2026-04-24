@@ -8,11 +8,13 @@ import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { navIconMap, navIconNames } from "@/lib/navIcons";
 
 const AdminNavigation = () => {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [links, setLinks] = useState<{ label: string; url: string }[]>([]);
+  const [buttons, setButtons] = useState<{ icon: string; label: string; url: string }[]>([]);
   const [headerTitle, setHeaderTitle] = useState("");
   const [headerSubtitle, setHeaderSubtitle] = useState("");
 
@@ -29,6 +31,14 @@ const AdminNavigation = () => {
     queryFn: async () => {
       const { data } = await (supabase as any).from("site_config").select("value").eq("key", "nav_header").single();
       return data?.value ?? {};
+    },
+  });
+
+  const { data: buttonsConfig } = useQuery({
+    queryKey: ["site-config", "nav_buttons"],
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("site_config").select("value").eq("key", "nav_buttons").single();
+      return data?.value ?? null;
     },
   });
 
@@ -62,6 +72,10 @@ const AdminNavigation = () => {
   }, [config]);
 
   useEffect(() => {
+    if (buttonsConfig && Array.isArray(buttonsConfig)) setButtons(buttonsConfig);
+  }, [buttonsConfig]);
+
+  useEffect(() => {
     if (headerConfig) {
       setHeaderTitle(headerConfig.title || "");
       setHeaderSubtitle(headerConfig.subtitle || "");
@@ -83,8 +97,24 @@ const AdminNavigation = () => {
     setLinks(updated);
   };
 
+  const addButton = () => setButtons([...buttons, { icon: "Star", label: "", url: "" }]);
+  const removeButton = (i: number) => setButtons(buttons.filter((_, idx) => idx !== i));
+  const updateButton = (i: number, field: string, val: string) => {
+    const updated = [...buttons];
+    (updated[i] as any)[field] = val;
+    setButtons(updated);
+  };
+  const handleSelectButtonSource = (i: number, val: string) => {
+    if (!val) return;
+    const [label, url] = val.split("|||");
+    const updated = [...buttons];
+    updated[i] = { ...updated[i], label, url };
+    setButtons(updated);
+  };
+
   const handleSave = async () => {
     const filtered = links.filter((l) => l.label && l.url);
+    const filteredButtons = buttons.filter((b) => b.icon && b.url);
     const now = new Date().toISOString();
 
     const { error: e1 } = await (supabase as any).from("site_config").upsert(
@@ -95,14 +125,19 @@ const AdminNavigation = () => {
       { key: "nav_header", value: { title: headerTitle, subtitle: headerSubtitle }, updated_at: now },
       { onConflict: "key" }
     );
+    const { error: e3 } = await (supabase as any).from("site_config").upsert(
+      { key: "nav_buttons", value: filteredButtons, updated_at: now },
+      { onConflict: "key" }
+    );
 
-    if (e1 || e2) {
-      toast({ title: "Error", description: (e1 || e2).message, variant: "destructive" });
+    if (e1 || e2 || e3) {
+      toast({ title: "Error", description: (e1 || e2 || e3)!.message, variant: "destructive" });
       return;
     }
     toast({ title: "Navigation saved!" });
     qc.invalidateQueries({ queryKey: ["site-config", "nav_links"] });
     qc.invalidateQueries({ queryKey: ["site-config", "nav_header"] });
+    qc.invalidateQueries({ queryKey: ["site-config", "nav_buttons"] });
   };
 
   return (
@@ -187,6 +222,89 @@ const AdminNavigation = () => {
         ))}
         {links.length === 0 && (
           <div className="p-6 text-center text-muted-foreground text-sm">No navigation links. Add one above.</div>
+        )}
+      </div>
+
+      {/* Action Buttons (Right side of navbar) */}
+      <div className="flex items-center justify-between mt-10 mb-3">
+        <div>
+          <h2 className="text-lg font-semibold">Action Buttons</h2>
+          <p className="text-xs text-muted-foreground">Icon buttons on the right side of the desktop navbar (e.g. Search, Account, Cart). Built-in Search/Cart/Account always remain.</p>
+        </div>
+        <Button variant="outline" onClick={addButton}><Plus className="h-4 w-4 mr-2" />Add Button</Button>
+      </div>
+      <div className="border border-border divide-y divide-border">
+        {buttons.map((btn, i) => {
+          const Icon = navIconMap[btn.icon] ?? navIconMap.Star;
+          return (
+            <div key={i} className="p-4 flex items-center gap-4">
+              <div className="flex flex-col items-center justify-center w-10 shrink-0 text-muted-foreground">
+                <Icon className="h-5 w-5" />
+              </div>
+              <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-3">
+                <div>
+                  <Label className="text-xs">Icon</Label>
+                  <Select value={btn.icon} onValueChange={(v) => updateButton(i, "icon", v)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent className="max-h-80">
+                      {navIconNames.map((name) => {
+                        const I = navIconMap[name];
+                        return (
+                          <SelectItem key={name} value={name}>
+                            <span className="flex items-center gap-2"><I className="h-4 w-4" />{name}</span>
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-xs">Pick Link</Label>
+                  <Select onValueChange={(v) => handleSelectButtonSource(i, v)}>
+                    <SelectTrigger><SelectValue placeholder="Select existing..." /></SelectTrigger>
+                    <SelectContent className="max-h-80">
+                      {linkSources?.builtin?.length ? (
+                        <SelectGroup>
+                          <SelectLabel>Built-in</SelectLabel>
+                          {linkSources.builtin.map((o) => (
+                            <SelectItem key={`bb-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                          ))}
+                        </SelectGroup>
+                      ) : null}
+                      {linkSources?.pages?.length ? (
+                        <SelectGroup>
+                          <SelectLabel>Pages</SelectLabel>
+                          {linkSources.pages.map((o) => (
+                            <SelectItem key={`bp-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                          ))}
+                        </SelectGroup>
+                      ) : null}
+                      {linkSources?.categories?.length ? (
+                        <SelectGroup>
+                          <SelectLabel>Categories</SelectLabel>
+                          {linkSources.categories.map((o) => (
+                            <SelectItem key={`bc-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                          ))}
+                        </SelectGroup>
+                      ) : null}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-xs">Label (under icon)</Label>
+                  <Input value={btn.label} onChange={(e) => updateButton(i, "label", e.target.value)} placeholder="e.g. Help" />
+                </div>
+                <div>
+                  <Label className="text-xs">URL</Label>
+                  <Input value={btn.url} onChange={(e) => updateButton(i, "url", e.target.value)} placeholder="e.g. /pages/contact" />
+                </div>
+              </div>
+              <Button variant="ghost" size="icon" onClick={() => removeButton(i)}><Trash2 className="h-4 w-4" /></Button>
+            </div>
+          );
+        })}
+        {buttons.length === 0 && (
+          <div className="p-6 text-center text-muted-foreground text-sm">No custom buttons. Click "Add Button" to add one.</div>
         )}
       </div>
     </AdminLayout>
