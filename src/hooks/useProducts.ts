@@ -34,7 +34,15 @@ export const useProducts = (categorySlug?: string) => {
       let query = supabase.from("products").select("*, category:categories(name, slug)").eq("is_active", true);
       if (categorySlug) {
         const { data: cat } = await supabase.from("categories").select("id").eq("slug", categorySlug).single();
-        if (cat) query = query.eq("category_id", cat.id);
+        if (cat) {
+          // Include descendant categories so parent category pages show all child products
+          const { data: children } = await supabase
+            .from("categories")
+            .select("id")
+            .eq("parent_id", cat.id);
+          const ids = [cat.id, ...((children ?? []).map((c) => c.id))];
+          query = query.in("category_id", ids);
+        }
       }
       const { data, error } = await query.order("created_at", { ascending: false });
       if (error) throw error;
