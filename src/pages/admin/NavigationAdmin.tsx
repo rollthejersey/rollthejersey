@@ -17,6 +17,15 @@ const AdminNavigation = () => {
   const [buttons, setButtons] = useState<{ icon: string; label: string; url: string }[]>([]);
   const [headerTitle, setHeaderTitle] = useState("");
   const [headerSubtitle, setHeaderSubtitle] = useState("");
+  const [builtinUrls, setBuiltinUrls] = useState<Record<string, string>>({
+    support: "/pages/support",
+    wishlist: "/account/wishlist",
+    account: "/account/profile",
+    cart: "/cart",
+  });
+  const [builtinEnabled, setBuiltinEnabled] = useState<Record<string, boolean>>({
+    search: true, support: true, account: true, cart: true, wishlist: true,
+  });
 
   const { data: config } = useQuery({
     queryKey: ["site-config", "nav_links"],
@@ -38,6 +47,14 @@ const AdminNavigation = () => {
     queryKey: ["site-config", "nav_buttons"],
     queryFn: async () => {
       const { data } = await (supabase as any).from("site_config").select("value").eq("key", "nav_buttons").single();
+      return data?.value ?? null;
+    },
+  });
+
+  const { data: builtinConfig } = useQuery({
+    queryKey: ["site-config", "nav_builtin"],
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("site_config").select("value").eq("key", "nav_builtin").single();
       return data?.value ?? null;
     },
   });
@@ -74,6 +91,13 @@ const AdminNavigation = () => {
   useEffect(() => {
     if (buttonsConfig && Array.isArray(buttonsConfig)) setButtons(buttonsConfig);
   }, [buttonsConfig]);
+
+  useEffect(() => {
+    if (builtinConfig && typeof builtinConfig === "object") {
+      if (builtinConfig.urls) setBuiltinUrls((u) => ({ ...u, ...builtinConfig.urls }));
+      if (builtinConfig.enabled) setBuiltinEnabled((e) => ({ ...e, ...builtinConfig.enabled }));
+    }
+  }, [builtinConfig]);
 
   useEffect(() => {
     if (headerConfig) {
@@ -129,15 +153,20 @@ const AdminNavigation = () => {
       { key: "nav_buttons", value: filteredButtons, updated_at: now },
       { onConflict: "key" }
     );
+    const { error: e4 } = await (supabase as any).from("site_config").upsert(
+      { key: "nav_builtin", value: { urls: builtinUrls, enabled: builtinEnabled }, updated_at: now },
+      { onConflict: "key" }
+    );
 
-    if (e1 || e2 || e3) {
-      toast({ title: "Error", description: (e1 || e2 || e3)!.message, variant: "destructive" });
+    if (e1 || e2 || e3 || e4) {
+      toast({ title: "Error", description: (e1 || e2 || e3 || e4)!.message, variant: "destructive" });
       return;
     }
     toast({ title: "Navigation saved!" });
     qc.invalidateQueries({ queryKey: ["site-config", "nav_links"] });
     qc.invalidateQueries({ queryKey: ["site-config", "nav_header"] });
     qc.invalidateQueries({ queryKey: ["site-config", "nav_buttons"] });
+    qc.invalidateQueries({ queryKey: ["site-config", "nav_builtin"] });
   };
 
   return (
@@ -228,8 +257,86 @@ const AdminNavigation = () => {
       {/* Action Buttons (Right side of navbar) */}
       <div className="flex items-center justify-between mt-10 mb-3">
         <div>
-          <h2 className="text-lg font-semibold">Action Buttons</h2>
-          <p className="text-xs text-muted-foreground">Icon buttons on the right side of the desktop navbar (e.g. Search, Account, Cart). Built-in Search/Cart/Account always remain.</p>
+          <h2 className="text-lg font-semibold">Built-in Buttons</h2>
+          <p className="text-xs text-muted-foreground">Edit links for the default navbar icons (Support, Account, Cart, Wishlist). Toggle to show/hide.</p>
+        </div>
+      </div>
+      <div className="border border-border divide-y divide-border mb-8">
+        {[
+          { key: "search", label: "Search", icon: "Search", editableUrl: false },
+          { key: "support", label: "Support", icon: "Headphones", editableUrl: true },
+          { key: "account", label: "Account / Login", icon: "User", editableUrl: true },
+          { key: "cart", label: "Cart / Bag", icon: "ShoppingBag", editableUrl: true },
+          { key: "wishlist", label: "Wishlist", icon: "Heart", editableUrl: true },
+        ].map((b) => {
+          const Icon = navIconMap[b.icon] ?? navIconMap.Star;
+          return (
+            <div key={b.key} className="p-4 flex items-center gap-4">
+              <div className="flex items-center justify-center w-10 shrink-0 text-muted-foreground">
+                <Icon className="h-5 w-5" />
+              </div>
+              <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                <div>
+                  <Label className="text-xs">Button</Label>
+                  <div className="text-sm font-medium py-2">{b.label}</div>
+                </div>
+                {b.editableUrl ? (
+                  <>
+                    <div>
+                      <Label className="text-xs">Pick Link</Label>
+                      <Select onValueChange={(v) => {
+                        if (!v) return;
+                        const [, url] = v.split("|||");
+                        setBuiltinUrls((u) => ({ ...u, [b.key]: url }));
+                      }}>
+                        <SelectTrigger><SelectValue placeholder="Select existing..." /></SelectTrigger>
+                        <SelectContent className="max-h-80">
+                          {linkSources?.builtin?.length ? (
+                            <SelectGroup>
+                              <SelectLabel>Built-in</SelectLabel>
+                              {linkSources.builtin.map((o) => (
+                                <SelectItem key={`bi-${b.key}-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                              ))}
+                            </SelectGroup>
+                          ) : null}
+                          {linkSources?.pages?.length ? (
+                            <SelectGroup>
+                              <SelectLabel>Pages</SelectLabel>
+                              {linkSources.pages.map((o) => (
+                                <SelectItem key={`pi-${b.key}-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                              ))}
+                            </SelectGroup>
+                          ) : null}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">URL</Label>
+                      <Input value={builtinUrls[b.key] ?? ""} onChange={(e) => setBuiltinUrls((u) => ({ ...u, [b.key]: e.target.value }))} />
+                    </div>
+                  </>
+                ) : (
+                  <div className="md:col-span-2 text-xs text-muted-foreground">Opens search popup (no link).</div>
+                )}
+              </div>
+              <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  checked={builtinEnabled[b.key] !== false}
+                  onChange={(e) => setBuiltinEnabled((s) => ({ ...s, [b.key]: e.target.checked }))}
+                />
+                Show
+              </label>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Custom Action Buttons */}
+      <div className="flex items-center justify-between mt-10 mb-3">
+        <div>
+          <h2 className="text-lg font-semibold">Custom Action Buttons</h2>
+          <p className="text-xs text-muted-foreground">Add extra icon buttons to the right side of the desktop navbar.</p>
         </div>
         <Button variant="outline" onClick={addButton}><Plus className="h-4 w-4 mr-2" />Add Button</Button>
       </div>
