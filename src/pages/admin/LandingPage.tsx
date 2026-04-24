@@ -66,6 +66,7 @@ const AdminLandingPage = () => {
     leagues: true,
     customProductSections: true,
     customSections: true,
+    heroBoxes: true,
   });
 
   const [deleted, setDeleted] = useState<string[]>([]);
