@@ -84,7 +84,7 @@ const StaticPage = () => {
       />
       <div className="max-w-4xl mx-auto px-4 py-12">
         {page.image_url && (
-          <img src={page.image_url} alt={page.title} className="w-full h-64 object-cover mb-8" />
+          <img src={page.image_url} alt={page.title} className="w-full h-auto object-contain mb-8" />
         )}
         <h1 className="text-3xl font-bold mb-6">{page.title}</h1>
         
