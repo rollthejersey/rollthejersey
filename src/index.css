@@ -70,11 +70,16 @@
     @apply border-border;
     -webkit-tap-highlight-color: transparent;
   }
+  html {
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+  }
   body {
     @apply bg-background text-foreground font-sans font-light;
     font-size: 16px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
   h1 {
     font-size: clamp(1.75rem, 4vw, 3rem);
@@ -107,11 +112,38 @@
   }
 
   /* Smooth operator globals */
-  a, button, input, select, textarea {
-    @apply transition-colors duration-300;
+  a, button {
+    @apply transition-colors duration-200 ease-out;
+  }
+  input, select, textarea {
+    @apply transition-colors duration-150 ease-out;
   }
   img {
-    @apply transition-opacity duration-300;
+    @apply transition-opacity duration-300 ease-out;
+    backface-visibility: hidden;
+  }
+
+  /* GPU hints for elements that animate transforms */
+  .will-animate,
+  [class*="hover:scale"],
+  [class*="hover:-translate"],
+  [class*="hover:translate"],
+  [class*="before:scale-x"] {
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  /* Respect user's motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
