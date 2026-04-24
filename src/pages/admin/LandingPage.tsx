@@ -476,6 +476,93 @@ const AdminLandingPage = () => {
             </AccordionContent>
           </AccordionItem>
 
+          {/* ── Hero Boxes ── */}
+          {!isDeleted("heroBoxes") && (
+            <AccordionItem value="hero-boxes" className="border border-border px-4">
+              <AccordionTrigger className="text-sm font-medium">Hero Boxes (Title + 3 Image Cards)</AccordionTrigger>
+              <AccordionContent className="space-y-4 pt-2">
+                <p className="text-xs text-muted-foreground font-normal">
+                  Create promotional boxes like "WORLD CUP VIBES" with a section title and image cards (e.g. Player / Fan / Kids).
+                </p>
+                {heroBoxes.map((group, gi) => (
+                  <div key={group.id} className="border border-border p-4 space-y-3 animate-fade-in">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <GripVertical className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm font-medium">{group.title || `Hero Box Group ${gi + 1}`}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={group.enabled}
+                          onCheckedChange={(v) => updateHeroBoxGroup(gi, "enabled", v)}
+                          aria-label={`Toggle ${group.title}`}
+                        />
+                        <Button variant="ghost" size="sm" onClick={() => removeHeroBoxGroup(gi)}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </div>
+                    <div>
+                      <Label>Section Title</Label>
+                      <Input
+                        value={group.title}
+                        onChange={(e) => updateHeroBoxGroup(gi, "title", e.target.value)}
+                        placeholder="WORLD CUP VIBES"
+                      />
+                    </div>
+                    <div className="space-y-3">
+                      <Label>Boxes</Label>
+                      {group.boxes.map((box, bi) => (
+                        <div key={box.id} className="border border-border/60 p-3 space-y-2 bg-muted/20">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Box {bi + 1}</span>
+                            <Button variant="ghost" size="sm" onClick={() => removeBox(gi, bi)}>
+                              <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                            </Button>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label className="text-xs">Label</Label>
+                              <Input
+                                value={box.label}
+                                onChange={(e) => updateBox(gi, bi, "label", e.target.value)}
+                                placeholder="PLAYER EDITION"
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs">Link</Label>
+                              <Input
+                                value={box.link}
+                                onChange={(e) => updateBox(gi, bi, "link", e.target.value)}
+                                placeholder="/category/world-cup?attribute=player"
+                              />
+                            </div>
+                          </div>
+                          <ImageUpload
+                            label="Box Image"
+                            value={box.image}
+                            onChange={(url) => updateBox(gi, bi, "image", url)}
+                          />
+                        </div>
+                      ))}
+                      <Button variant="outline" size="sm" onClick={() => addBoxToGroup(gi)}>
+                        <Plus className="h-3 w-3 mr-1" />Add Box
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={addHeroBoxGroup}>
+                    <Plus className="h-3 w-3 mr-1" />Add Hero Box Group
+                  </Button>
+                  <Button onClick={() => saveSectionConfig("heroBoxes", "landing_hero_boxes", heroBoxes)}>
+                    <Save className="h-4 w-4 mr-2" />Save Hero Boxes
+                  </Button>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          )}
+
           {/* ── Promo Banners ── */}
           {!isDeleted("promos") && (
             <AccordionItem value="promos" className="border border-border px-4">
