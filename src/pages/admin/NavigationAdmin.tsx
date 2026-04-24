@@ -7,6 +7,7 @@ import { Trash2, Plus, GripVertical, Save } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const AdminNavigation = () => {
   const qc = useQueryClient();
@@ -30,6 +31,28 @@ const AdminNavigation = () => {
       return data?.value ?? {};
     },
   });
+
+  const { data: categories = [] } = useQuery({
+    queryKey: ["nav-admin-categories"],
+    queryFn: async () => {
+      const { data } = await supabase.from("categories").select("name, slug").order("name");
+      return data ?? [];
+    },
+  });
+
+  const { data: pages = [] } = useQuery({
+    queryKey: ["nav-admin-pages"],
+    queryFn: async () => {
+      const { data } = await supabase.from("static_pages").select("title, slug").eq("is_published", true).order("title");
+      return data ?? [];
+    },
+  });
+
+  const linkOptions = [
+    { group: "Pages", items: [{ label: "Home", url: "/" }, { label: "Shop", url: "/shop" }, { label: "Cart", url: "/cart" }, { label: "Checkout", url: "/checkout" }] },
+    { group: "Categories", items: categories.map((c: any) => ({ label: c.name, url: `/category/${c.slug}` })) },
+    { group: "Static Pages", items: pages.map((p: any) => ({ label: p.title, url: `/pages/${p.slug}` })) },
+  ];
 
   useEffect(() => {
     if (config) setLinks(config);
@@ -107,7 +130,39 @@ const AdminNavigation = () => {
             <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
             <div className="flex-1 grid grid-cols-2 gap-4">
               <div><Label className="text-xs">Label</Label><Input value={link.label} onChange={(e) => updateLink(i, "label", e.target.value)} placeholder="e.g. Football" /></div>
-              <div><Label className="text-xs">URL</Label><Input value={link.url} onChange={(e) => updateLink(i, "url", e.target.value)} placeholder="e.g. /category/football" /></div>
+              <div>
+                <Label className="text-xs">Link To</Label>
+                <div className="flex gap-2">
+                  <Select
+                    value={linkOptions.some((g) => g.items.some((it) => it.url === link.url)) ? link.url : ""}
+                    onValueChange={(val) => updateLink(i, "url", val)}
+                  >
+                    <SelectTrigger className="flex-1">
+                      <SelectValue placeholder="Select page or category" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-[300px]">
+                      {linkOptions.map((group) =>
+                        group.items.length > 0 ? (
+                          <div key={group.group}>
+                            <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">{group.group}</div>
+                            {group.items.map((it) => (
+                              <SelectItem key={it.url} value={it.url}>
+                                {it.label} <span className="text-muted-foreground ml-2 text-xs">{it.url}</span>
+                              </SelectItem>
+                            ))}
+                          </div>
+                        ) : null
+                      )}
+                    </SelectContent>
+                  </Select>
+                  <Input
+                    value={link.url}
+                    onChange={(e) => updateLink(i, "url", e.target.value)}
+                    placeholder="or custom URL"
+                    className="flex-1"
+                  />
+                </div>
+              </div>
             </div>
             <Button variant="ghost" size="icon" onClick={() => removeLink(i)}><Trash2 className="h-4 w-4" /></Button>
           </div>
