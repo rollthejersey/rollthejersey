@@ -77,7 +77,7 @@ const ProductSection = ({ label, title, products, viewAllLink, labelAnimation }:
             {products.map((p) => (
               <div
                 key={p.id}
-                className="flex-shrink-0 snap-start w-[60%] sm:w-[40%] md:w-[30%] lg:w-[24%]"
+                className="flex-shrink-0 snap-start w-[46%] sm:w-[40%] md:w-[30%] lg:w-[24%]"
               >
                 <ProductCard
                   id={p.id}
