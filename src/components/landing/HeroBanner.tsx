@@ -99,7 +99,7 @@ const HeroBanner = () => {
 
         {/* All content inside the image — constrained to center third */}
         <div className="absolute inset-y-0 left-1/3 right-1/3 z-10 flex flex-col items-center justify-center text-center px-3 sm:px-4">
-          <h1 className="text-background text-[clamp(1rem,2.5vw,2.75rem)] lg:text-5xl xl:text-6xl tracking-tight leading-[1.1] font-normal">
+          <h1 className="text-background text-[clamp(1rem,2.5vw,2.75rem)] lg:text-5xl xl:text-6xl tracking-tight leading-[1.1] font-medium">
             {h.title}
           </h1>
           {h.subtitle && (
