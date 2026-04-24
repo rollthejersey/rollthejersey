@@ -51,19 +51,21 @@ const Footer = () => {
             )}
           </div>
 
-          {/* Dynamic Sections */}
-          {sections.map((section: any, i: number) => (
-            <div key={i}>
-              <h4 className="uppercase tracking-widest font-medium mb-4 text-sm text-background">{section.title}</h4>
-              <nav className="flex flex-col gap-2">
-                {(section.links ?? []).map((link: any, li: number) => (
-                  <Link key={li} to={link.url} className="text-background/60 hover:text-background transition-colors font-normal text-sm">
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
-            </div>
-          ))}
+          {/* Dynamic Sections — 2 columns on mobile, individual columns on lg */}
+          <div className="grid grid-cols-2 gap-8 md:contents">
+            {sections.map((section: any, i: number) => (
+              <div key={i}>
+                <h4 className="uppercase tracking-widest font-medium mb-4 text-sm text-background">{section.title}</h4>
+                <nav className="flex flex-col gap-2">
+                  {(section.links ?? []).map((link: any, li: number) => (
+                    <Link key={li} to={link.url} className="text-background/60 hover:text-background transition-colors font-normal text-sm">
+                      {link.label}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Bottom: Payments + Copyright */}
