@@ -18,6 +18,7 @@ export const useLandingConfig = () => {
           "landing_custom_sections",
           "landing_custom_product_sections",
           "landing_section_order",
+          "landing_hero_boxes",
         ]);
       const map: Record<string, any> = {};
       (data ?? []).forEach((r: any) => {
@@ -33,6 +34,7 @@ export const useLandingConfig = () => {
         customSections: map.landing_custom_sections ?? [],
         customProductSections: map.landing_custom_product_sections ?? [],
         sectionOrder: map.landing_section_order ?? null,
+        heroBoxes: map.landing_hero_boxes ?? [],
       };
     },
   });
