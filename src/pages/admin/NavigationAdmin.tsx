@@ -7,6 +7,7 @@ import { Trash2, Plus, GripVertical, Save } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const AdminNavigation = () => {
   const qc = useQueryClient();
@@ -31,6 +32,31 @@ const AdminNavigation = () => {
     },
   });
 
+  const { data: linkSources } = useQuery({
+    queryKey: ["nav-link-sources"],
+    queryFn: async () => {
+      const [cats, leagues, pages] = await Promise.all([
+        supabase.from("categories").select("name, slug").order("name"),
+        supabase.from("leagues").select("name, slug").eq("is_active", true).order("name"),
+        supabase.from("static_pages").select("title, slug").eq("is_published", true).order("title"),
+      ]);
+      return {
+        categories: (cats.data ?? []).map((c: any) => ({ label: c.name, url: `/category/${c.slug}` })),
+        leagues: (leagues.data ?? []).map((l: any) => ({ label: l.name, url: `/league/${l.slug}` })),
+        pages: (pages.data ?? []).map((p: any) => ({ label: p.title, url: `/pages/${p.slug}` })),
+        builtin: [
+          { label: "Home", url: "/" },
+          { label: "Shop", url: "/shop" },
+          { label: "Cart", url: "/cart" },
+          { label: "Checkout", url: "/checkout" },
+          { label: "Account", url: "/account/profile" },
+          { label: "Wishlist", url: "/account/wishlist" },
+          { label: "Orders", url: "/account/orders" },
+        ],
+      };
+    },
+  });
+
   useEffect(() => {
     if (config) setLinks(config);
   }, [config]);
@@ -43,6 +69,13 @@ const AdminNavigation = () => {
   }, [headerConfig]);
 
   const addLink = () => setLinks([...links, { label: "", url: "" }]);
+  const handleSelectSource = (i: number, val: string) => {
+    if (!val) return;
+    const [label, url] = val.split("|||");
+    const updated = [...links];
+    updated[i] = { label, url };
+    setLinks(updated);
+  };
   const removeLink = (i: number) => setLinks(links.filter((_, idx) => idx !== i));
   const updateLink = (i: number, field: string, val: string) => {
     const updated = [...links];
@@ -105,7 +138,47 @@ const AdminNavigation = () => {
         {links.map((link, i) => (
           <div key={i} className="p-4 flex items-center gap-4">
             <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
-            <div className="flex-1 grid grid-cols-2 gap-4">
+            <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <Label className="text-xs">Pick from store</Label>
+                <Select onValueChange={(v) => handleSelectSource(i, v)}>
+                  <SelectTrigger><SelectValue placeholder="Select existing..." /></SelectTrigger>
+                  <SelectContent className="max-h-80">
+                    {linkSources?.builtin?.length ? (
+                      <SelectGroup>
+                        <SelectLabel>Built-in</SelectLabel>
+                        {linkSources.builtin.map((o) => (
+                          <SelectItem key={`b-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                        ))}
+                      </SelectGroup>
+                    ) : null}
+                    {linkSources?.categories?.length ? (
+                      <SelectGroup>
+                        <SelectLabel>Categories</SelectLabel>
+                        {linkSources.categories.map((o) => (
+                          <SelectItem key={`c-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                        ))}
+                      </SelectGroup>
+                    ) : null}
+                    {linkSources?.leagues?.length ? (
+                      <SelectGroup>
+                        <SelectLabel>Leagues</SelectLabel>
+                        {linkSources.leagues.map((o) => (
+                          <SelectItem key={`l-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                        ))}
+                      </SelectGroup>
+                    ) : null}
+                    {linkSources?.pages?.length ? (
+                      <SelectGroup>
+                        <SelectLabel>Pages</SelectLabel>
+                        {linkSources.pages.map((o) => (
+                          <SelectItem key={`p-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                        ))}
+                      </SelectGroup>
+                    ) : null}
+                  </SelectContent>
+                </Select>
+              </div>
               <div><Label className="text-xs">Label</Label><Input value={link.label} onChange={(e) => updateLink(i, "label", e.target.value)} placeholder="e.g. Football" /></div>
               <div><Label className="text-xs">URL</Label><Input value={link.url} onChange={(e) => updateLink(i, "url", e.target.value)} placeholder="e.g. /category/football" /></div>
             </div>
