@@ -39,8 +39,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const name = session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "";
         setTimeout(() => {
           toast({
-            title: `Welcome back${name ? `, ${name}` : ""}! 👋`,
-            description: "Lemme take you back in...",
+            title: `Welcome back${name ? `, ${name}` : ""}`,
+            description: "Welcome back BROO.....",
           });
         }, 800);
       }
