@@ -43,6 +43,20 @@ interface CustomSection {
   enabled: boolean;
 }
 
+interface HeroBox {
+  id: string;
+  label: string;
+  image: string;
+  link: string;
+}
+
+interface HeroBoxesGroup {
+  id: string;
+  title: string;
+  enabled: boolean;
+  boxes: HeroBox[];
+}
+
 const AdminLandingPage = () => {
   const qc = useQueryClient();
   const { toast } = useToast();
