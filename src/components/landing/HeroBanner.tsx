@@ -99,17 +99,17 @@ const HeroBanner = () => {
 
         {/* All content inside the image */}
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6">
-          <h1 className="text-background text-[clamp(1.25rem,4vw,3.5rem)] md:text-3xl tracking-tight max-w-4xl leading-[1.1] font-normal lg:text-5xl">
+          <h1 className="text-background text-[clamp(1.25rem,4vw,3.5rem)] md:text-5xl lg:text-7xl tracking-tight max-w-5xl leading-[1.1] font-normal">
             {h.title}
           </h1>
           {h.subtitle && (
-            <p className="text-background/70 mt-2 sm:mt-3 max-w-lg font-normal leading-relaxed text-sm md:text-xl">
+            <p className="text-background/70 mt-2 sm:mt-4 max-w-2xl font-normal leading-relaxed text-sm md:text-2xl lg:text-3xl">
               {h.subtitle}
             </p>
           )}
           {h.button_link && (
             <Link to={h.button_link} className="mt-4 sm:mt-6">
-              <Button size="sm" className="bg-background text-foreground border-2 border-muted relative overflow-hidden before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)] text-[clamp(0.65rem,1.2vw,0.85rem)] md:text-sm md:h-11 md:px-7 h-9 px-5" arrow>
+              <Button size="sm" className="bg-background text-foreground border-2 border-muted relative overflow-hidden before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)] text-[clamp(0.65rem,1.2vw,0.85rem)] md:text-base md:h-12 md:px-8 lg:text-lg lg:h-14 lg:px-10 h-9 px-5" arrow>
                 {h.button_text || "Shop Now"}
               </Button>
             </Link>
