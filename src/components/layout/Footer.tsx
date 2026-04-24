@@ -73,9 +73,7 @@ const Footer = () => {
             <div className="flex items-center gap-3">
               <span className="text-background/40 font-normal mr-2 text-sm">We accept:</span>
               {payments.map((url, i) => (
-                 <div key={i} className="p-2 bg-white/90 rounded-md">
-                   <img src={url} alt={`Payment ${i + 1}`} className="h-8 w-auto object-contain" loading="lazy" />
-                 </div>
+                 <img key={i} src={url} alt={`Payment ${i + 1}`} className="h-8 w-auto object-contain" loading="lazy" />
               ))}
             </div>
           )}
