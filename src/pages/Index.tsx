@@ -10,13 +10,14 @@ import ProductCarousel from "@/components/ProductCarousel";
 import NewsletterSection from "@/components/landing/NewsletterSection";
 import CtaBanner from "@/components/landing/CtaBanner";
 import CustomSection from "@/components/landing/CustomSection";
+import HeroBoxes from "@/components/landing/HeroBoxes";
 import { useProducts } from "@/hooks/useProducts";
 import { useLandingConfig } from "@/hooks/useLandingConfig";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
 import { useSEOConfig } from "@/hooks/useSEO";
 
 const DEFAULT_ORDER = [
-  "hero", "categories", "marquee", "leagues", "promos", "customProductSections", "split", "customSections", "features", "newsletter", "cta",
+  "hero", "categories", "marquee", "leagues", "heroBoxes", "promos", "customProductSections", "split", "customSections", "features", "newsletter", "cta",
 ];
 
 const Index = () => {
@@ -71,6 +72,8 @@ const Index = () => {
       case "categories": return <FeaturedCollections key={key} />;
       case "marquee": return show("marquee") ? <BrandMarquee key={key} logos={cfg?.brandLogos} /> : null;
       case "leagues": return show("leagues") ? <LeagueCategories key={key} /> : null;
+      case "heroBoxes":
+        return show("heroBoxes") ? <HeroBoxes key={key} groups={cfg?.heroBoxes ?? []} /> : null;
       case "promos": return show("promos") ? <PromoBanners key={key} promos={cfg?.promos} /> : null;
       case "split": return show("split") ? <PromoSection key={key} /> : null;
       case "customProductSections":
