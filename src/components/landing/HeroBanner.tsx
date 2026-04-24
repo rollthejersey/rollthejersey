@@ -102,12 +102,16 @@ const HeroBanner = () => {
           <h1 className="text-background text-[clamp(1rem,2.5vw,2.75rem)] lg:text-5xl xl:text-6xl tracking-tight leading-[1.1] font-normal">
             {h.title}
           </h1>
-          {(h.mobile_subtitle || h.subtitle) && (
-            <p className="text-background/70 mt-2 sm:mt-3 lg:mt-4 font-normal leading-relaxed text-[clamp(0.55rem,1.1vw,1.125rem)] lg:text-xl xl:text-xl">
-              {/* Mobile-only subtitle (falls back to regular subtitle if not set) */}
-              <span className="sm:hidden">{h.mobile_subtitle || h.subtitle}</span>
-              {/* Tablet/desktop subtitle */}
-              <span className="hidden sm:inline">{h.subtitle}</span>
+          {/* Mobile-only subtitle — blank on phones if not set */}
+          {h.mobile_subtitle && (
+            <p className="sm:hidden text-background/70 mt-2 font-normal leading-relaxed text-[clamp(0.55rem,1.1vw,1.125rem)]">
+              {h.mobile_subtitle}
+            </p>
+          )}
+          {/* Tablet/desktop subtitle */}
+          {h.subtitle && (
+            <p className="hidden sm:block text-background/70 mt-3 lg:mt-4 font-normal leading-relaxed text-[clamp(0.55rem,1.1vw,1.125rem)] lg:text-xl xl:text-xl">
+              {h.subtitle}
             </p>
           )}
           {h.button_link && (
