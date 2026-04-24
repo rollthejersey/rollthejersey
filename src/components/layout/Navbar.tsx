@@ -96,43 +96,43 @@ const Navbar = () => {
             <span className="text-muted-foreground tracking-wide uppercase text-sm whitespace-nowrap truncate max-w-full">{headerSubtitle}</span>
           </div>
 
-          <div className="flex items-center gap-6 shrink-0">
-            <button onClick={() => setSearchOpen(true)} className="flex flex-col items-center gap-1 px-2 py-1 text-foreground/80 hover:text-foreground transition-colors duration-200" aria-label="Search">
-              <Search className="h-5 w-5" strokeWidth={1.5} />
-              <span className="tracking-wide text-xs">Search</span>
+          <div className="flex items-center gap-4 shrink-0">
+            <button onClick={() => setSearchOpen(true)} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label="Search">
+              <Search className="h-6 w-6 relative z-10" />
+              <span className="tracking-wide text-sm relative z-10">Search</span>
             </button>
-            <Link to="/pages/support" className="flex flex-col items-center gap-1 px-2 py-1 text-foreground/80 hover:text-foreground transition-colors duration-200">
-              <Headphones className="h-5 w-5" strokeWidth={1.5} />
-              <span className="tracking-wide text-xs">Support</span>
+            <Link to="/pages/support" className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2">
+              <Headphones className="h-6 w-6 relative z-10" />
+              <span className="tracking-wide text-sm relative z-10">Support</span>
             </Link>
-            <Link to={user ? "/account/profile" : "/auth"} className="flex flex-col items-center gap-1 px-2 py-1 text-foreground/80 hover:text-foreground transition-colors duration-200" aria-label="Account">
+            <Link to={user ? "/account/profile" : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label="Account">
               {user && avatarUrl ? (
                 <>
-                  <Avatar className="h-5 w-5">
+                  <Avatar className="h-6 w-6 relative z-10">
                     <AvatarImage src={avatarUrl} alt="Profile" />
                     <AvatarFallback className="text-[9px]">{initials}</AvatarFallback>
                   </Avatar>
-                  <span className="tracking-wide text-xs">Account</span>
+                  <span className="tracking-wide text-sm relative z-10">Account</span>
                 </>
               ) : (
                 <>
-                  <User className="h-5 w-5" strokeWidth={1.5} />
-                  <span className="tracking-wide text-xs">Login</span>
+                  <User className="h-6 w-6 relative z-10" />
+                  <span className="text-[11px] tracking-wide relative z-10">Login</span>
                 </>
               )}
             </Link>
-            <button className="relative flex flex-col items-center gap-1 px-2 py-1 text-foreground/80 hover:text-foreground transition-colors duration-200" onClick={() => setCartOpen(true)} aria-label="Cart">
-              <ShoppingBag className="h-5 w-5" strokeWidth={1.5} />
+            <button className="nav-circle-reveal relative flex flex-col items-center gap-1 px-3 py-2" onClick={() => setCartOpen(true)} aria-label="Cart">
+              <ShoppingBag className="h-6 w-6 relative z-10" />
               {cartCount > 0 && (
-                <span className="absolute -top-1 right-0 flex h-4 w-4 items-center justify-center bg-foreground text-background text-[10px] font-medium rounded-full">
+                <span className="absolute -top-1.5 right-0 flex h-4 w-4 items-center justify-center bg-foreground text-background text-[10px] font-medium rounded-full z-20">
                   {cartCount}
                 </span>
               )}
-              <span className="tracking-wide text-xs">Bag</span>
+              <span className="tracking-wide text-sm relative z-10">Bag</span>
             </button>
-            <Link to={user ? "/account/wishlist" : "/auth"} className="flex flex-col items-center gap-1 px-2 py-1 text-foreground/80 hover:text-foreground transition-colors duration-200" aria-label="Wishlist">
-              <Heart className="h-5 w-5" strokeWidth={1.5} />
-              <span className="tracking-wide text-xs">Wishlist</span>
+            <Link to={user ? "/account/wishlist" : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label="Wishlist">
+              <Heart className="h-6 w-6 relative z-10" />
+              <span className="tracking-wide text-sm relative z-10">Wishlist</span>
             </Link>
           </div>
         </div>
