@@ -65,7 +65,7 @@ const AdminLandingPage = () => {
 
   // ── State ──
   const [logoUrl, setLogoUrl] = useState("");
-  const [hero, setHero] = useState({ title: "", subtitle: "", images: [] as string[], button_text: "", button_link: "" });
+  const [hero, setHero] = useState({ title: "", subtitle: "", mobile_subtitle: "", images: [] as string[], button_text: "", button_link: "" });
   const [split, setSplit] = useState({ title: "", description: "", image_url: "", button_text: "", button_link: "" });
   const [cta, setCta] = useState({ title: "", description: "", button_text: "", button_link: "" });
 
@@ -115,6 +115,7 @@ const AdminLandingPage = () => {
       setHero({
         title: h.title ?? "",
         subtitle: h.subtitle ?? "",
+        mobile_subtitle: h.mobile_subtitle ?? "",
         images: h.images ?? (h.image_url ? [h.image_url] : []),
         button_text: h.button_text ?? "",
         button_link: h.button_link ?? "",
@@ -359,6 +360,7 @@ const AdminLandingPage = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div><Label>Title</Label><Input value={hero.title} onChange={(e) => setHero({ ...hero, title: e.target.value })} /></div>
                   <div><Label>Subtitle</Label><Input value={hero.subtitle} onChange={(e) => setHero({ ...hero, subtitle: e.target.value })} /></div>
+                  <div><Label>Mobile Subtitle (shown only on phones)</Label><Input value={hero.mobile_subtitle} onChange={(e) => setHero({ ...hero, mobile_subtitle: e.target.value })} placeholder="Leave empty to use the regular subtitle" /></div>
                 </div>
                 <div>
                   <Label className="mb-2 block">Hero Media (images, GIFs, videos — carousel if multiple)</Label>
