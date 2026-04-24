@@ -245,6 +245,7 @@ const AdminLandingPage = () => {
     { key: "hero", label: "Hero Banner" },
     { key: "marquee", label: "Brand Marquee" },
     { key: "leagues", label: "League Categories" },
+    { key: "heroBoxes", label: "Hero Boxes" },
     { key: "promos", label: "Promo Banners" },
     { key: "customProductSections", label: "Custom Product Sections" },
     { key: "split", label: "Split Promo" },
