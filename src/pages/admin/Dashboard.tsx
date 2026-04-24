@@ -16,7 +16,11 @@ const Dashboard = () => {
         supabase.from("categories").select("id", { count: "exact", head: true }),
         supabase.from("orders").select("id, total, status, created_at").order("created_at", { ascending: false }).limit(10),
         supabase.from("profiles").select("id", { count: "exact", head: true }),
-        supabase.from("orders").select("total, created_at, status").gte("created_at", since).neq("status", "cancelled"),
+        supabase
+          .from("orders")
+          .select("total, created_at, status")
+          .gte("created_at", since)
+          .in("status", ["confirmed", "processing", "shipped", "delivered"]),
       ]);
       const lowStock = (products.data ?? []).filter((p) => p.stock < 10).length;
 
