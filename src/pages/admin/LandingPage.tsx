@@ -89,10 +89,11 @@ const AdminLandingPage = () => {
   const [brandLogos, setBrandLogos] = useState<string[]>([]);
   const [customSections, setCustomSections] = useState<CustomSection[]>([]);
   const [customProductSections, setCustomProductSections] = useState<CustomProductSection[]>([]);
+  const [heroBoxes, setHeroBoxes] = useState<HeroBoxesGroup[]>([]);
 
   // Section ordering
   const [sectionOrder, setSectionOrder] = useState<string[]>([
-    "hero", "marquee", "leagues", "promos",
+    "hero", "marquee", "leagues", "heroBoxes", "promos",
     "customProductSections", "split", "customSections", "features", "newsletter", "cta",
   ]);
 
@@ -128,6 +129,7 @@ const AdminLandingPage = () => {
     if (configs.brand_logos) setBrandLogos(configs.brand_logos);
     if (configs.landing_custom_sections) setCustomSections(configs.landing_custom_sections);
     if (configs.landing_custom_product_sections) setCustomProductSections(configs.landing_custom_product_sections);
+    if (configs.landing_hero_boxes) setHeroBoxes(configs.landing_hero_boxes);
     if (configs.landing_section_order) setSectionOrder(configs.landing_section_order);
   }, [configs]);
 
