@@ -1,21 +1,42 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
-import { format } from "date-fns";
+import { format, subDays, startOfDay } from "date-fns";
 import { Package, DollarSign, FolderOpen, AlertTriangle, ShoppingCart, Users } from "lucide-react";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 const Dashboard = () => {
   const { data: stats } = useQuery({
     queryKey: ["admin-stats"],
     queryFn: async () => {
-      const [products, activeProducts, categories, orders, profiles] = await Promise.all([
+      const since = subDays(startOfDay(new Date()), 29).toISOString();
+      const [products, activeProducts, categories, orders, profiles, revenueOrders] = await Promise.all([
         supabase.from("products").select("id, stock", { count: "exact" }),
         supabase.from("products").select("id", { count: "exact", head: true }).eq("is_active", true),
         supabase.from("categories").select("id", { count: "exact", head: true }),
         supabase.from("orders").select("id, total, status, created_at").order("created_at", { ascending: false }).limit(10),
         supabase.from("profiles").select("id", { count: "exact", head: true }),
+        supabase.from("orders").select("total, created_at, status").gte("created_at", since).neq("status", "cancelled"),
       ]);
       const lowStock = (products.data ?? []).filter((p) => p.stock < 10).length;
+
+      // Build last 30 days revenue series
+      const buckets = new Map<string, number>();
+      for (let i = 29; i >= 0; i--) {
+        const d = format(subDays(new Date(), i), "yyyy-MM-dd");
+        buckets.set(d, 0);
+      }
+      (revenueOrders.data ?? []).forEach((o: any) => {
+        const d = format(new Date(o.created_at), "yyyy-MM-dd");
+        if (buckets.has(d)) buckets.set(d, (buckets.get(d) ?? 0) + Number(o.total));
+      });
+      const revenueSeries = Array.from(buckets.entries()).map(([date, total]) => ({
+        date,
+        label: format(new Date(date), "MMM d"),
+        revenue: Math.round(total),
+      }));
+      const totalRevenue = revenueSeries.reduce((s, r) => s + r.revenue, 0);
+
       return {
         totalProducts: products.count ?? 0,
         activeProducts: activeProducts.count ?? 0,
@@ -24,6 +45,8 @@ const Dashboard = () => {
         orderCount: orders.data?.length ?? 0,
         customerCount: profiles.count ?? 0,
         recentOrders: orders.data ?? [],
+        revenueSeries,
+        totalRevenue,
       };
     },
   });
@@ -55,6 +78,63 @@ const Dashboard = () => {
             </div>
           );
         })}
+      </div>
+
+      <div className="border border-border p-4 sm:p-6 mb-10">
+        <div className="flex items-start justify-between mb-6 flex-wrap gap-2">
+          <div>
+            <p className="text-muted-foreground uppercase tracking-widest text-[10px] sm:text-xs">Revenue</p>
+            <p className="text-2xl sm:text-3xl font-semibold mt-1">৳{(stats?.totalRevenue ?? 0).toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground mt-1">Last 30 days</p>
+          </div>
+        </div>
+        <div className="h-64 sm:h-80 -ml-2">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={stats?.revenueSeries ?? []} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="hsl(var(--foreground))" stopOpacity={0.25} />
+                  <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" vertical={false} />
+              <XAxis
+                dataKey="label"
+                stroke="hsl(var(--muted-foreground))"
+                tick={{ fontSize: 11 }}
+                tickLine={false}
+                axisLine={false}
+                interval="preserveStartEnd"
+                minTickGap={24}
+              />
+              <YAxis
+                stroke="hsl(var(--muted-foreground))"
+                tick={{ fontSize: 11 }}
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={(v) => `৳${(v / 1000).toFixed(v >= 1000 ? 0 : 1)}k`}
+                width={50}
+              />
+              <Tooltip
+                contentStyle={{
+                  background: "hsl(var(--background))",
+                  border: "1px solid hsl(var(--border))",
+                  borderRadius: 0,
+                  fontSize: 12,
+                }}
+                formatter={(v: any) => [`৳${Number(v).toLocaleString()}`, "Revenue"]}
+                labelStyle={{ color: "hsl(var(--muted-foreground))" }}
+              />
+              <Area
+                type="monotone"
+                dataKey="revenue"
+                stroke="hsl(var(--foreground))"
+                strokeWidth={2}
+                fill="url(#revFill)"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
       </div>
 
       <h3 className="mb-4">Recent Orders</h3>
