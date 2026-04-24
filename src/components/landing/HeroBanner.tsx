@@ -99,17 +99,17 @@ const HeroBanner = () => {
 
         {/* All content inside the image — constrained to center third */}
         <div className="absolute inset-y-0 left-1/3 right-1/3 z-10 flex flex-col items-center justify-center text-center px-3 sm:px-4">
-          <h1 className="text-background text-[clamp(1rem,2.5vw,2.75rem)] tracking-tight leading-[1.1] font-normal">
+          <h1 className="text-background text-[clamp(1rem,2.5vw,2.75rem)] lg:text-5xl xl:text-6xl tracking-tight leading-[1.1] font-normal">
             {h.title}
           </h1>
           {h.subtitle && (
-            <p className="text-background/70 mt-2 sm:mt-3 font-normal leading-relaxed text-[clamp(0.7rem,1.1vw,1.125rem)]">
+            <p className="text-background/70 mt-2 sm:mt-3 lg:mt-4 font-normal leading-relaxed text-[clamp(0.7rem,1.1vw,1.125rem)] lg:text-xl xl:text-2xl">
               {h.subtitle}
             </p>
           )}
           {h.button_link && (
-            <Link to={h.button_link} className="mt-4 sm:mt-6">
-              <Button size="sm" className="bg-background text-foreground border-2 border-muted relative overflow-hidden before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)] text-[clamp(0.65rem,1vw,0.85rem)] md:h-10 md:px-6 h-9 px-5" arrow>
+            <Link to={h.button_link} className="mt-4 sm:mt-6 lg:mt-8">
+              <Button size="sm" className="bg-background text-foreground border-2 border-muted relative overflow-hidden before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)] text-[clamp(0.65rem,1vw,0.85rem)] md:h-10 md:px-6 h-9 px-5 lg:text-base lg:h-12 lg:px-8 xl:text-lg xl:h-14 xl:px-10" arrow>
                 {h.button_text || "Shop Now"}
               </Button>
             </Link>
