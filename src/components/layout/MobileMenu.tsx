@@ -10,13 +10,7 @@ interface MobileMenuProps {
 }
 
 const menuItemBase =
-  "group relative overflow-hidden block w-full text-left uppercase tracking-widest text-xs font-normal px-4 py-2.5 border-2 border-muted bg-background text-foreground active:scale-[0.97] transition-transform";
-
-const menuItemOverlay =
-  "absolute inset-0 bg-secondary origin-left scale-x-0 group-hover:scale-x-100 group-active:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)]";
-
-const menuItemText =
-  "relative z-10 inline-block transition-colors duration-300 group-hover:text-secondary-foreground group-active:text-secondary-foreground";
+  "block w-full text-left uppercase tracking-widest text-xs font-normal px-4 py-3 text-foreground hover:bg-secondary hover:text-secondary-foreground transition-colors";
 
 const MobileMenu = ({ open, onClose, categories }: MobileMenuProps) => {
   const { user, signOut } = useAuth();
@@ -37,8 +31,7 @@ const MobileMenu = ({ open, onClose, categories }: MobileMenuProps) => {
               onClick={onClose}
               className={menuItemBase}
             >
-              <span className={menuItemOverlay} />
-              <span className={menuItemText}>{cat.name}</span>
+              {cat.name}
             </Link>
           ))}
 
@@ -46,34 +39,27 @@ const MobileMenu = ({ open, onClose, categories }: MobileMenuProps) => {
             {user ? (
               <>
                 <Link to="/account/profile" onClick={onClose} className={menuItemBase}>
-                  <span className={menuItemOverlay} />
-                  <span className={menuItemText}>My Account</span>
+                  My Account
                 </Link>
                 <Link to="/account/orders" onClick={onClose} className={menuItemBase}>
-                  <span className={menuItemOverlay} />
-                  <span className={menuItemText}>Orders</span>
+                  Orders
                 </Link>
                 <Link to="/account/wishlist" onClick={onClose} className={menuItemBase}>
-                  <span className={menuItemOverlay} />
-                  <span className={menuItemText}>Wishlist</span>
+                  Wishlist
                 </Link>
                 <button
                   onClick={() => {
                     signOut();
                     onClose();
                   }}
-                  className={cn(menuItemBase, "text-destructive")}
+                  className={cn(menuItemBase, "text-destructive hover:bg-destructive hover:text-destructive-foreground")}
                 >
-                  <span className={menuItemOverlay} />
-                  <span className={cn(menuItemText, "text-destructive group-hover:text-secondary-foreground group-active:text-secondary-foreground")}>
-                    Sign Out
-                  </span>
+                  Sign Out
                 </button>
               </>
             ) : (
               <Link to="/auth" onClick={onClose} className={menuItemBase}>
-                <span className={menuItemOverlay} />
-                <span className={menuItemText}>Sign In / Register</span>
+                Sign In / Register
               </Link>
             )}
           </div>
