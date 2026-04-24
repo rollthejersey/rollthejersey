@@ -227,6 +227,44 @@ const AdminLandingPage = () => {
   const updateCPS = (i: number, field: string, val: any) => { const n = [...customProductSections]; (n[i] as any)[field] = val; setCustomProductSections(n); };
   const removeCPS = (i: number) => setCustomProductSections(customProductSections.filter((_, idx) => idx !== i));
 
+  // Hero Boxes helpers
+  const addHeroBoxGroup = () => {
+    setHeroBoxes([
+      ...heroBoxes,
+      {
+        id: crypto.randomUUID(),
+        title: "",
+        enabled: true,
+        boxes: [
+          { id: crypto.randomUUID(), label: "", image: "", link: "" },
+          { id: crypto.randomUUID(), label: "", image: "", link: "" },
+          { id: crypto.randomUUID(), label: "", image: "", link: "" },
+        ],
+      },
+    ]);
+  };
+  const updateHeroBoxGroup = (i: number, field: keyof HeroBoxesGroup, val: any) => {
+    const n = [...heroBoxes];
+    (n[i] as any)[field] = val;
+    setHeroBoxes(n);
+  };
+  const removeHeroBoxGroup = (i: number) => setHeroBoxes(heroBoxes.filter((_, idx) => idx !== i));
+  const addBoxToGroup = (gi: number) => {
+    const n = [...heroBoxes];
+    n[gi].boxes = [...(n[gi].boxes ?? []), { id: crypto.randomUUID(), label: "", image: "", link: "" }];
+    setHeroBoxes(n);
+  };
+  const updateBox = (gi: number, bi: number, field: keyof HeroBox, val: string) => {
+    const n = [...heroBoxes];
+    (n[gi].boxes[bi] as any)[field] = val;
+    setHeroBoxes(n);
+  };
+  const removeBox = (gi: number, bi: number) => {
+    const n = [...heroBoxes];
+    n[gi].boxes = n[gi].boxes.filter((_, idx) => idx !== bi);
+    setHeroBoxes(n);
+  };
+
   // Reorder
   const moveSection = (key: string, dir: "up" | "down") => {
     const arr = [...sectionOrder];
