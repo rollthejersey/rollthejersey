@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useProducts, useCategories } from "@/hooks/useProducts";
 import ProductCard from "@/components/ProductCard";
+import ProductCardSkeleton from "@/components/ProductCardSkeleton";
+import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -43,6 +45,7 @@ const useBrands = () =>
 
 /* ─── constants ─── */
 const ITEMS_PER_PAGE = 24;
+const SKELETON_COUNT = 8;
 
 /* ─── component ─── */
 const Shop = () => {
@@ -135,7 +138,14 @@ const Shop = () => {
   }, [allProducts, search, selectedBrands, selectedCategories, priceRange, sort, selectedCustom, teamFilter]);
 
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
-  const paginated = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
+  const visible = filtered.slice(0, page * ITEMS_PER_PAGE);
+  const hasMore = visible.length < filtered.length;
+
+  const loadMore = useCallback(() => {
+    setPage((p) => p + 1);
+  }, []);
+
+  const sentinelRef = useInfiniteScroll(loadMore, { hasMore, rootMargin: "600px" });
 
   // Reset page on filter change
   useEffect(() => {
@@ -423,7 +433,7 @@ const Shop = () => {
                 <div key={i} className="aspect-square bg-secondary animate-pulse" />
               ))}
             </div>
-          ) : paginated.length === 0 ? (
+          ) : visible.length === 0 ? (
             <div className="text-center py-20">
               <p className="text-muted-foreground mb-4">No products match your filters.</p>
               {hasActiveFilters && (
@@ -435,7 +445,7 @@ const Shop = () => {
           ) : (
             <>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-                {paginated.map((p) => (
+                {visible.map((p) => (
                   <ProductCard
                     key={p.id}
                     id={p.id}
@@ -448,31 +458,18 @@ const Shop = () => {
                     images={p.images as string[]}
                   />
                 ))}
+                {hasMore &&
+                  Array.from({ length: SKELETON_COUNT }).map((_, i) => (
+                    <ProductCardSkeleton key={`sk-${i}`} />
+                  ))}
               </div>
 
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="flex items-center justify-center gap-2 mt-10">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={page <= 1}
-                    onClick={() => { setPage((p) => p - 1); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-                  >
-                    Previous
-                  </Button>
-                  <span className="text-sm text-muted-foreground px-3">
-                    Page {page} of {totalPages}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={page >= totalPages}
-                    onClick={() => { setPage((p) => p + 1); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-                  >
-                    Next
-                  </Button>
-                </div>
+              {/* Infinite scroll sentinel */}
+              {hasMore && <div ref={sentinelRef} className="h-1 w-full" aria-hidden="true" />}
+              {!hasMore && filtered.length > ITEMS_PER_PAGE && (
+                <p className="text-center text-xs uppercase tracking-[0.2em] text-muted-foreground mt-10">
+                  End of results
+                </p>
               )}
             </>
           )}
