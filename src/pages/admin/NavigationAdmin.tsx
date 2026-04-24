@@ -17,6 +17,15 @@ const AdminNavigation = () => {
   const [buttons, setButtons] = useState<{ icon: string; label: string; url: string }[]>([]);
   const [headerTitle, setHeaderTitle] = useState("");
   const [headerSubtitle, setHeaderSubtitle] = useState("");
+  const [builtinUrls, setBuiltinUrls] = useState<Record<string, string>>({
+    support: "/pages/support",
+    wishlist: "/account/wishlist",
+    account: "/account/profile",
+    cart: "/cart",
+  });
+  const [builtinEnabled, setBuiltinEnabled] = useState<Record<string, boolean>>({
+    search: true, support: true, account: true, cart: true, wishlist: true,
+  });
 
   const { data: config } = useQuery({
     queryKey: ["site-config", "nav_links"],
@@ -38,6 +47,14 @@ const AdminNavigation = () => {
     queryKey: ["site-config", "nav_buttons"],
     queryFn: async () => {
       const { data } = await (supabase as any).from("site_config").select("value").eq("key", "nav_buttons").single();
+      return data?.value ?? null;
+    },
+  });
+
+  const { data: builtinConfig } = useQuery({
+    queryKey: ["site-config", "nav_builtin"],
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("site_config").select("value").eq("key", "nav_builtin").single();
       return data?.value ?? null;
     },
   });
@@ -74,6 +91,13 @@ const AdminNavigation = () => {
   useEffect(() => {
     if (buttonsConfig && Array.isArray(buttonsConfig)) setButtons(buttonsConfig);
   }, [buttonsConfig]);
+
+  useEffect(() => {
+    if (builtinConfig && typeof builtinConfig === "object") {
+      if (builtinConfig.urls) setBuiltinUrls((u) => ({ ...u, ...builtinConfig.urls }));
+      if (builtinConfig.enabled) setBuiltinEnabled((e) => ({ ...e, ...builtinConfig.enabled }));
+    }
+  }, [builtinConfig]);
 
   useEffect(() => {
     if (headerConfig) {
@@ -129,15 +153,20 @@ const AdminNavigation = () => {
       { key: "nav_buttons", value: filteredButtons, updated_at: now },
       { onConflict: "key" }
     );
+    const { error: e4 } = await (supabase as any).from("site_config").upsert(
+      { key: "nav_builtin", value: { urls: builtinUrls, enabled: builtinEnabled }, updated_at: now },
+      { onConflict: "key" }
+    );
 
-    if (e1 || e2 || e3) {
-      toast({ title: "Error", description: (e1 || e2 || e3)!.message, variant: "destructive" });
+    if (e1 || e2 || e3 || e4) {
+      toast({ title: "Error", description: (e1 || e2 || e3 || e4)!.message, variant: "destructive" });
       return;
     }
     toast({ title: "Navigation saved!" });
     qc.invalidateQueries({ queryKey: ["site-config", "nav_links"] });
     qc.invalidateQueries({ queryKey: ["site-config", "nav_header"] });
     qc.invalidateQueries({ queryKey: ["site-config", "nav_buttons"] });
+    qc.invalidateQueries({ queryKey: ["site-config", "nav_builtin"] });
   };
 
   return (
