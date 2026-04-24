@@ -1,14 +1,20 @@
 import { useParams } from "react-router-dom";
 import { useProducts } from "@/hooks/useProducts";
-import ProductGrid from "@/components/ProductGrid";
+import ProductCard from "@/components/ProductCard";
+import ProductCardSkeleton from "@/components/ProductCardSkeleton";
+import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
+
+const PAGE_SIZE = 24;
+const SKELETON_COUNT = 8;
 
 const Category = () => {
   const { slug } = useParams<{ slug: string }>();
   const { data: products = [], isLoading } = useProducts(slug);
   const [sort, setSort] = useState("newest");
+  const [page, setPage] = useState(1);
 
   const sorted = useMemo(() => {
     const arr = [...products];
@@ -16,6 +22,17 @@ const Category = () => {
     else if (sort === "price-desc") arr.sort((a, b) => b.price - a.price);
     return arr;
   }, [products, sort]);
+
+  // Reset paging when filters/category change
+  useEffect(() => {
+    setPage(1);
+  }, [slug, sort]);
+
+  const visible = sorted.slice(0, page * PAGE_SIZE);
+  const hasMore = visible.length < sorted.length;
+
+  const loadMore = useCallback(() => setPage((p) => p + 1), []);
+  const sentinelRef = useInfiniteScroll(loadMore, { hasMore, rootMargin: "600px" });
 
   const title = slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : "All";
 
@@ -80,13 +97,40 @@ const Category = () => {
       {isLoading ? (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="aspect-square bg-secondary animate-pulse" />
+            <ProductCardSkeleton key={i} />
           ))}
         </div>
       ) : sorted.length === 0 ? (
         <p className="text-muted-foreground text-center py-16">No products found in this category.</p>
       ) : (
-        <ProductGrid products={sorted} />
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            {visible.map((p) => (
+              <ProductCard
+                key={p.id}
+                id={p.id}
+                name={p.name}
+                slug={p.slug}
+                brand={p.brand}
+                price={p.price}
+                comparePrice={p.compare_price}
+                image={p.images?.[0] ?? "/placeholder.svg"}
+                images={p.images as string[]}
+                stock={p.stock}
+              />
+            ))}
+            {hasMore &&
+              Array.from({ length: SKELETON_COUNT }).map((_, i) => (
+                <ProductCardSkeleton key={`sk-${i}`} />
+              ))}
+          </div>
+          {hasMore && <div ref={sentinelRef} className="h-1 w-full" aria-hidden="true" />}
+          {!hasMore && sorted.length > PAGE_SIZE && (
+            <p className="text-center text-xs uppercase tracking-[0.2em] text-muted-foreground mt-10">
+              End of results
+            </p>
+          )}
+        </>
       )}
     </div>
   );
