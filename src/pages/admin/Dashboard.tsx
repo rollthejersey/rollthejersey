@@ -76,7 +76,7 @@ const Dashboard = () => {
             <div key={card.label} className="border border-border p-4 sm:p-6 flex items-start justify-between">
               <div className="min-w-0">
                 <p className="text-muted-foreground uppercase tracking-widest text-[10px] sm:text-sm font-normal">{card.label}</p>
-                <p className="text-2xl sm:text-3xl font-semibold mt-2">{card.value.toLocaleString()}</p>
+                <p className="text-2xl sm:text-3xl mt-2 font-medium">{card.value.toLocaleString()}</p>
               </div>
               <Icon className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground shrink-0" />
             </div>
@@ -88,7 +88,7 @@ const Dashboard = () => {
         <div className="flex items-start justify-between mb-6 flex-wrap gap-2">
           <div>
             <p className="text-muted-foreground uppercase tracking-widest text-[10px] sm:text-xs">Revenue</p>
-            <p className="text-2xl sm:text-3xl font-semibold mt-1">৳{(stats?.totalRevenue ?? 0).toLocaleString()}</p>
+            <p className="text-2xl sm:text-3xl mt-1 font-medium">৳{(stats?.totalRevenue ?? 0).toLocaleString()}</p>
             <p className="text-xs text-muted-foreground mt-1">Last 30 days</p>
           </div>
         </div>
