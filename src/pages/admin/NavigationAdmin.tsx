@@ -322,6 +322,7 @@ const AdminNavigation = () => {
               <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer shrink-0">
                 <input
                   type="checkbox"
+                  className="h-4 w-4 accent-secondary cursor-pointer"
                   checked={builtinEnabled[b.key] !== false}
                   onChange={(e) => setBuiltinEnabled((s) => ({ ...s, [b.key]: e.target.checked }))}
                 />
