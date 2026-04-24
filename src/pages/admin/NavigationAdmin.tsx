@@ -177,8 +177,8 @@ const AdminNavigation = () => {
           <p className="text-sm text-muted-foreground">Manage your store navigation menu links and header</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={addLink}><Plus className="h-4 w-4 mr-2" />Add Link</Button>
-          <Button onClick={handleSave}><Save className="h-4 w-4 mr-2" />Save</Button>
+          <Button variant="outline" onClick={addLink} className="active:bg-primary active:text-primary-foreground"><Plus className="h-4 w-4 mr-2" />Add Link</Button>
+          <Button onClick={handleSave} className="active:bg-primary active:text-primary-foreground"><Save className="h-4 w-4 mr-2" />Save</Button>
         </div>
       </div>
 
@@ -339,7 +339,7 @@ const AdminNavigation = () => {
           <h2 className="text-lg font-semibold">Custom Action Buttons</h2>
           <p className="text-xs text-muted-foreground">Add extra icon buttons to the right side of the desktop navbar.</p>
         </div>
-        <Button variant="outline" onClick={addButton}><Plus className="h-4 w-4 mr-2" />Add Button</Button>
+        <Button variant="outline" onClick={addButton} className="active:bg-primary active:text-primary-foreground"><Plus className="h-4 w-4 mr-2" />Add Button</Button>
       </div>
       <div className="border border-border divide-y divide-border">
         {buttons.map((btn, i) => {
