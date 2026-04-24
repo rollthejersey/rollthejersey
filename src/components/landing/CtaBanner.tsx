@@ -20,7 +20,7 @@ const CtaBanner = () => {
         </p>
         <Link to={cta.button_link}>
           <Button
-            className="bg-background text-foreground hover:bg-background/90"
+            className="bg-background text-foreground border-background relative overflow-hidden before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)] hover:text-secondary-foreground"
             arrow
           >
             {cta.button_text}
