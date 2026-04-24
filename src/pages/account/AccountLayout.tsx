@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 const links = [
-  { to: "/account/orders", label: "Orders" },
-  { to: "/account/wishlist", label: "Wishlist" },
-  { to: "/account/addresses", label: "Addresses" },
-  { to: "/account/profile", label: "Profile" },
+  { to: "/account/orders", label: "ORDERS" },
+  { to: "/account/wishlist", label: "WISHLIST" },
+  { to: "/account/addresses", label: "ADRESSES" },
+  { to: "/account/profile", label: "PROFILE" },
 ];
 
 const AccountLayout = ({ children }: { children: React.ReactNode }) => {
@@ -46,14 +46,14 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
               to="/rtj-admin"
               className="whitespace-nowrap text-sm py-3 border-b-2 border-transparent font-medium text-primary hover:text-primary/80"
             >
-              Admin Dashboard
+              ADMIN DASHBOARD
             </Link>
           )}
           <button
             onClick={signOut}
             className="whitespace-nowrap text-sm py-3 border-b-2 border-transparent text-destructive hover:text-destructive/80 font-normal"
           >
-            Sign Out
+            SIGN OUT
           </button>
         </div>
       </nav>
