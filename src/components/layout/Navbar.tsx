@@ -26,9 +26,17 @@ const Navbar = () => {
   const { data: logoConfig } = useSiteConfig("logo");
   const { data: navHeader } = useSiteConfig("nav_header");
   const { data: navButtons } = useSiteConfig("nav_buttons");
+  const { data: navBuiltin } = useSiteConfig("nav_builtin");
   const { data: dbCategories = [] } = useCategories();
   const links = (navLinks as any[]) ?? fallbackLinks;
   const customButtons = (navButtons as { icon: string; label: string; url: string }[]) ?? [];
+  const builtinUrls = ((navBuiltin as any)?.urls ?? {}) as Record<string, string>;
+  const builtinEnabled = ((navBuiltin as any)?.enabled ?? {}) as Record<string, boolean>;
+  const showBuiltin = (key: string) => builtinEnabled[key] !== false;
+  const supportUrl = builtinUrls.support || "/pages/support";
+  const wishlistUrl = builtinUrls.wishlist || "/account/wishlist";
+  const accountUrl = builtinUrls.account || "/account/profile";
+  const cartUrl = builtinUrls.cart || "/cart";
   const logoUrl = (logoConfig as any)?.url;
 
   const headerTitle = (navHeader as any)?.title || "";
@@ -100,14 +108,18 @@ const Navbar = () => {
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
-            <button onClick={() => setSearchOpen(true)} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label="Search">
-              <Search className="h-6 w-6 relative z-10" />
-              <span className="tracking-wide text-sm relative z-10">Search</span>
-            </button>
-            <Link to="/pages/support" className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2">
-              <Headphones className="h-6 w-6 relative z-10" />
-              <span className="tracking-wide text-sm relative z-10">Support</span>
-            </Link>
+            {showBuiltin("search") && (
+              <button onClick={() => setSearchOpen(true)} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label="Search">
+                <Search className="h-6 w-6 relative z-10" />
+                <span className="tracking-wide text-sm relative z-10">Search</span>
+              </button>
+            )}
+            {showBuiltin("support") && (
+              <Link to={supportUrl} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2">
+                <Headphones className="h-6 w-6 relative z-10" />
+                <span className="tracking-wide text-sm relative z-10">Support</span>
+              </Link>
+            )}
             {customButtons.map((b, i) => {
               const Icon = navIconMap[b.icon] ?? navIconMap.Star;
               return (
@@ -117,7 +129,8 @@ const Navbar = () => {
                 </Link>
               );
             })}
-            <Link to={user ? "/account/profile" : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label="Account">
+            {showBuiltin("account") && (
+            <Link to={user ? accountUrl : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label="Account">
               {user && avatarUrl ? (
                 <>
                   <Avatar className="h-6 w-6 relative z-10">
@@ -133,6 +146,8 @@ const Navbar = () => {
                 </>
               )}
             </Link>
+            )}
+            {showBuiltin("cart") && (
             <button className="nav-circle-reveal relative flex flex-col items-center gap-1 px-3 py-2" onClick={() => setCartOpen(true)} aria-label="Cart">
               <ShoppingBag className="h-6 w-6 relative z-10" />
               {cartCount > 0 && (
@@ -142,10 +157,13 @@ const Navbar = () => {
               )}
               <span className="tracking-wide text-sm relative z-10">Bag</span>
             </button>
-            <Link to={user ? "/account/wishlist" : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label="Wishlist">
+            )}
+            {showBuiltin("wishlist") && (
+            <Link to={user ? wishlistUrl : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label="Wishlist">
               <Heart className="h-6 w-6 relative z-10" />
               <span className="tracking-wide text-sm relative z-10">Wishlist</span>
             </Link>
+            )}
           </div>
         </div>
 
