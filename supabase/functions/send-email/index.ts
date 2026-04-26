@@ -478,9 +478,9 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json();
-    const { template, to, data, fromName, fromEmail, subject: customSubject } = body;
+    const { template, to, data, fromName, fromEmail, subject: customSubject, preview } = body;
 
-    if (!template || !to) {
+    if (!template || (!to && !preview)) {
       return new Response(JSON.stringify({ error: "Missing 'template' or 'to'" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -554,6 +554,13 @@ Deno.serve(async (req) => {
         return new Response(JSON.stringify({ error: `Unknown template: ${template}` }), {
           status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
+    }
+
+    // Preview mode: return the rendered HTML and subject without sending
+    if (preview) {
+      return new Response(JSON.stringify({ preview: true, subject, html }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const resp = await fetch("https://api.resend.com/emails", {
