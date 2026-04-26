@@ -68,7 +68,7 @@ const FAQAdmin = () => {
     toast({ title: "FAQ added" });
   };
 
-  const update = async (id: string, patch: Record<string, any>) => {
+  const update = async (id: string, patch: Partial<{ question: string; answer: string; is_active: boolean; scope: string; category_slug: string | null; sort_order: number }>) => {
     await supabase.from("faqs").update(patch).eq("id", id);
     qc.invalidateQueries({ queryKey: ["admin-faqs"] });
     qc.invalidateQueries({ queryKey: ["faqs"] });
