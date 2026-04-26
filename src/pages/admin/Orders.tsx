@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { format } from "date-fns";
-import { Eye, Search, X } from "lucide-react";
+import { Eye, Search, X, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -31,6 +31,10 @@ const AdminOrders = () => {
   // Internal note
   const [noteDialog, setNoteDialog] = useState<any>(null);
   const [newNote, setNewNote] = useState("");
+
+  // Delete dialog
+  const [deleteDialog, setDeleteDialog] = useState<any>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const { data: orders = [] } = useQuery({
     queryKey: ["admin-orders"],
@@ -163,6 +167,21 @@ const AdminOrders = () => {
     qc.invalidateQueries({ queryKey: ["admin-order-notes"] });
   };
 
+  const handleDelete = async () => {
+    if (!deleteDialog) return;
+    setDeleting(true);
+    const { error } = await supabase.rpc("delete_order", { _order_id: deleteDialog.id });
+    setDeleting(false);
+    if (error) {
+      toast({ title: "Failed to delete order", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Order deleted" });
+    setDeleteDialog(null);
+    if (viewing?.id === deleteDialog.id) setViewing(null);
+    qc.invalidateQueries({ queryKey: ["admin-orders"] });
+  };
+
   const formatAddress = (addr: any) => {
     if (!addr) return "—";
     if (typeof addr === "string") return addr;
@@ -199,7 +218,7 @@ const AdminOrders = () => {
               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Status</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Total</th>
               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Date</th>
-              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">View</th>
+              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -218,7 +237,18 @@ const AdminOrders = () => {
                 <td className="p-3 text-right font-normal">৳{Number(o.total).toLocaleString()}</td>
                 <td className="p-3 text-right text-muted-foreground font-normal">{format(new Date(o.created_at), "PP")}</td>
                 <td className="p-3 text-right font-normal">
-                  <button onClick={() => setViewing(o)} aria-label="View order"><Eye className="h-4 w-4 inline" /></button>
+                  <div className="inline-flex items-center gap-3">
+                    <button onClick={() => setViewing(o)} aria-label="View order" className="hover:text-primary transition-colors">
+                      <Eye className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => setDeleteDialog(o)}
+                      aria-label="Delete order"
+                      className="text-destructive hover:opacity-70 transition-opacity"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -316,6 +346,28 @@ const AdminOrders = () => {
           <div className="space-y-4">
             <Textarea value={newNote} onChange={(e) => setNewNote(e.target.value)} placeholder="Write a note..." rows={3} />
             <Button onClick={addNote} className="w-full">Add Note</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Order Dialog */}
+      <Dialog open={!!deleteDialog} onOpenChange={(v) => !v && setDeleteDialog(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Order #{deleteDialog?.id?.slice(0, 8)}?</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              This will permanently remove the order, its items, notes and cancellation records from the database. This action cannot be undone.
+            </p>
+            <div className="flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => setDeleteDialog(null)} disabled={deleting}>
+                Cancel
+              </Button>
+              <Button variant="destructive" className="flex-1" onClick={handleDelete} disabled={deleting}>
+                {deleting ? "Deleting..." : "Delete forever"}
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
