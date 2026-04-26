@@ -227,8 +227,6 @@ const AdminLandingPage = () => {
         ctaText: "",
         ctaLink: "",
         enabled: true,
-        titleAnimation: "none",
-        animationSpeed: 1,
       },
     ]);
   };
