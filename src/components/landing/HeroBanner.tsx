@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { transformImage, buildHeroSrcSet } from "@/lib/image";
 
 const INTERVAL = 5000;
 
@@ -86,9 +87,13 @@ const HeroBanner = () => {
           return (
             <img
               key={i}
-              src={src}
+              src={transformImage(src, { width: 1280, quality: 80, resize: "cover" })}
+              srcSet={buildHeroSrcSet(src) || undefined}
+              sizes="100vw"
               alt={`Hero slide ${i + 1}`}
               loading={i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : "auto"}
+              decoding={i === 0 ? "sync" : "async"}
               className={mediaClass}
             />
           );

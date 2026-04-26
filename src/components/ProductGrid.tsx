@@ -13,7 +13,7 @@ interface Product {
 
 const ProductGrid = ({ products }: { products: Product[] }) => (
   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-    {products.map((p) => (
+    {products.map((p, idx) => (
       <ProductCard
         key={p.id}
         id={p.id}
@@ -25,6 +25,8 @@ const ProductGrid = ({ products }: { products: Product[] }) => (
         image={p.images?.[0] ?? "/placeholder.svg"}
         images={p.images as string[]}
         stock={p.stock}
+        // First row (up to 4 cards) is most likely above the fold — load eagerly.
+        priority={idx < 4}
       />
     ))}
   </div>

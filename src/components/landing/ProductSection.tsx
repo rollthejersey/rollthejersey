@@ -74,7 +74,7 @@ const ProductSection = ({ label, title, products, viewAllLink, labelAnimation }:
             className="flex gap-4 md:gap-6 overflow-x-auto scrollbar-hide snap-x snap-mandatory"
             style={{ scrollBehavior: "smooth" }}
           >
-            {products.map((p) => (
+            {products.map((p, idx) => (
               <div
                 key={p.id}
                 className="flex-shrink-0 snap-start w-[46%] sm:w-[40%] md:w-[30%] lg:w-[24%]"
@@ -89,6 +89,7 @@ const ProductSection = ({ label, title, products, viewAllLink, labelAnimation }:
                   image={(p.images?.[0] as string) ?? "/placeholder.svg"}
                   images={p.images as string[]}
                   stock={p.stock}
+                  priority={idx < 4}
                 />
               </div>
             ))}

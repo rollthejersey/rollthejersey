@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import QuickView from "./QuickView";
 import { prefetchRoute } from "@/lib/prefetch";
+import { transformImage, buildSrcSet } from "@/lib/image";
 
 interface ProductCardProps {
   id: string;
@@ -18,9 +19,11 @@ interface ProductCardProps {
   image: string;
   images?: string[];
   stock?: number;
+  /** When true, the image loads eagerly with high priority — use for above-the-fold cards. */
+  priority?: boolean;
 }
 
-const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images, stock }: ProductCardProps) => {
+const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images, stock, priority = false }: ProductCardProps) => {
   const outOfStock = stock !== undefined && stock <= 0;
   const { user } = useAuth();
   const { isInWishlist, toggleWishlist } = useWishlist();
@@ -32,6 +35,14 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
   const [quickView, setQuickView] = useState(false);
 
   const secondImage = images && images.length > 1 ? images[1] : null;
+
+  // Card images render at ~160-400px wide depending on breakpoint (2-col mobile, up to 5-col desktop).
+  // Serve a responsive srcset capped at 800w; primary src is the smallest size for fastest first paint.
+  const sizes = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw";
+  const primarySrc = transformImage(image, { width: 480, quality: 75, resize: "cover" });
+  const primarySrcSet = buildSrcSet(image);
+  const secondarySrc = secondImage ? transformImage(secondImage, { width: 480, quality: 75, resize: "cover" }) : null;
+  const secondarySrcSet = secondImage ? buildSrcSet(secondImage) : "";
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -80,22 +91,29 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
           >
             {/* Primary image */}
             <img
-              src={image}
+              src={primarySrc}
+              srcSet={primarySrcSet || undefined}
+              sizes={sizes}
               alt={name}
               className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
                 hovered && secondImage ? "opacity-0" : "opacity-100"
               } ${outOfStock ? "opacity-50" : ""}`}
-              loading="lazy"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
+              decoding="async"
             />
             {/* Second image (fade in) */}
             {secondImage && (
               <img
-                src={secondImage}
+                src={secondarySrc!}
+                srcSet={secondarySrcSet || undefined}
+                sizes={sizes}
                 alt={`${name} alternate`}
                 className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
                   hovered ? "opacity-100" : "opacity-0"
                 } ${outOfStock ? "opacity-50" : ""}`}
                 loading="lazy"
+                decoding="async"
               />
             )}
 
