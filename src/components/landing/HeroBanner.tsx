@@ -90,7 +90,7 @@ const HeroBanner = () => {
           return (
             <img
               key={i}
-              src={transformImage(src, { width: 1280, quality: 80, resize: "cover" })}
+              src={transformImage(src, { width: 1280, quality: 80, resize: "contain" })}
               srcSet={buildHeroSrcSet(src) || undefined}
               sizes="100vw"
               alt={`Hero slide ${i + 1}`}
