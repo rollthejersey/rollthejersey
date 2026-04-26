@@ -19,10 +19,10 @@ const COLOR_BORDER = "#e5e5e5";
 const COLOR_SUBTLE = "#fafafa";
 const COLOR_CREAM = "#f5ecd0"; // matches site --secondary 48 61% 90%
 
-// Inline SVG wordmark — renders instantly in every client, no external image load,
-// no base64 bloat, no spam penalty. Uses bold uppercase letterforms to match site brand.
-const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="44" viewBox="0 0 440 88" role="img" aria-label="${SITE_NAME}"><rect width="440" height="88" fill="#ffffff"/><text x="220" y="56" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="900" letter-spacing="6" fill="#171717">ROLL THE JERSEY</text><line x1="60" y1="74" x2="380" y2="74" stroke="#171717" stroke-width="2"/></svg>`;
-const LOGO_DATA_URI = `data:image/svg+xml;utf8,${encodeURIComponent(LOGO_SVG)}`;
+// Hosted brand logo (data: URIs are blocked by Gmail/Outlook/Yahoo, so we
+// serve the real file from Supabase storage which every email client renders).
+// Sized for a crisp 220px display (2x = 440px source recommended).
+const LOGO_URL = "https://efubffrsnjeiqttqxlfd.supabase.co/storage/v1/object/public/media/uploads/1776367819575-5x8mw3.webp";
 
 // ============= LAYOUT =============
 function baseLayout(opts: { title: string; preview?: string; bodyHtml: string }) {
@@ -47,7 +47,7 @@ ${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-
       <!-- Header -->
       <tr><td style="padding:40px 32px 32px;text-align:center;border-bottom:1px solid ${COLOR_BORDER};background:${COLOR_BG};">
         <a href="${SITE_URL}" style="text-decoration:none;color:${COLOR_INK};">
-          <img src="${LOGO_DATA_URI}" alt="${SITE_NAME}" width="220" height="44" style="display:block;margin:0 auto;max-width:220px;height:auto;border:0;outline:none;text-decoration:none;">
+          <img src="${LOGO_URL}" alt="${SITE_NAME}" width="160" height="auto" style="display:block;margin:0 auto;max-width:160px;height:auto;border:0;outline:none;text-decoration:none;">
           <div style="margin-top:10px;font-family:${FONT_STACK};font-size:10px;letter-spacing:4px;color:${COLOR_MUTED};font-weight:600;">ROLL WITH STYLE</div>
         </a>
       </td></tr>
@@ -158,7 +158,17 @@ function productRowsHtml(items: any[]) {
   return items.map((i) => {
     const img = getProductImage(i);
     const lineTotal = (i.unit_price || 0) * (i.quantity || 1);
-    const variantStr = i.variant ? `<div style="font-family:${FONT_STACK};font-size:11px;color:${COLOR_MUTED};letter-spacing:1.5px;margin-top:6px;">${escapeHtml(i.variant)}</div>` : "";
+    // Build size / variant line: prefer explicit size, then variant name, then options map
+    const sizeText = i.size || i.variant_name || i.variant || "";
+    const optsText = i.variant_options && typeof i.variant_options === "object"
+      ? Object.entries(i.variant_options).map(([k, v]) => `${k}: ${v}`).join(" · ")
+      : "";
+    const sizeLine = sizeText
+      ? `<div style="font-family:${FONT_STACK};font-size:12px;color:${COLOR_INK};letter-spacing:1.5px;margin-top:6px;"><span style="color:${COLOR_MUTED};">SIZE</span>&nbsp;&nbsp;${escapeHtml(sizeText)}</div>`
+      : "";
+    const optsLine = optsText
+      ? `<div style="font-family:${FONT_STACK};font-size:11px;color:${COLOR_MUTED};letter-spacing:1.2px;margin-top:4px;">${escapeHtml(optsText)}</div>`
+      : "";
     const sku = i.sku ? `<div style="font-family:${FONT_STACK};font-size:10px;color:${COLOR_MUTED};letter-spacing:1.5px;margin-top:4px;">SKU: ${escapeHtml(i.sku)}</div>` : "";
     return `
       <tr>
@@ -167,9 +177,10 @@ function productRowsHtml(items: any[]) {
         </td>
         <td style="padding:18px 0 18px 16px;border-bottom:1px solid ${COLOR_BORDER};vertical-align:top;font-family:${FONT_STACK};">
           <div style="font-size:14px;color:${COLOR_INK};line-height:1.4;letter-spacing:0.3px;">${escapeHtml(i.name)}</div>
-          ${variantStr}
+          ${sizeLine}
+          ${optsLine}
           ${sku}
-          <div style="font-family:${FONT_STACK};font-size:11px;color:${COLOR_MUTED};letter-spacing:1.5px;margin-top:6px;">QTY ${i.quantity}</div>
+          <div style="font-family:${FONT_STACK};font-size:12px;color:${COLOR_INK};letter-spacing:1.5px;margin-top:6px;"><span style="color:${COLOR_MUTED};">QTY</span>&nbsp;&nbsp;${i.quantity}&nbsp;&nbsp;<span style="color:${COLOR_MUTED};">·</span>&nbsp;&nbsp;<span style="color:${COLOR_MUTED};">UNIT</span>&nbsp;&nbsp;${fmtBDT(i.unit_price || 0)}</div>
         </td>
         <td align="right" style="padding:18px 0;border-bottom:1px solid ${COLOR_BORDER};vertical-align:top;font-family:${FONT_STACK};font-size:14px;color:${COLOR_INK};white-space:nowrap;letter-spacing:0.5px;">${fmtBDT(lineTotal)}</td>
       </tr>`;
@@ -255,6 +266,26 @@ function orderStatusHtml(d: any) {
   const trackingUrl = d.trackingUrl || d.tracking_url;
   const carrier = d.carrier || "Courier";
 
+  // Receipt-style item table (renders only when items are passed)
+  const items = Array.isArray(d.items) ? d.items : [];
+  const subtotal = d.subtotal ?? items.reduce((sum: number, it: any) => sum + (it.unit_price || 0) * (it.quantity || 1), 0);
+  const shipping = d.shipping ?? 0;
+  const total = d.total ?? (subtotal + shipping);
+  const hasItems = items.length > 0;
+
+  const receiptBlock = hasItems ? `
+    ${eyebrow("Order Receipt")}
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;border-top:2px solid ${COLOR_INK};">
+      ${productRowsHtml(items)}
+    </table>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;font-family:${FONT_STACK};">
+      <tr><td style="padding:6px 0;color:${COLOR_MUTED};font-size:13px;letter-spacing:0.5px;">Subtotal</td><td align="right" style="padding:6px 0;font-size:14px;color:${COLOR_INK};">${fmtBDT(subtotal)}</td></tr>
+      <tr><td style="padding:6px 0;color:${COLOR_MUTED};font-size:13px;letter-spacing:0.5px;">Shipping</td><td align="right" style="padding:6px 0;font-size:14px;color:${COLOR_INK};">${shipping === 0 ? "FREE" : fmtBDT(shipping)}</td></tr>
+      <tr><td style="padding:16px 0 0;border-top:2px solid ${COLOR_INK};font-size:13px;letter-spacing:2px;color:${COLOR_INK};">TOTAL</td><td align="right" style="padding:16px 0 0;border-top:2px solid ${COLOR_INK};font-size:18px;color:${COLOR_INK};letter-spacing:0.5px;">${fmtBDT(total)}</td></tr>
+    </table>
+    ${divider()}
+  ` : "";
+
   const body = `
     ${eyebrow(s.eyebrow)}
     ${bigTitle(s.title)}
@@ -275,6 +306,8 @@ function orderStatusHtml(d: any) {
         <div style="font-size:15px;color:${COLOR_INK};letter-spacing:1.5px;text-transform:uppercase;">${escapeHtml(d.status)}</div>
       </td></tr>
     </table>
+
+    ${receiptBlock}
 
     ${d.note ? `
     <div style="border-left:3px solid ${COLOR_INK};background:${COLOR_SUBTLE};padding:18px 22px;margin:0 0 28px;font-family:${FONT_STACK};">

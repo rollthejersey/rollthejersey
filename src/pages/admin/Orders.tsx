@@ -84,6 +84,45 @@ const AdminOrders = () => {
     return true;
   });
 
+  // Fetch order items + product images + variant size/options to build a
+  // receipt-style email payload identical to the original confirmation.
+  const buildReceiptData = async (orderId: string) => {
+    const { data: order } = await supabase
+      .from("orders")
+      .select("total")
+      .eq("id", orderId)
+      .single();
+    const { data: items } = await supabase
+      .from("order_items")
+      .select("quantity, unit_price, variant_id, product:products(name, slug, images)")
+      .eq("order_id", orderId);
+    const variantIds = (items ?? []).map((i: any) => i.variant_id).filter(Boolean);
+    let variantMap: Record<string, { name: string; options: any }> = {};
+    if (variantIds.length) {
+      const { data: variants } = await supabase
+        .from("product_variants")
+        .select("id, name, options")
+        .in("id", variantIds);
+      (variants ?? []).forEach((v: any) => { variantMap[v.id] = { name: v.name, options: v.options }; });
+    }
+    const mapped = (items ?? []).map((i: any) => {
+      const v = i.variant_id ? variantMap[i.variant_id] : null;
+      return {
+        name: i.product?.name ?? "Item",
+        size: v?.name ?? null,
+        variant_options: v?.options ?? null,
+        quantity: i.quantity,
+        unit_price: i.unit_price ?? 0,
+        slug: i.product?.slug ?? null,
+        images: i.product?.images ?? [],
+      };
+    });
+    const subtotal = mapped.reduce((s: number, i: any) => s + (i.unit_price || 0) * (i.quantity || 1), 0);
+    const total = order?.total ?? subtotal;
+    const shipping = Math.max(0, total - subtotal);
+    return { items: mapped, subtotal, shipping, total };
+  };
+
   const updateStatus = async (id: string, status: string) => {
     if (status === "cancelled") {
       setCancelDialog(orders.find((o: any) => o.id === id));
@@ -95,6 +134,7 @@ const AdminOrders = () => {
       const order = orders.find((o: any) => o.id === id);
       const customerEmail = (order?.shipping_address as any)?.email;
       if (customerEmail) {
+        const receipt = await buildReceiptData(id);
         supabase.functions.invoke("send-email", {
           body: {
             template: "order-status",
@@ -103,6 +143,10 @@ const AdminOrders = () => {
               customerName: order?.profile?.full_name || (order?.shipping_address as any)?.full_name || "",
               orderId: id,
               status,
+              items: receipt.items,
+              subtotal: receipt.subtotal,
+              shipping: receipt.shipping,
+              total: receipt.total,
             },
           },
         }).catch(console.error);
@@ -132,6 +176,7 @@ const AdminOrders = () => {
     try {
       const customerEmail = (cancelDialog.shipping_address as any)?.email;
       if (customerEmail) {
+        const receipt = await buildReceiptData(cancelDialog.id);
         supabase.functions.invoke("send-email", {
           body: {
             template: "order-status",
@@ -141,6 +186,10 @@ const AdminOrders = () => {
               orderId: cancelDialog.id,
               status: "cancelled",
               note: cancelReason,
+              items: receipt.items,
+              subtotal: receipt.subtotal,
+              shipping: receipt.shipping,
+              total: receipt.total,
             },
           },
         }).catch(console.error);
