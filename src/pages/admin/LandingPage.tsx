@@ -218,7 +218,21 @@ const AdminLandingPage = () => {
 
   // Custom section helpers
   const addCustomSection = () => {
-    setCustomSections([...customSections, { id: crypto.randomUUID(), name: "", title: "", subtitle: "", image: "", ctaText: "", ctaLink: "", enabled: true }]);
+    setCustomSections([
+      ...customSections,
+      {
+        id: crypto.randomUUID(),
+        name: "",
+        title: "",
+        subtitle: "",
+        image: "",
+        ctaText: "",
+        ctaLink: "",
+        enabled: true,
+        titleAnimation: "none",
+        animationSpeed: 1,
+      },
+    ]);
   };
   const updateCustomSection = (i: number, field: string, val: any) => { const n = [...customSections]; (n[i] as any)[field] = val; setCustomSections(n); };
   const removeCustomSection = (i: number) => setCustomSections(customSections.filter((_, idx) => idx !== i));
