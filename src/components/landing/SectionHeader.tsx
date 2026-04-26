@@ -14,6 +14,8 @@ interface SectionHeaderProps {
   onPrev?: () => void;
   onNext?: () => void;
   labelAnimation?: LabelAnimation;
+  /** Animation duration in seconds. Drives the `--label-anim-duration` CSS var. */
+  animationSpeed?: number;
 }
 
 const ArrowButton = ({
@@ -64,6 +66,7 @@ const SectionHeader = ({
   onPrev,
   onNext,
   labelAnimation = "none",
+  animationSpeed,
 }: SectionHeaderProps) => {
   const animClass =
     labelAnimation === "glitch" ? "animate-glitch"
@@ -75,12 +78,18 @@ const SectionHeader = ({
     : undefined;
 
   // Typewriter needs a width hint based on character count
-  const titleStyle = labelAnimation === "typewriter"
-    ? ({ ["--tw-chars" as any]: `${title.length}ch` } as React.CSSProperties)
-    : undefined;
-  const labelStyle = labelAnimation === "typewriter" && label
-    ? ({ ["--tw-chars" as any]: `${label.length}ch` } as React.CSSProperties)
-    : undefined;
+  const speedVar: React.CSSProperties =
+    typeof animationSpeed === "number" && animationSpeed > 0
+      ? ({ ["--label-anim-duration" as any]: `${animationSpeed}s` } as React.CSSProperties)
+      : {};
+  const titleStyle: React.CSSProperties = {
+    ...speedVar,
+    ...(labelAnimation === "typewriter" ? { ["--tw-chars" as any]: `${title.length}ch` } : {}),
+  };
+  const labelStyle: React.CSSProperties = {
+    ...speedVar,
+    ...(labelAnimation === "typewriter" && label ? { ["--tw-chars" as any]: `${label.length}ch` } : {}),
+  };
 
   return (
   <div
