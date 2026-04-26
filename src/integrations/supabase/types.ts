@@ -292,6 +292,42 @@ export type Database = {
         }
         Relationships: []
       }
+      faqs: {
+        Row: {
+          answer: string
+          category_slug: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          question: string
+          scope: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          answer: string
+          category_slug?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          question: string
+          scope?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          answer?: string
+          category_slug?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          question?: string
+          scope?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       league_team_assignments: {
         Row: {
           id: string
