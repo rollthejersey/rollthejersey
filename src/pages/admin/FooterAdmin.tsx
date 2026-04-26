@@ -12,12 +12,14 @@ const SUPABASE_URL = "https://efubffrsnjeiqttqxlfd.supabase.co";
 
 interface FooterLink { label: string; url: string; }
 interface FooterSection { title: string; links: FooterLink[]; }
+interface DeveloperCredit { label: string; name: string; url: string; }
 
 const AdminFooter = () => {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [sections, setSections] = useState<FooterSection[]>([]);
   const [paymentImages, setPaymentImages] = useState<string[]>([]);
+  const [credit, setCredit] = useState<DeveloperCredit>({ label: "Developed by", name: "", url: "" });
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -37,8 +39,17 @@ const AdminFooter = () => {
     },
   });
 
+  const { data: creditConfig } = useQuery({
+    queryKey: ["site-config", "footer_developer_credit"],
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("site_config").select("value").eq("key", "footer_developer_credit").single();
+      return data?.value ?? null;
+    },
+  });
+
   useEffect(() => { if (config) setSections(config); }, [config]);
   useEffect(() => { if (paymentConfig) setPaymentImages(paymentConfig); }, [paymentConfig]);
+  useEffect(() => { if (creditConfig) setCredit({ label: creditConfig.label ?? "Developed by", name: creditConfig.name ?? "", url: creditConfig.url ?? "" }); }, [creditConfig]);
 
   const addSection = () => setSections([...sections, { title: "", links: [] }]);
   const removeSection = (i: number) => setSections(sections.filter((_, idx) => idx !== i));
@@ -89,7 +100,8 @@ const AdminFooter = () => {
     const now = new Date().toISOString();
     const { error: e1 } = await (supabase as any).from("site_config").upsert({ key: "footer_sections", value: sections, updated_at: now }, { onConflict: "key" });
     const { error: e2 } = await (supabase as any).from("site_config").upsert({ key: "footer_payments", value: paymentImages, updated_at: now }, { onConflict: "key" });
-    const error = e1 || e2;
+    const { error: e3 } = await (supabase as any).from("site_config").upsert({ key: "footer_developer_credit", value: credit, updated_at: now }, { onConflict: "key" });
+    const error = e1 || e2 || e3;
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
     toast({ title: "Footer saved!" });
     qc.invalidateQueries({ queryKey: ["site-config"] });
