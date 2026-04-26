@@ -44,9 +44,14 @@ export function transformImage(url: string | null | undefined, opts: ImageTransf
  * Build a responsive srcset for a card-style image.
  * Defaults work for product card grids: 320 / 480 / 640 / 800 widths.
  */
-export function buildSrcSet(url: string, widths: number[] = [320, 480, 640, 800], quality = 75): string {
+export function buildSrcSet(
+  url: string,
+  widths: number[] = [320, 480, 640, 800],
+  quality = 75,
+  resize: "cover" | "contain" | "fill" = "contain",
+): string {
   if (!url || !isSupabaseStorage(url)) return "";
-  return widths.map((w) => `${transformImage(url, { width: w, quality, resize: "cover" })} ${w}w`).join(", ");
+  return widths.map((w) => `${transformImage(url, { width: w, quality, resize })} ${w}w`).join(", ");
 }
 
 /** Build a high-quality wide srcset for hero/banner images. */
