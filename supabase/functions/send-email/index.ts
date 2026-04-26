@@ -19,10 +19,10 @@ const COLOR_BORDER = "#e5e5e5";
 const COLOR_SUBTLE = "#fafafa";
 const COLOR_CREAM = "#f5ecd0"; // matches site --secondary 48 61% 90%
 
-// Inline SVG wordmark — renders instantly in every client, no external image load,
-// no base64 bloat, no spam penalty. Uses bold uppercase letterforms to match site brand.
-const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="44" viewBox="0 0 440 88" role="img" aria-label="${SITE_NAME}"><rect width="440" height="88" fill="#ffffff"/><text x="220" y="56" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="900" letter-spacing="6" fill="#171717">ROLL THE JERSEY</text><line x1="60" y1="74" x2="380" y2="74" stroke="#171717" stroke-width="2"/></svg>`;
-const LOGO_DATA_URI = `data:image/svg+xml;utf8,${encodeURIComponent(LOGO_SVG)}`;
+// Hosted brand logo (data: URIs are blocked by Gmail/Outlook/Yahoo, so we
+// serve the real file from Supabase storage which every email client renders).
+// Sized for a crisp 220px display (2x = 440px source recommended).
+const LOGO_URL = "https://efubffrsnjeiqttqxlfd.supabase.co/storage/v1/object/public/media/uploads/1776367819575-5x8mw3.webp";
 
 // ============= LAYOUT =============
 function baseLayout(opts: { title: string; preview?: string; bodyHtml: string }) {
@@ -47,7 +47,7 @@ ${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-
       <!-- Header -->
       <tr><td style="padding:40px 32px 32px;text-align:center;border-bottom:1px solid ${COLOR_BORDER};background:${COLOR_BG};">
         <a href="${SITE_URL}" style="text-decoration:none;color:${COLOR_INK};">
-          <img src="${LOGO_DATA_URI}" alt="${SITE_NAME}" width="220" height="44" style="display:block;margin:0 auto;max-width:220px;height:auto;border:0;outline:none;text-decoration:none;">
+          <img src="${LOGO_URL}" alt="${SITE_NAME}" width="160" height="auto" style="display:block;margin:0 auto;max-width:160px;height:auto;border:0;outline:none;text-decoration:none;">
           <div style="margin-top:10px;font-family:${FONT_STACK};font-size:10px;letter-spacing:4px;color:${COLOR_MUTED};font-weight:600;">ROLL WITH STYLE</div>
         </a>
       </td></tr>
