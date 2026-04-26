@@ -292,6 +292,66 @@ export type Database = {
         }
         Relationships: []
       }
+      emails: {
+        Row: {
+          created_at: string
+          direction: string
+          from_email: string
+          from_name: string | null
+          html_body: string | null
+          id: string
+          in_reply_to: string | null
+          message_id: string | null
+          raw: Json | null
+          replied_at: string | null
+          replied_by: string | null
+          status: string
+          subject: string | null
+          text_body: string | null
+          thread_id: string
+          to_email: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          direction: string
+          from_email: string
+          from_name?: string | null
+          html_body?: string | null
+          id?: string
+          in_reply_to?: string | null
+          message_id?: string | null
+          raw?: Json | null
+          replied_at?: string | null
+          replied_by?: string | null
+          status?: string
+          subject?: string | null
+          text_body?: string | null
+          thread_id?: string
+          to_email: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          direction?: string
+          from_email?: string
+          from_name?: string | null
+          html_body?: string | null
+          id?: string
+          in_reply_to?: string | null
+          message_id?: string | null
+          raw?: Json | null
+          replied_at?: string | null
+          replied_by?: string | null
+          status?: string
+          subject?: string | null
+          text_body?: string | null
+          thread_id?: string
+          to_email?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       faqs: {
         Row: {
           answer: string

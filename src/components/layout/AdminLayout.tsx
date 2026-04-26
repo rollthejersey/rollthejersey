@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Package, FolderOpen, Tag, ShoppingCart, Users,
   Star, BookOpen, Ticket, Layout, Navigation, PanelBottom,
   FileText, Image, Filter, Bot,
-  Store, LogOut, PanelLeftClose, PanelLeftOpen, Megaphone, Share2, Menu, X, Trophy, Shield, Globe, Search, HelpCircle,
+  Store, LogOut, PanelLeftClose, PanelLeftOpen, Megaphone, Share2, Menu, X, Trophy, Shield, Globe, Search, HelpCircle, Inbox,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ const adminLinks = [
   { to: "/rtj-admin/countries", label: "Countries", icon: Globe },
   { to: "/rtj-admin/orders", label: "Orders", icon: ShoppingCart },
   { to: "/rtj-admin/customers", label: "Customers", icon: Users },
+  { to: "/rtj-admin/emails", label: "Inbox", icon: Inbox },
   { to: "/rtj-admin/reviews", label: "Reviews", icon: Star },
   { to: "/rtj-admin/blog", label: "Blog", icon: BookOpen },
   { to: "/rtj-admin/coupons", label: "Coupons", icon: Ticket },

@@ -52,6 +52,7 @@ const AdminSocialLinks = lazy(() => import("./pages/admin/SocialLinksAdmin"));
 const AdminSEO = lazy(() => import("./pages/admin/SEOAdmin"));
 const AdminFAQ = lazy(() => import("./pages/admin/FAQAdmin"));
 const AdminProductEdit = lazy(() => import("./pages/admin/ProductEdit"));
+const AdminEmailsInbox = lazy(() => import("./pages/admin/EmailsInbox"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -116,6 +117,7 @@ const App = () => (
               <Route path="/rtj-admin/notices" element={<AdminRoute><AdminNotices /></AdminRoute>} />
               <Route path="/rtj-admin/social-links" element={<AdminRoute><AdminSocialLinks /></AdminRoute>} />
               <Route path="/rtj-admin/faqs" element={<AdminRoute><AdminFAQ /></AdminRoute>} />
+              <Route path="/rtj-admin/emails" element={<AdminRoute><AdminEmailsInbox /></AdminRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
