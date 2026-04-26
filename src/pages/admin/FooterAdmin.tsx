@@ -153,6 +153,28 @@ const AdminFooter = () => {
         )}
       </div>
 
+      {/* Developer Credit */}
+      <div className="border border-border p-6 space-y-4 mb-6">
+        <div>
+          <Label className="text-xs uppercase tracking-wider">Developer Credit</Label>
+          <p className="text-xs text-muted-foreground mt-1">Shown centered at the bottom of the storefront footer. Clicking the name opens the link in a new tab.</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <Label className="text-xs">Prefix</Label>
+            <Input value={credit.label} onChange={(e) => setCredit({ ...credit, label: e.target.value })} placeholder="Developed by" />
+          </div>
+          <div>
+            <Label className="text-xs">Name</Label>
+            <Input value={credit.name} onChange={(e) => setCredit({ ...credit, name: e.target.value })} placeholder="Your name" />
+          </div>
+          <div>
+            <Label className="text-xs">Link URL</Label>
+            <Input value={credit.url} onChange={(e) => setCredit({ ...credit, url: e.target.value })} placeholder="https://facebook.com/yourprofile" />
+          </div>
+        </div>
+      </div>
+
       <div className="space-y-6">
         {sections.map((section, si) => (
           <div key={si} className="border border-border p-6 space-y-4">
