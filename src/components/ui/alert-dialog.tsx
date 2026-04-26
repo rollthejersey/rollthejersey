@@ -74,7 +74,7 @@ const AlertDialogAction = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Action>
 >(({ className, children, ...props }, ref) => (
   <AlertDialogPrimitive.Action ref={ref} className={cn(buttonVariants(), className)} {...props}>
-    <span className="relative z-10 inline-flex items-center gap-2">{children}</span>
+    <span className="relative z-10 inline-flex items-center gap-2 text-sm">{children}</span>
   </AlertDialogPrimitive.Action>
 ));
 AlertDialogAction.displayName = AlertDialogPrimitive.Action.displayName;
@@ -88,7 +88,7 @@ const AlertDialogCancel = React.forwardRef<
     className={cn(buttonVariants({ variant: "outline" }), "mt-2 sm:mt-0", className)}
     {...props}
   >
-    <span className="relative z-10 inline-flex items-center gap-2">{children}</span>
+    <span className="relative z-10 inline-flex items-center gap-2 text-sm">{children}</span>
   </AlertDialogPrimitive.Cancel>
 ));
 AlertDialogCancel.displayName = AlertDialogPrimitive.Cancel.displayName;
