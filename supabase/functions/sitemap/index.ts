@@ -1,71 +1,27 @@
+// Sitemap router.
+//
+// Serves either the sitemap index (default) or one specific child sitemap
+// based on the `type` query param. This lets Google crawl them in parallel
+// and isolates large sections (products) from smaller ones (pages).
+//
+// Endpoints (all under /functions/v1/sitemap):
+//   /                      → sitemap index (lists all child sitemaps)
+//   /?type=static          → static homepage / shop / auth-free routes
+//   /?type=products        → product pages (with image entries)
+//   /?type=categories      → category pages
+//   /?type=leagues         → league pages
+//   /?type=pages           → CMS static pages
+
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
+const xmlHeaders = {
   "Content-Type": "application/xml; charset=utf-8",
   "Cache-Control": "public, max-age=3600, s-maxage=3600",
   "Access-Control-Allow-Origin": "*",
 };
 
 const BASE_URL = "https://rollthejersey.com";
-
-Deno.serve(async () => {
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-  );
-
-  const [productsRes, categoriesRes, leaguesRes, pagesRes] = await Promise.all([
-    supabase.from("products").select("slug, images, name, updated_at:created_at").eq("is_active", true),
-    supabase.from("categories").select("slug, name"),
-    supabase.from("leagues").select("slug, name").eq("is_active", true),
-    supabase.from("static_pages").select("slug, title").eq("is_published", true),
-  ]);
-
-  const products = productsRes.data || [];
-  const categories = categoriesRes.data || [];
-  const leagues = leaguesRes.data || [];
-  const pages = pagesRes.data || [];
-
-  const today = new Date().toISOString().split("T")[0];
-
-  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n`;
-
-  // Homepage
-  xml += `  <url>\n    <loc>${BASE_URL}/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n`;
-
-  // Shop
-  xml += `  <url>\n    <loc>${BASE_URL}/shop</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>\n`;
-
-  // Products with images
-  for (const p of products) {
-    xml += `  <url>\n    <loc>${BASE_URL}/product/${encodeURIComponent(p.slug)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n`;
-    const imgs = (p.images as string[]) || [];
-    for (const img of imgs) {
-      xml += `    <image:image>\n      <image:loc>${img}</image:loc>\n      <image:title>${escapeXml(p.name)}</image:title>\n    </image:image>\n`;
-    }
-    xml += `  </url>\n`;
-  }
-
-  // Categories
-  for (const c of categories) {
-    xml += `  <url>\n    <loc>${BASE_URL}/category/${encodeURIComponent(c.slug)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
-  }
-
-  // Leagues
-  for (const l of leagues) {
-    xml += `  <url>\n    <loc>${BASE_URL}/league/${encodeURIComponent(l.slug)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>\n`;
-  }
-
-  // Static pages
-  for (const p of pages) {
-    xml += `  <url>\n    <loc>${BASE_URL}/pages/${encodeURIComponent(p.slug)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.5</priority>\n  </url>\n`;
-  }
-
-  xml += `</urlset>`;
-
-  return new Response(xml, { headers: corsHeaders });
-});
+const FN_BASE = "https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap";
 
 function escapeXml(str: string): string {
   return str
@@ -75,3 +31,99 @@ function escapeXml(str: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
 }
+
+function urlsetWrap(inner: string, withImages = false): string {
+  const ns = withImages
+    ? `xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"`
+    : `xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset ${ns}>\n${inner}</urlset>`;
+}
+
+function urlEntry(loc: string, lastmod: string, changefreq: string, priority: string, extra = ""): string {
+  return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n${extra}  </url>\n`;
+}
+
+Deno.serve(async (req) => {
+  const url = new URL(req.url);
+  const type = url.searchParams.get("type");
+  const today = new Date().toISOString().split("T")[0];
+
+  // ── Sitemap index ──
+  if (!type) {
+    const types = ["static", "products", "categories", "leagues", "pages"];
+    let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+    xml += `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+    for (const t of types) {
+      xml += `  <sitemap>\n    <loc>${FN_BASE}?type=${t}</loc>\n    <lastmod>${today}</lastmod>\n  </sitemap>\n`;
+    }
+    xml += `</sitemapindex>`;
+    return new Response(xml, { headers: xmlHeaders });
+  }
+
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+  );
+
+  // ── Static routes (homepage, shop) ──
+  if (type === "static") {
+    let inner = "";
+    inner += urlEntry(`${BASE_URL}/`, today, "daily", "1.0");
+    inner += urlEntry(`${BASE_URL}/shop`, today, "daily", "0.9");
+    return new Response(urlsetWrap(inner), { headers: xmlHeaders });
+  }
+
+  // ── Products (with images) ──
+  if (type === "products") {
+    const { data } = await supabase
+      .from("products")
+      .select("slug, images, name")
+      .eq("is_active", true);
+    const products = data || [];
+    let inner = "";
+    for (const p of products) {
+      const imgs = (p.images as string[]) || [];
+      let imgXml = "";
+      for (const img of imgs) {
+        imgXml += `    <image:image>\n      <image:loc>${escapeXml(img)}</image:loc>\n      <image:title>${escapeXml(p.name)}</image:title>\n    </image:image>\n`;
+      }
+      inner += urlEntry(`${BASE_URL}/product/${encodeURIComponent(p.slug)}`, today, "weekly", "0.8", imgXml);
+    }
+    return new Response(urlsetWrap(inner, true), { headers: xmlHeaders });
+  }
+
+  // ── Categories ──
+  if (type === "categories") {
+    const { data } = await supabase.from("categories").select("slug");
+    const categories = data || [];
+    let inner = "";
+    for (const c of categories) {
+      inner += urlEntry(`${BASE_URL}/category/${encodeURIComponent(c.slug)}`, today, "weekly", "0.7");
+    }
+    return new Response(urlsetWrap(inner), { headers: xmlHeaders });
+  }
+
+  // ── Leagues ──
+  if (type === "leagues") {
+    const { data } = await supabase.from("leagues").select("slug").eq("is_active", true);
+    const leagues = data || [];
+    let inner = "";
+    for (const l of leagues) {
+      inner += urlEntry(`${BASE_URL}/league/${encodeURIComponent(l.slug)}`, today, "weekly", "0.6");
+    }
+    return new Response(urlsetWrap(inner), { headers: xmlHeaders });
+  }
+
+  // ── CMS static pages ──
+  if (type === "pages") {
+    const { data } = await supabase.from("static_pages").select("slug").eq("is_published", true);
+    const pages = data || [];
+    let inner = "";
+    for (const p of pages) {
+      inner += urlEntry(`${BASE_URL}/pages/${encodeURIComponent(p.slug)}`, today, "monthly", "0.5");
+    }
+    return new Response(urlsetWrap(inner), { headers: xmlHeaders });
+  }
+
+  return new Response("Unknown sitemap type", { status: 400, headers: { "Access-Control-Allow-Origin": "*" } });
+});
