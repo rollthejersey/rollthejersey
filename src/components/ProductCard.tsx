@@ -35,12 +35,13 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
   const [quickView, setQuickView] = useState(false);
 
   const secondImage = images && images.length > 1 ? images[1] : null;
+  const hasImage = !!image && image !== "/placeholder.svg";
 
   // Card images render at ~160-400px wide depending on breakpoint (2-col mobile, up to 5-col desktop).
   // Serve a responsive srcset capped at 800w; primary src is the smallest size for fastest first paint.
   const sizes = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw";
-  const primarySrc = transformImage(image, { width: 480, quality: 75, resize: "cover" });
-  const primarySrcSet = buildSrcSet(image);
+  const primarySrc = hasImage ? transformImage(image, { width: 480, quality: 75, resize: "cover" }) : "";
+  const primarySrcSet = hasImage ? buildSrcSet(image) : "";
   const secondarySrc = secondImage ? transformImage(secondImage, { width: 480, quality: 75, resize: "cover" }) : null;
   const secondarySrcSet = secondImage ? buildSrcSet(secondImage) : "";
 
@@ -90,18 +91,27 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
             onMouseLeave={() => setHovered(false)}
           >
             {/* Primary image */}
-            <img
-              src={primarySrc}
-              srcSet={primarySrcSet || undefined}
-              sizes={sizes}
-              alt={name}
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
-                hovered && secondImage ? "opacity-0" : "opacity-100"
-              } ${outOfStock ? "opacity-50" : ""}`}
-              loading={priority ? "eager" : "lazy"}
-              fetchPriority={priority ? "high" : "auto"}
-              decoding="async"
-            />
+            {hasImage ? (
+              <img
+                src={primarySrc}
+                srcSet={primarySrcSet || undefined}
+                sizes={sizes}
+                alt={name}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${
+                  hovered && secondImage ? "opacity-0" : "opacity-100"
+                } ${outOfStock ? "opacity-50" : ""}`}
+                loading={priority ? "eager" : "lazy"}
+                fetchPriority={priority ? "high" : "auto"}
+                decoding="async"
+              />
+            ) : (
+              // Graceful empty state when a product has no images.
+              <div className="absolute inset-0 flex items-center justify-center bg-secondary text-muted-foreground">
+                <div className="text-center px-3">
+                  <div className="text-[10px] uppercase tracking-[0.2em] opacity-60">No image</div>
+                </div>
+              </div>
+            )}
             {/* Second image (fade in) */}
             {secondImage && (
               <img
