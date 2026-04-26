@@ -158,10 +158,24 @@ const EmailsAdmin = () => {
   // a fetch to the edge function in dry-run is overkill. Easiest: rebuild preview via a tiny client-side shim.
   // Implementation choice: we mirror the templates here so preview matches exactly.
   useEffect(() => {
-    setPreviewLoading(true);
-    const t = TEMPLATES.find((x) => x.key === activeTab)!;
-    setPreviewHtml(renderClientPreview(activeTab, t.sample));
-    setPreviewLoading(false);
+    let cancelled = false;
+    (async () => {
+      setPreviewLoading(true);
+      const t = TEMPLATES.find((x) => x.key === activeTab)!;
+      try {
+        const { data, error } = await supabase.functions.invoke("send-email", {
+          body: { template: activeTab, data: t.sample, preview: true },
+        });
+        if (cancelled) return;
+        if (error) throw error;
+        setPreviewHtml((data as any)?.html || "<p style='padding:24px;font-family:sans-serif;color:#888;'>No preview available.</p>");
+      } catch (e: any) {
+        if (!cancelled) setPreviewHtml(`<p style='padding:24px;font-family:sans-serif;color:#c00;'>Preview failed: ${e?.message || "unknown error"}</p>`);
+      } finally {
+        if (!cancelled) setPreviewLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
   }, [activeTab]);
 
   const saveSettings = async () => {
