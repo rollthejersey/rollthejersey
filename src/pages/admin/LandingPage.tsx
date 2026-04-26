@@ -464,23 +464,79 @@ const AdminLandingPage = () => {
                     </div>
                     <div><Label>View All Link</Label><Input value={sec.viewAllLink} onChange={(e) => updateCPS(i, "viewAllLink", e.target.value)} placeholder="/category/football" /></div>
                   </div>
-                  <div>
-                    <Label>Label Animation</Label>
-                    <select
-                      className="w-full h-10 border border-input bg-background px-3 text-sm"
-                      value={sec.headerAnimation ?? "none"}
-                      onChange={(e) => updateCPS(i, "headerAnimation", e.target.value)}
-                      aria-label="Label animation"
-                    >
-                      <option value="none">None</option>
-                      <option value="typewriter">Typewriter</option>
-                      <option value="fire">Fire</option>
-                      <option value="box-outline">Moving Box Outline</option>
-                      <option value="pulse-glow">Pulse Glow</option>
-                      <option value="shimmer">Shimmer</option>
-                      <option value="glitch">Minimal Glitch</option>
-                    </select>
-                    <p className="text-xs text-muted-foreground mt-1 font-normal">Adds an attention-grabbing animation to the section header. Choose "None" to disable.</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label>Label Animation</Label>
+                      <select
+                        className="w-full h-10 border border-input bg-background px-3 text-sm"
+                        value={sec.headerAnimation ?? "none"}
+                        onChange={(e) => updateCPS(i, "headerAnimation", e.target.value)}
+                        aria-label="Label animation"
+                      >
+                        <option value="none">None</option>
+                        <option value="typewriter">Typewriter</option>
+                        <option value="fire">Fire</option>
+                        <option value="box-outline">Moving Box Outline</option>
+                        <option value="pulse-glow">Pulse Glow</option>
+                        <option value="shimmer">Shimmer</option>
+                        <option value="glitch">Minimal Glitch</option>
+                      </select>
+                      <p className="text-xs text-muted-foreground mt-1 font-normal">Adds an attention-grabbing animation to the section header. Choose "None" to disable.</p>
+                    </div>
+                    <div>
+                      <Label>
+                        Animation Speed
+                        <span className="ml-2 text-muted-foreground font-normal">
+                          {Number(sec.animationSpeed ?? 1).toFixed(2)}s
+                        </span>
+                      </Label>
+                      <input
+                        type="range"
+                        min={0.2}
+                        max={6}
+                        step={0.1}
+                        value={sec.animationSpeed ?? 1}
+                        onChange={(e) => updateCPS(i, "animationSpeed", Number(e.target.value))}
+                        disabled={(sec.headerAnimation ?? "none") === "none"}
+                        className="w-full h-10 accent-foreground disabled:opacity-50"
+                        aria-label="Animation speed in seconds"
+                      />
+                      <p className="text-[11px] text-muted-foreground font-normal mt-1">
+                        Lower = faster. Disabled when animation is "None".
+                      </p>
+                    </div>
+                  </div>
+                  {/* Live preview — re-keyed on animation/speed/label/title so the effect restarts on change. */}
+                  <div className="border border-dashed border-border bg-secondary/40 px-4 py-6 mt-1">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Live Preview</span>
+                      <button
+                        type="button"
+                        onClick={() => updateCPS(i, "_previewNonce", Date.now())}
+                        className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-colors"
+                        aria-label="Replay animation"
+                      >
+                        Replay
+                      </button>
+                    </div>
+                    {sec.label && (
+                      <p className="uppercase tracking-[0.3em] text-muted-foreground mb-1 font-normal text-[clamp(0.7rem,1.2vw,1rem)]">
+                        <AnimatedText
+                          key={`l-${sec.headerAnimation ?? "none"}-${sec.animationSpeed ?? 1}-${sec.label}-${(sec as any)._previewNonce ?? 0}`}
+                          text={sec.label}
+                          animation={(sec.headerAnimation ?? "none") as LabelAnimationKind}
+                          speed={typeof sec.animationSpeed === "number" ? sec.animationSpeed : undefined}
+                        />
+                      </p>
+                    )}
+                    <h2 className="text-2xl font-normal">
+                      <AnimatedText
+                        key={`t-${sec.headerAnimation ?? "none"}-${sec.animationSpeed ?? 1}-${sec.title || sec.name}-${(sec as any)._previewNonce ?? 0}`}
+                        text={sec.title || sec.name || "Your section title"}
+                        animation={(sec.headerAnimation ?? "none") as LabelAnimationKind}
+                        speed={typeof sec.animationSpeed === "number" ? sec.animationSpeed : undefined}
+                      />
+                    </h2>
                   </div>
                   <ProductPicker label="Products" selectedIds={sec.productIds} onChange={(ids) => updateCPS(i, "productIds", ids)} />
                 </div>
