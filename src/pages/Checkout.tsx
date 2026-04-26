@@ -94,7 +94,19 @@ const Checkout = () => {
         })),
       });
       supabase.functions.invoke("notify-order", { body: { order_id: result.order_id } }).catch(console.error);
-      // Send branded order confirmation email to customer
+      // Resolve variant info (size + options) so the receipt email can show full detail
+      const variantIds = cartItems.map((i: any) => i.variant_id).filter(Boolean) as string[];
+      let variantMap: Record<string, { name: string; options: any }> = {};
+      if (variantIds.length) {
+        const { data: vRows } = await supabase
+          .from("product_variants")
+          .select("id, name, options")
+          .in("id", variantIds);
+        (vRows ?? []).forEach((v: any) => {
+          variantMap[v.id] = { name: v.name, options: v.options };
+        });
+      }
+      // Send branded purchase-receipt email to customer
       supabase.functions.invoke("send-email", {
         body: {
           template: "order-confirmation",
@@ -102,15 +114,18 @@ const Checkout = () => {
           data: {
             customerName: form.fullName,
             orderId: result.order_id,
-            items: cartItems.map((i: any) => ({
-              name: i.product?.name ?? "Item",
-              variant: i.variant?.name ?? null,
-              quantity: i.quantity,
-              unit_price: i.variant?.price ?? i.product?.price ?? 0,
-              slug: i.product?.slug ?? null,
-              sku: i.variant?.sku ?? i.product?.sku ?? null,
-              images: i.product?.images ?? [],
-            })),
+            items: cartItems.map((i: any) => {
+              const v = i.variant_id ? variantMap[i.variant_id] : null;
+              return {
+                name: i.product?.name ?? "Item",
+                size: v?.name ?? null,
+                variant_options: v?.options ?? null,
+                quantity: i.quantity,
+                unit_price: i.product?.price ?? 0,
+                slug: i.product?.slug ?? null,
+                images: i.product?.images ?? [],
+              };
+            }),
             subtotal: result.subtotal,
             shipping: result.shipping,
             total: result.total,
