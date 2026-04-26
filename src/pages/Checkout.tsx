@@ -287,7 +287,11 @@ const Checkout = () => {
               <span>৳{cartTotal.toLocaleString()}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Shipping</span>
+              <span className="text-muted-foreground">
+                Shipping {cartItems.length > 0 && (
+                  <span className="text-xs">({isDhaka ? "Inside Dhaka" : "Outside Dhaka"})</span>
+                )}
+              </span>
               <span>{shipping === 0 ? "Free" : `৳${shipping}`}</span>
             </div>
             <div className="flex justify-between font-semibold text-base border-t border-border pt-3">
