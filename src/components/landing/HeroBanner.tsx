@@ -68,7 +68,10 @@ const HeroBanner = () => {
           const visibilityClass = i === current
             ? "opacity-100 relative z-[1]"
             : "opacity-0 absolute inset-0 z-0 pointer-events-none";
-          const mediaClass = `w-full max-h-[calc(100vh-4rem)] object-cover sm:object-contain object-top transition-opacity duration-700 ease-in-out ${visibilityClass}`;
+          // Never crop the hero image — always fully visible. The section
+          // shrinks vertically on smaller screens to fit the image's aspect
+          // ratio at the available width.
+          const mediaClass = `w-full h-auto max-h-[calc(100vh-4rem)] object-contain object-top transition-opacity duration-700 ease-in-out ${visibilityClass}`;
 
           if (type === "video") {
             return (
@@ -104,24 +107,24 @@ const HeroBanner = () => {
 
         {/* All content inside the image — constrained to center third */}
         <div className="absolute inset-y-0 left-1/3 right-1/3 z-10 flex flex-col items-center justify-center text-center px-3 sm:px-4">
-          <h1 className="text-background text-[clamp(1.5rem,5.5vw,2.75rem)] lg:text-5xl xl:text-6xl tracking-tight leading-[1.1] font-normal">
+          <h1 className="text-background text-[clamp(1rem,2.5vw,2.75rem)] lg:text-5xl xl:text-6xl tracking-tight leading-[1.1] font-normal">
             {h.title}
           </h1>
           {/* Mobile-only subtitle — blank on phones if not set */}
           {h.mobile_subtitle && (
-            <p className="sm:hidden text-background/70 mt-2 font-normal leading-relaxed text-[clamp(0.85rem,3vw,1.125rem)]">
+            <p className="sm:hidden text-background/70 mt-2 font-normal leading-relaxed text-[clamp(0.55rem,1.1vw,1.125rem)]">
               {h.mobile_subtitle}
             </p>
           )}
           {/* Tablet/desktop subtitle */}
           {h.subtitle && (
-            <p className="hidden sm:block text-background/70 mt-3 lg:mt-4 font-normal leading-relaxed text-[clamp(0.75rem,1.4vw,1.125rem)] lg:text-xl xl:text-xl">
+            <p className="hidden sm:block text-background/70 mt-3 lg:mt-4 font-normal leading-relaxed text-[clamp(0.55rem,1.1vw,1.125rem)] lg:text-xl xl:text-xl">
               {h.subtitle}
             </p>
           )}
           {h.button_link && (
             <Link to={h.button_link} className="mt-4 sm:mt-6 lg:mt-8">
-              <Button size="sm" variant="outline" className="bg-background text-foreground border-2 border-muted text-[clamp(0.8rem,2vw,0.95rem)] md:h-10 md:px-6 h-9 px-5 lg:text-base lg:h-12 lg:px-8 xl:text-lg xl:h-14 xl:px-10" arrow>
+              <Button size="sm" variant="outline" className="bg-background text-foreground border-2 border-muted text-[clamp(0.65rem,1vw,0.85rem)] md:h-10 md:px-6 h-9 px-5 lg:text-base lg:h-12 lg:px-8 xl:text-lg xl:h-14 xl:px-10" arrow>
                 {h.button_text || "Shop Now"}
               </Button>
             </Link>
