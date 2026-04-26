@@ -543,7 +543,11 @@ const AdminLandingPage = () => {
               ))}
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={addCustomProductSection}><Plus className="h-3 w-3 mr-1" />Add Product Section</Button>
-                  <Button onClick={() => saveSectionConfig("customProductSections", "landing_custom_product_sections", customProductSections)}>
+                  <Button onClick={() => saveSectionConfig(
+                    "customProductSections",
+                    "landing_custom_product_sections",
+                    customProductSections.map(({ _previewNonce, ...rest }: any) => rest),
+                  )}>
                     <Save className="h-4 w-4 mr-2" />Save Custom Product Sections
                   </Button>
               </div>
