@@ -3,7 +3,7 @@ import { useProduct } from "@/hooks/useProducts";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, Eye } from "lucide-react";
 import { useState, useCallback } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
@@ -11,6 +11,7 @@ import ImageMagnifier from "@/components/ImageMagnifier";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
 import { useSwipe } from "@/hooks/useSwipe";
 import RelatedProducts from "@/components/RelatedProducts";
+import { useProductPresence } from "@/hooks/useProductPresence";
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -21,6 +22,7 @@ const ProductDetail = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
   const { toast } = useToast();
+  const viewerCount = useProductPresence(product?.id);
 
   const images = (product?.images as string[]) ?? [];
 
@@ -248,6 +250,21 @@ const ProductDetail = () => {
               </span>
             )}
           </div>
+
+          {viewerCount > 0 && (
+            <div
+              key={viewerCount}
+              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground tracking-wide font-normal animate-fade-in"
+              aria-live="polite"
+            >
+              <Eye className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <span>
+                {viewerCount === 1
+                  ? "1 customer is viewing this product"
+                  : `${viewerCount} customers are viewing this product`}
+              </span>
+            </div>
+          )}
 
           {/* Variant Selection */}
           {variants.length > 0 && (
