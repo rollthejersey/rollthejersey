@@ -7,7 +7,7 @@ const corsHeaders = {
 
 const SITE_NAME = "ROLL THE JERSEY";
 const SITE_URL = "https://rollthejersey.com";
-const LOGO_URL = "https://storage.googleapis.com/gpt-engineer-file-uploads/PetUbAm14cOgN8k1ShfG2EDnz1D2/social-images/social-1776367138512-Screenshot_5.webp";
+const LOGO_URL = "https://efubffrsnjeiqttqxlfd.supabase.co/storage/v1/object/public/media/uploads/1776367819575-5x8mw3.webp";
 const SUPPORT_EMAIL = "support@rollthejersey.com";
 
 // ============ THEME (matches site: Viga, white #FFF, black #171717, sharp edges) ============
@@ -42,7 +42,8 @@ ${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-
       <!-- Header -->
       <tr><td style="padding:36px 32px 28px;text-align:center;border-bottom:1px solid ${COLOR_BORDER};">
         <a href="${SITE_URL}" style="text-decoration:none;color:${COLOR_INK};">
-          <div style="font-family:${FONT_STACK};font-size:24px;letter-spacing:4px;color:${COLOR_INK};font-weight:400;">${SITE_NAME}</div>
+          <img src="${LOGO_URL}" alt="${SITE_NAME}" width="160" style="display:block;margin:0 auto 8px;max-width:160px;height:auto;border:0;outline:none;text-decoration:none;">
+          <div style="font-family:${FONT_STACK};font-size:18px;letter-spacing:4px;color:${COLOR_INK};font-weight:400;">${SITE_NAME}</div>
         </a>
         <div style="margin-top:6px;font-family:${FONT_STACK};font-size:10px;letter-spacing:3px;color:${COLOR_MUTED};">ROLL WITH STYLE</div>
       </td></tr>
