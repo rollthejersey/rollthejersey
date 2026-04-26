@@ -72,6 +72,63 @@ const TEMPLATES: { key: TemplateKey; name: string; trigger: string; icon: any; s
       confirmUrl: "https://rollthejersey.com/auth/confirm?token=sample",
     },
   },
+  {
+    key: "onboarding",
+    name: "Care Guide (Day 3-7)",
+    trigger: "Sent a few days after delivery — wash & care tips to reduce returns.",
+    icon: Sparkles,
+    sample: {
+      customerName: "Rakib Hasan",
+      items: [
+        { name: "Argentina Home Jersey 2024", variant: "Size L", quantity: 1, unit_price: 2400, images: [] },
+      ],
+    },
+  },
+  {
+    key: "review-request",
+    name: "Review Request (Day 14-21)",
+    trigger: "Sent 2-3 weeks after delivery to collect product reviews.",
+    icon: Star,
+    sample: {
+      customerName: "Rakib Hasan",
+      items: [
+        { name: "Argentina Home Jersey 2024", variant: "Size L", slug: "argentina-home-2024", images: [] },
+      ],
+      reviewUrl: "https://rollthejersey.com/account/orders",
+    },
+  },
+  {
+    key: "cross-sell",
+    name: "Cross-Sell / Recommendations",
+    trigger: "Sent after purchase to suggest complementary products.",
+    icon: ShoppingCart,
+    sample: {
+      customerName: "Rakib Hasan",
+      recommendations: [
+        { name: "Brazil Home Jersey 2024", price: 2400, slug: "brazil-home-2024", images: [] },
+        { name: "Football Socks Pro", price: 450, slug: "football-socks", images: [] },
+      ],
+    },
+  },
+  {
+    key: "replenishment",
+    name: "Reorder Reminder",
+    trigger: "Sent to inactive customers to encourage repurchase.",
+    icon: RefreshCw,
+    sample: {
+      customerName: "Rakib Hasan",
+      items: [
+        { name: "Argentina Home Jersey 2024", variant: "Size L", quantity: 1, unit_price: 2400, images: [] },
+      ],
+    },
+  },
+  {
+    key: "support",
+    name: "Support / Help",
+    trigger: "Generic help email with support, FAQ, and order links.",
+    icon: LifeBuoy,
+    sample: { customerName: "Rakib Hasan" },
+  },
 ];
 
 const EmailsAdmin = () => {
