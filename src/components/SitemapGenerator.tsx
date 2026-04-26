@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-const BASE_URL = "https://rollthejersey.lovable.app";
+const BASE_URL = "https://rollthejersey.com";
 
 /**
  * This component generates and serves a dynamic sitemap.
