@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import AnimatedText, { LabelAnimationKind } from "./AnimatedText";
 
 interface CustomSectionProps {
   title: string;
@@ -6,9 +7,21 @@ interface CustomSectionProps {
   image: string;
   ctaText: string;
   ctaLink: string;
+  /** Animation applied to the title (and subtitle when applicable). */
+  titleAnimation?: LabelAnimationKind;
+  /** Animation duration in seconds. */
+  animationSpeed?: number;
 }
 
-const CustomSection = ({ title, subtitle, image, ctaText, ctaLink }: CustomSectionProps) => {
+const CustomSection = ({
+  title,
+  subtitle,
+  image,
+  ctaText,
+  ctaLink,
+  titleAnimation = "none",
+  animationSpeed,
+}: CustomSectionProps) => {
   if (!title) return null;
 
   const hasImage = image && image.trim().length > 0;
@@ -34,7 +47,9 @@ const CustomSection = ({ title, subtitle, image, ctaText, ctaLink }: CustomSecti
                 {subtitle}
               </p>
             )}
-            <h2 className="mb-4 text-[clamp(1.25rem,3vw,2rem)]">{title}</h2>
+            <h2 className="mb-4 text-[clamp(1.25rem,3vw,2rem)]">
+              <AnimatedText text={title} animation={titleAnimation} speed={animationSpeed} />
+            </h2>
             {ctaText && ctaLink && (
               <Link
                 to={ctaLink}

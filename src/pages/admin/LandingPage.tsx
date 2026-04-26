@@ -41,6 +41,11 @@ interface CustomSection {
   ctaText: string;
   ctaLink: string;
   enabled: boolean;
+  titleAnimation?:
+    | "none" | "glitch" | "typewriter" | "fire" | "box-outline" | "pulse-glow" | "shimmer"
+    | "letter-reveal" | "word-slide" | "underline-draw" | "marquee-shimmer";
+  /** Animation duration in seconds. */
+  animationSpeed?: number;
 }
 
 interface HeroBox {
@@ -213,7 +218,21 @@ const AdminLandingPage = () => {
 
   // Custom section helpers
   const addCustomSection = () => {
-    setCustomSections([...customSections, { id: crypto.randomUUID(), name: "", title: "", subtitle: "", image: "", ctaText: "", ctaLink: "", enabled: true }]);
+    setCustomSections([
+      ...customSections,
+      {
+        id: crypto.randomUUID(),
+        name: "",
+        title: "",
+        subtitle: "",
+        image: "",
+        ctaText: "",
+        ctaLink: "",
+        enabled: true,
+        titleAnimation: "none",
+        animationSpeed: 1,
+      },
+    ]);
   };
   const updateCustomSection = (i: number, field: string, val: any) => { const n = [...customSections]; (n[i] as any)[field] = val; setCustomSections(n); };
   const removeCustomSection = (i: number) => setCustomSections(customSections.filter((_, idx) => idx !== i));
@@ -653,6 +672,55 @@ const AdminLandingPage = () => {
                   <div className="grid grid-cols-2 gap-3">
                     <div><Label>CTA Text</Label><Input value={sec.ctaText} onChange={(e) => updateCustomSection(i, "ctaText", e.target.value)} /></div>
                     <div><Label>CTA Link</Label><Input value={sec.ctaLink} onChange={(e) => updateCustomSection(i, "ctaLink", e.target.value)} placeholder="/category/sale" /></div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label>Title Animation</Label>
+                      <select
+                        className="w-full h-10 border border-input bg-background px-3 text-sm"
+                        value={sec.titleAnimation ?? "none"}
+                        onChange={(e) => updateCustomSection(i, "titleAnimation", e.target.value)}
+                        aria-label="Title animation"
+                      >
+                        <option value="none">None</option>
+                        <optgroup label="Aesthetic">
+                          <option value="letter-reveal">Letter-by-letter reveal</option>
+                          <option value="word-slide">Word-by-word slide up</option>
+                          <option value="underline-draw">Underline draw + fade</option>
+                          <option value="marquee-shimmer">Marquee shimmer</option>
+                        </optgroup>
+                        <optgroup label="Classic">
+                          <option value="typewriter">Typewriter</option>
+                          <option value="fire">Fire</option>
+                          <option value="box-outline">Moving Box Outline</option>
+                          <option value="pulse-glow">Pulse Glow</option>
+                          <option value="shimmer">Shimmer</option>
+                          <option value="glitch">Minimal Glitch</option>
+                        </optgroup>
+                      </select>
+                    </div>
+                    <div>
+                      <Label>
+                        Animation Speed
+                        <span className="ml-2 text-muted-foreground font-normal">
+                          {Number(sec.animationSpeed ?? 1).toFixed(2)}s
+                        </span>
+                      </Label>
+                      <input
+                        type="range"
+                        min={0.2}
+                        max={6}
+                        step={0.1}
+                        value={sec.animationSpeed ?? 1}
+                        onChange={(e) => updateCustomSection(i, "animationSpeed", Number(e.target.value))}
+                        disabled={(sec.titleAnimation ?? "none") === "none"}
+                        className="w-full h-10 accent-foreground disabled:opacity-50"
+                        aria-label="Animation speed in seconds"
+                      />
+                      <p className="text-[11px] text-muted-foreground font-normal mt-1">
+                        Lower = faster. Disabled when animation is "None".
+                      </p>
+                    </div>
                   </div>
                 </div>
               ))}

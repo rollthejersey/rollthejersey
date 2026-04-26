@@ -106,6 +106,8 @@ const Index = () => {
                 image={s.image}
                 ctaText={s.ctaText}
                 ctaLink={s.ctaLink}
+                titleAnimation={s.titleAnimation ?? "none"}
+                animationSpeed={typeof s.animationSpeed === "number" ? s.animationSpeed : undefined}
               />
             ))}
           </>
