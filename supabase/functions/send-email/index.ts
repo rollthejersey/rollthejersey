@@ -17,6 +17,7 @@ const COLOR_INK = "#171717";
 const COLOR_MUTED = "#737373";
 const COLOR_BORDER = "#e5e5e5";
 const COLOR_SUBTLE = "#fafafa";
+const COLOR_CREAM = "#f5ecd0"; // matches site --secondary 48 61% 90%
 
 // ============= LAYOUT =============
 function baseLayout(opts: { title: string; preview?: string; bodyHtml: string }) {
@@ -78,7 +79,7 @@ function btn(href: string, label: string, variant: "solid" | "outline" = "solid"
   if (variant === "outline") {
     return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;"><tr><td style="border:1.5px solid ${COLOR_INK};padding:14px 32px;background:${COLOR_BG};"><a href="${href}" style="color:${COLOR_INK};text-decoration:none;font-family:${FONT_STACK};font-size:13px;letter-spacing:2.5px;display:inline-block;">${label.toUpperCase()}</a></td></tr></table>`;
   }
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;"><tr><td style="background:${COLOR_INK};padding:14px 32px;"><a href="${href}" style="color:${COLOR_BG};text-decoration:none;font-family:${FONT_STACK};font-size:13px;letter-spacing:2.5px;display:inline-block;">${label.toUpperCase()}</a></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;"><tr><td style="background:${COLOR_CREAM};padding:14px 32px;border:1.5px solid ${COLOR_INK};"><a href="${href}" style="color:${COLOR_INK};text-decoration:none;font-family:${FONT_STACK};font-size:13px;letter-spacing:2.5px;display:inline-block;">${label.toUpperCase()}</a></td></tr></table>`;
 }
 
 function eyebrow(text: string) {
