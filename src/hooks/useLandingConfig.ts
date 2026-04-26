@@ -37,5 +37,9 @@ export const useLandingConfig = () => {
         heroBoxes: map.landing_hero_boxes ?? [],
       };
     },
+    staleTime: 5 * 60 * 1000, // 5 min — config rarely changes, avoid re-fetch on every nav
+    gcTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 };
