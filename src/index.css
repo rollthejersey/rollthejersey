@@ -214,7 +214,7 @@
     100% { transform: translate(0, 0);    text-shadow: 1px 0 0 hsl(var(--destructive) / 0.5), -1px 0 0 hsl(var(--primary) / 0.4); }
   }
   .animate-glitch {
-    animation: glitch-minimal 0.9s infinite steps(1, end);
+    animation: glitch-minimal var(--label-anim-duration, 0.9s) infinite steps(1, end);
     display: inline-block;
     will-change: transform;
   }
@@ -237,7 +237,7 @@
     border-right: 2px solid hsl(var(--foreground));
     width: 0;
     animation:
-      typewriter-type 4s steps(40, end) infinite,
+      typewriter-type var(--label-anim-duration, 4s) steps(40, end) infinite,
       typewriter-caret 0.8s step-end infinite;
     will-change: width;
   }
@@ -261,7 +261,7 @@
     background-clip: text;
     -webkit-text-fill-color: transparent;
     color: transparent;
-    animation: fire-gradient 3s ease-in-out infinite, fire-flicker 1.2s ease-in-out infinite;
+    animation: fire-gradient var(--label-anim-duration, 3s) ease-in-out infinite, fire-flicker calc(var(--label-anim-duration, 3s) * 0.4) ease-in-out infinite;
     will-change: background-position, filter;
   }
 
@@ -281,7 +281,7 @@
     background-repeat: no-repeat;
     background-size: 50% 2px, 2px 50%, 50% 2px, 2px 50%;
     background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%;
-    animation: box-outline-move 3s linear infinite;
+    animation: box-outline-move var(--label-anim-duration, 3s) linear infinite;
     will-change: background-position;
   }
 
@@ -292,7 +292,7 @@
   }
   .animate-pulse-glow {
     display: inline-block;
-    animation: pulse-glow 2.2s ease-in-out infinite;
+    animation: pulse-glow var(--label-anim-duration, 2.2s) ease-in-out infinite;
     will-change: transform, text-shadow;
   }
 
@@ -309,7 +309,93 @@
     background-clip: text;
     -webkit-text-fill-color: transparent;
     color: transparent;
-    animation: shimmer-sweep 2.5s linear infinite;
+    animation: shimmer-sweep var(--label-anim-duration, 2.5s) linear infinite;
+  }
+
+  /* Letter-by-letter reveal — each character fades + slides up sequentially.
+     Apply per-char delay via inline style on the span. */
+  @keyframes letter-rise {
+    0%   { opacity: 0; transform: translateY(0.4em); filter: blur(4px); }
+    60%  { opacity: 1; filter: blur(0); }
+    100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+  .animate-letter-reveal {
+    display: inline-block;
+    white-space: pre;
+  }
+  .animate-letter-reveal > span {
+    display: inline-block;
+    opacity: 0;
+    animation: letter-rise var(--label-anim-duration, 0.6s) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* Word-by-word slide up with soft blur — each word staggered. */
+  @keyframes word-rise {
+    0%   { opacity: 0; transform: translateY(0.6em); filter: blur(6px); }
+    100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+  .animate-word-slide {
+    display: inline-block;
+  }
+  .animate-word-slide > span {
+    display: inline-block;
+    opacity: 0;
+    animation: word-rise var(--label-anim-duration, 0.7s) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    margin-right: 0.25em;
+  }
+
+  /* Underline draw + fade — text fades in as a thin underline draws across. */
+  @keyframes underline-draw {
+    0%   { transform: scaleX(0); }
+    100% { transform: scaleX(1); }
+  }
+  @keyframes underline-fade-in {
+    0%   { opacity: 0; transform: translateY(0.2em); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .animate-underline-draw {
+    display: inline-block;
+    position: relative;
+    padding-bottom: 0.15em;
+    animation: underline-fade-in calc(var(--label-anim-duration, 1.2s) * 0.5) ease-out both;
+  }
+  .animate-underline-draw::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    background: hsl(var(--foreground));
+    transform: scaleX(0);
+    transform-origin: left center;
+    animation: underline-draw var(--label-anim-duration, 1.2s) cubic-bezier(0.7, 0, 0.3, 1) both;
+    animation-delay: calc(var(--label-anim-duration, 1.2s) * 0.4);
+  }
+
+  /* Marquee shimmer — gradient sheen sweeps across once on view, looping. */
+  @keyframes marquee-shimmer-sweep {
+    0%   { background-position: -120% 0; }
+    60%  { background-position: 220% 0; }
+    100% { background-position: 220% 0; }
+  }
+  .animate-marquee-shimmer {
+    display: inline-block;
+    background: linear-gradient(
+      110deg,
+      hsl(var(--foreground)) 0%,
+      hsl(var(--foreground)) 35%,
+      hsl(var(--primary) / 0.9) 48%,
+      hsl(var(--foreground) / 0.4) 52%,
+      hsl(var(--foreground)) 65%,
+      hsl(var(--foreground)) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: marquee-shimmer-sweep var(--label-anim-duration, 3.5s) cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -318,7 +404,14 @@
     .animate-fire,
     .animate-box-outline,
     .animate-pulse-glow,
-    .animate-shimmer { animation: none; }
+    .animate-shimmer,
+    .animate-letter-reveal > span,
+    .animate-word-slide > span,
+    .animate-underline-draw,
+    .animate-marquee-shimmer { animation: none; }
+    .animate-underline-draw::after { animation: none; transform: scaleX(1); }
     .animate-typewriter { width: auto; border-right: 0; }
+    .animate-letter-reveal > span,
+    .animate-word-slide > span { opacity: 1; transform: none; filter: none; }
   }
 }
