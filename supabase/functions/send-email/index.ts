@@ -44,10 +44,14 @@ ${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-
       <!-- Top thin black bar -->
       <tr><td style="background:${COLOR_INK};height:6px;line-height:6px;font-size:0;">&nbsp;</td></tr>
 
-      <!-- Header -->
-      <tr><td style="padding:40px 32px 32px;text-align:center;border-bottom:1px solid ${COLOR_BORDER};background:${COLOR_BG};">
+      <!-- Header (bgcolor attr + nested table survives Gmail dark mode best) -->
+      <tr><td bgcolor="${COLOR_BG}" style="padding:40px 32px 32px;text-align:center;border-bottom:1px solid ${COLOR_BORDER};background:${COLOR_BG} !important;background-color:${COLOR_BG} !important;">
         <a href="${SITE_URL}" style="text-decoration:none;color:${COLOR_INK};">
-          <img src="${LOGO_URL}" alt="${SITE_NAME}" width="160" height="auto" style="display:block;margin:0 auto;max-width:160px;height:auto;border:0;outline:none;text-decoration:none;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;background:${COLOR_BG} !important;background-color:${COLOR_BG} !important;" bgcolor="${COLOR_BG}">
+            <tr><td bgcolor="${COLOR_BG}" style="background:${COLOR_BG} !important;background-color:${COLOR_BG} !important;padding:0;">
+              <img src="${LOGO_URL}" alt="${SITE_NAME}" width="160" height="160" style="display:block;margin:0 auto;width:160px;height:160px;max-width:160px;border:0;outline:none;text-decoration:none;background:${COLOR_BG};">
+            </td></tr>
+          </table>
           <div style="margin-top:10px;font-family:${FONT_STACK};font-size:10px;letter-spacing:4px;color:${COLOR_MUTED};font-weight:600;">ROLL WITH STYLE</div>
         </a>
       </td></tr>
