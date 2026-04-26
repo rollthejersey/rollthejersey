@@ -91,6 +91,35 @@ const Checkout = () => {
         })),
       });
       supabase.functions.invoke("notify-order", { body: { order_id: result.order_id } }).catch(console.error);
+      // Send branded order confirmation email to customer
+      supabase.functions.invoke("send-email", {
+        body: {
+          template: "order-confirmation",
+          to: form.email,
+          data: {
+            customerName: form.fullName,
+            orderId: result.order_id,
+            items: cartItems.map((i: any) => ({
+              name: i.product?.name ?? "Item",
+              variant: i.variant?.name ?? null,
+              quantity: i.quantity,
+              unit_price: i.variant?.price ?? i.product?.price ?? 0,
+            })),
+            subtotal: result.subtotal,
+            shipping: result.shipping,
+            total: result.total,
+            address: {
+              line1: form.line1,
+              line2: form.line2,
+              city: form.city,
+              division: form.division,
+              postal_code: form.postal_code,
+              country: form.country,
+              phone: form.phone,
+            },
+          },
+        },
+      }).catch(console.error);
       toast({ title: "Order placed!", description: "Your order has been placed. We will contact you within 24 hours." });
       navigate("/account/orders");
     } catch (err: any) {

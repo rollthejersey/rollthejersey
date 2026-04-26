@@ -32,6 +32,8 @@ const Profile = () => {
   const [phone, setPhone] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [loading, setLoading] = useState(false);
+  const [newEmail, setNewEmail] = useState("");
+  const [emailLoading, setEmailLoading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [cropDialogOpen, setCropDialogOpen] = useState(false);
@@ -113,6 +115,39 @@ const Profile = () => {
     }
   };
 
+  const handleChangeEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newEmail || newEmail === user?.email) {
+      toast({ title: "Enter a different email address", variant: "destructive" });
+      return;
+    }
+    setEmailLoading(true);
+    const { error } = await supabase.auth.updateUser({ email: newEmail });
+    if (error) {
+      setEmailLoading(false);
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+      return;
+    }
+    // Send branded confirmation email to the NEW address
+    supabase.functions.invoke("send-email", {
+      body: {
+        template: "email-change",
+        to: newEmail,
+        data: {
+          customerName: fullName,
+          oldEmail: user?.email || "",
+          newEmail,
+        },
+      },
+    }).catch(console.error);
+    setEmailLoading(false);
+    toast({
+      title: "Confirmation sent",
+      description: `We've sent a confirmation email to ${newEmail}. Click the link in the email to finalize the change.`,
+    });
+    setNewEmail("");
+  };
+
   const initials = fullName
     ? fullName.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)
     : user?.email?.[0]?.toUpperCase() ?? "U";
@@ -158,6 +193,23 @@ const Profile = () => {
           {loading ? "Saving..." : "Save Changes"}
         </Button>
       </form>
+
+      {/* Change email */}
+      <div className="mt-10 pt-8 border-t border-border">
+        <h3 className="text-base font-semibold mb-1">Change email address</h3>
+        <p className="text-xs text-muted-foreground mb-4">We'll send a confirmation link to your new email. Click it to finalize the change.</p>
+        <form onSubmit={handleChangeEmail} className="space-y-3">
+          <Input
+            type="email"
+            placeholder="new-email@example.com"
+            value={newEmail}
+            onChange={(e) => setNewEmail(e.target.value)}
+          />
+          <Button type="submit" disabled={emailLoading} variant="outline" className="w-full">
+            {emailLoading ? "Sending..." : "Send confirmation email"}
+          </Button>
+        </form>
+      </div>
 
       {/* Crop Dialog */}
       <Dialog open={cropDialogOpen} onOpenChange={setCropDialogOpen}>

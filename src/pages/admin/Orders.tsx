@@ -86,6 +86,24 @@ const AdminOrders = () => {
       return;
     }
     await supabase.from("orders").update({ status: status as any }).eq("id", id);
+    // Send status update email to customer
+    try {
+      const order = orders.find((o: any) => o.id === id);
+      const customerEmail = (order?.shipping_address as any)?.email;
+      if (customerEmail) {
+        supabase.functions.invoke("send-email", {
+          body: {
+            template: "order-status",
+            to: customerEmail,
+            data: {
+              customerName: order?.profile?.full_name || (order?.shipping_address as any)?.full_name || "",
+              orderId: id,
+              status,
+            },
+          },
+        }).catch(console.error);
+      }
+    } catch (e) { console.error(e); }
     qc.invalidateQueries({ queryKey: ["admin-orders"] });
   };
 
@@ -106,6 +124,24 @@ const AdminOrders = () => {
       internal_note: cancelNote || null,
       cancelled_by: user!.id,
     });
+    // Send cancellation email
+    try {
+      const customerEmail = (cancelDialog.shipping_address as any)?.email;
+      if (customerEmail) {
+        supabase.functions.invoke("send-email", {
+          body: {
+            template: "order-status",
+            to: customerEmail,
+            data: {
+              customerName: cancelDialog?.profile?.full_name || (cancelDialog.shipping_address as any)?.full_name || "",
+              orderId: cancelDialog.id,
+              status: "cancelled",
+              note: cancelReason,
+            },
+          },
+        }).catch(console.error);
+      }
+    } catch (e) { console.error(e); }
 
     toast({ title: "Order cancelled" });
     setCancelDialog(null);

@@ -63,14 +63,15 @@ const Auth = () => {
     setLoading(true);
 
     if (isForgot) {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`,
+      // Use branded password-reset email (Resend-powered) instead of default Supabase mailer
+      const { error } = await supabase.functions.invoke("request-password-reset", {
+        body: { email, redirectTo: `${window.location.origin}/reset-password` },
       });
       setLoading(false);
       if (error) {
         toast({ title: "Error", description: error.message, variant: "destructive" });
       } else {
-        toast({ title: "Check your email", description: "Password reset link sent." });
+        toast({ title: "Check your email", description: "If an account exists for this email, a password reset link has been sent." });
         setIsForgot(false);
       }
       return;
