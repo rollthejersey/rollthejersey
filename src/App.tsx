@@ -49,6 +49,7 @@ const AdminBot = lazy(() => import("./pages/admin/BotAdmin"));
 const AdminNotices = lazy(() => import("./pages/admin/Notices"));
 const AdminSocialLinks = lazy(() => import("./pages/admin/SocialLinksAdmin"));
 const AdminSEO = lazy(() => import("./pages/admin/SEOAdmin"));
+const AdminFAQ = lazy(() => import("./pages/admin/FAQAdmin"));
 const AdminProductEdit = lazy(() => import("./pages/admin/ProductEdit"));
 
 const queryClient = new QueryClient({
@@ -112,6 +113,7 @@ const App = () => (
               <Route path="/rtj-admin/bot" element={<AdminRoute><AdminBot /></AdminRoute>} />
               <Route path="/rtj-admin/notices" element={<AdminRoute><AdminNotices /></AdminRoute>} />
               <Route path="/rtj-admin/social-links" element={<AdminRoute><AdminSocialLinks /></AdminRoute>} />
+              <Route path="/rtj-admin/faqs" element={<AdminRoute><AdminFAQ /></AdminRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
