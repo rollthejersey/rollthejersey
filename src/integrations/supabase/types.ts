@@ -53,6 +53,33 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_settings: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          singleton: boolean
+          updated_at: string
+          username: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          singleton?: boolean
+          updated_at?: string
+          username: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          singleton?: boolean
+          updated_at?: string
+          username?: string
+        }
+        Relationships: []
+      }
       blog_posts: {
         Row: {
           content: string | null
@@ -1109,6 +1136,11 @@ export type Database = {
           _shipping_address: Json
         }
         Returns: Json
+      }
+      delete_order: { Args: { _order_id: string }; Returns: undefined }
+      get_admin_email_by_username: {
+        Args: { _username: string }
+        Returns: string
       }
       has_role: {
         Args: {

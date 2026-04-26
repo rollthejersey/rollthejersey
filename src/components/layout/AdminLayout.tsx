@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Package, FolderOpen, Tag, ShoppingCart, Users,
   Star, BookOpen, Ticket, Layout, Navigation, PanelBottom,
   FileText, Image, Filter, Bot,
-  Store, LogOut, PanelLeftClose, PanelLeftOpen, Megaphone, Share2, Menu, X, Trophy, Shield, Globe, Search, HelpCircle, Inbox,
+  Store, LogOut, PanelLeftClose, PanelLeftOpen, Megaphone, Share2, Menu, X, Trophy, Shield, Globe, Search, HelpCircle, Inbox, UserCog,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,7 @@ const adminLinks = [
   { to: "/rtj-admin/filters", label: "Filters", icon: Filter },
   { to: "/rtj-admin/seo", label: "SEO", icon: Search },
   { to: "/rtj-admin/bot", label: "Telegram Bot", icon: Bot },
+  { to: "/rtj-admin/info", label: "Admin Info", icon: UserCog },
 ];
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {
@@ -47,7 +48,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
 
   const handleSignOut = async () => {
     await signOut();
-    navigate("/auth");
+    navigate("/rtj-admin/login");
   };
 
   const NavItem = ({ to, label, icon: Icon }: { to: string; label: string; icon: React.ComponentType<any> }) => {
