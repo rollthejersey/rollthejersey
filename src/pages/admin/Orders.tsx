@@ -95,6 +95,7 @@ const AdminOrders = () => {
       const order = orders.find((o: any) => o.id === id);
       const customerEmail = (order?.shipping_address as any)?.email;
       if (customerEmail) {
+        const receipt = await buildReceiptData(id);
         supabase.functions.invoke("send-email", {
           body: {
             template: "order-status",
@@ -103,6 +104,10 @@ const AdminOrders = () => {
               customerName: order?.profile?.full_name || (order?.shipping_address as any)?.full_name || "",
               orderId: id,
               status,
+              items: receipt.items,
+              subtotal: receipt.subtotal,
+              shipping: receipt.shipping,
+              total: receipt.total,
             },
           },
         }).catch(console.error);
@@ -132,6 +137,7 @@ const AdminOrders = () => {
     try {
       const customerEmail = (cancelDialog.shipping_address as any)?.email;
       if (customerEmail) {
+        const receipt = await buildReceiptData(cancelDialog.id);
         supabase.functions.invoke("send-email", {
           body: {
             template: "order-status",
@@ -141,6 +147,10 @@ const AdminOrders = () => {
               orderId: cancelDialog.id,
               status: "cancelled",
               note: cancelReason,
+              items: receipt.items,
+              subtotal: receipt.subtotal,
+              shipping: receipt.shipping,
+              total: receipt.total,
             },
           },
         }).catch(console.error);
