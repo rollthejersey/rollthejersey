@@ -502,7 +502,7 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { template, to, data, fromName, fromEmail, subject: customSubject, preview } = body;
+    const { template, to, data, fromName, fromEmail, subject: customSubject, preview, replyToMessageId } = body;
 
     if (!template || (!to && !preview)) {
       return new Response(JSON.stringify({ error: "Missing 'template' or 'to'" }), {
@@ -584,6 +584,21 @@ Deno.serve(async (req) => {
         html = supportHtml(data);
         subject ||= `We're here to help`;
         break;
+      case "reply": {
+        // Plain admin reply — wrap the message in the standard layout
+        const message: string = data?.message || "";
+        const safeHtml = message
+          .split(/\n{2,}/)
+          .map((p: string) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:${COLOR_INK};">${p.replace(/\n/g, "<br>")}</p>`)
+          .join("");
+        html = baseLayout({
+          title: subject || "Message from Roll The Jersey",
+          preview: (message || "").slice(0, 100),
+          bodyHtml: `<div style="font-size:15px;line-height:1.7;color:${COLOR_INK};">${safeHtml}</div>`,
+        });
+        subject ||= "Re: your message";
+        break;
+      }
       default:
         return new Response(JSON.stringify({ error: `Unknown template: ${template}` }), {
           status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -595,6 +610,15 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ preview: true, subject, html }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    const extraHeaders: Record<string, string> = {
+      "List-Unsubscribe": `<mailto:${SUPPORT_EMAIL}?subject=unsubscribe>, <${SITE_URL}/account/profile>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    };
+    if (replyToMessageId) {
+      extraHeaders["In-Reply-To"] = replyToMessageId;
+      extraHeaders["References"] = replyToMessageId;
     }
 
     const resp = await fetch("https://api.resend.com/emails", {
@@ -610,10 +634,7 @@ Deno.serve(async (req) => {
         subject,
         html,
         text: htmlToPlainText(html),
-        headers: {
-          "List-Unsubscribe": `<mailto:${SUPPORT_EMAIL}?subject=unsubscribe>, <${SITE_URL}/account/profile>`,
-          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-        },
+        headers: extraHeaders,
       }),
     });
 
