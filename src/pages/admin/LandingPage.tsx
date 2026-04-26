@@ -14,6 +14,7 @@ import ImageUpload from "@/components/admin/ImageUpload";
 import HeroMediaUpload from "@/components/admin/HeroMediaUpload";
 import ProductPicker from "@/components/admin/ProductPicker";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import AnimatedText, { LabelAnimationKind } from "@/components/landing/AnimatedText";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
