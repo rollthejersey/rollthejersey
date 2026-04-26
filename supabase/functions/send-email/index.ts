@@ -5,37 +5,67 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const SITE_NAME = "Roll The Jersey";
+const SITE_NAME = "ROLL THE JERSEY";
 const SITE_URL = "https://rollthejersey.com";
 const LOGO_URL = "https://storage.googleapis.com/gpt-engineer-file-uploads/PetUbAm14cOgN8k1ShfG2EDnz1D2/social-images/social-1776367138512-Screenshot_5.webp";
+const SUPPORT_EMAIL = "support@rollthejersey.com";
 
-// ============= EMAIL TEMPLATES =============
+// ============ THEME (matches site: Viga, white #FFF, black #171717, sharp edges) ============
+const FONT_STACK = `'Viga', 'Arial Narrow', Arial, sans-serif`;
+const COLOR_BG = "#ffffff";
+const COLOR_INK = "#171717";
+const COLOR_MUTED = "#737373";
+const COLOR_BORDER = "#e5e5e5";
+const COLOR_SUBTLE = "#fafafa";
 
+// ============= LAYOUT =============
 function baseLayout(opts: { title: string; preview?: string; bodyHtml: string }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light">
 <title>${opts.title}</title>
+<link href="https://fonts.googleapis.com/css2?family=Viga&display=swap" rel="stylesheet">
 </head>
-<body style="margin:0;padding:0;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0f0f0f;-webkit-font-smoothing:antialiased;">
-${opts.preview ? `<div style="display:none;font-size:1px;color:#fff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">${opts.preview}</div>` : ""}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f5f5f5;padding:40px 16px;">
-  <tr><td align="center">
-    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e5e5e5;">
+<body style="margin:0;padding:0;background:${COLOR_BG};font-family:${FONT_STACK};color:${COLOR_INK};-webkit-font-smoothing:antialiased;">
+${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">${opts.preview}</div>` : ""}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${COLOR_BG};">
+  <tr><td align="center" style="padding:0 16px;">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:${COLOR_BG};">
+
+      <!-- Top thin black bar -->
+      <tr><td style="background:${COLOR_INK};height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>
+
       <!-- Header -->
-      <tr><td style="padding:32px 40px 24px;border-bottom:1px solid #f0f0f0;text-align:center;">
-        <img src="${LOGO_URL}" alt="${SITE_NAME}" width="56" height="56" style="display:inline-block;border-radius:8px;">
-        <div style="margin-top:12px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#0f0f0f;font-weight:700;">${SITE_NAME}</div>
+      <tr><td style="padding:36px 32px 28px;text-align:center;border-bottom:1px solid ${COLOR_BORDER};">
+        <a href="${SITE_URL}" style="text-decoration:none;color:${COLOR_INK};">
+          <div style="font-family:${FONT_STACK};font-size:24px;letter-spacing:4px;color:${COLOR_INK};font-weight:400;">${SITE_NAME}</div>
+        </a>
+        <div style="margin-top:6px;font-family:${FONT_STACK};font-size:10px;letter-spacing:3px;color:${COLOR_MUTED};">ROLL WITH STYLE</div>
       </td></tr>
+
       <!-- Body -->
-      <tr><td style="padding:40px;">${opts.bodyHtml}</td></tr>
+      <tr><td style="padding:48px 32px 40px;">${opts.bodyHtml}</td></tr>
+
       <!-- Footer -->
-      <tr><td style="padding:24px 40px 32px;border-top:1px solid #f0f0f0;text-align:center;font-size:12px;color:#888;line-height:1.6;">
-        <p style="margin:0 0 6px;">Roll with Style. Wear the Jersey.</p>
-        <p style="margin:0 0 12px;"><a href="${SITE_URL}" style="color:#0f0f0f;text-decoration:none;">${SITE_URL.replace("https://","")}</a></p>
-        <p style="margin:0;color:#aaa;">© ${new Date().getFullYear()} ${SITE_NAME}. All rights reserved.</p>
+      <tr><td style="background:${COLOR_INK};padding:32px;text-align:center;color:${COLOR_BG};font-family:${FONT_STACK};">
+        <div style="font-size:14px;letter-spacing:3px;margin-bottom:16px;">${SITE_NAME}</div>
+        <div style="font-size:11px;letter-spacing:1.5px;color:#a3a3a3;line-height:1.8;margin-bottom:16px;">
+          <a href="${SITE_URL}/shop" style="color:#a3a3a3;text-decoration:none;margin:0 8px;">SHOP</a>
+          <span style="color:#525252;">·</span>
+          <a href="${SITE_URL}/account/orders" style="color:#a3a3a3;text-decoration:none;margin:0 8px;">ORDERS</a>
+          <span style="color:#525252;">·</span>
+          <a href="${SITE_URL}/faq" style="color:#a3a3a3;text-decoration:none;margin:0 8px;">FAQ</a>
+          <span style="color:#525252;">·</span>
+          <a href="mailto:${SUPPORT_EMAIL}" style="color:#a3a3a3;text-decoration:none;margin:0 8px;">SUPPORT</a>
+        </div>
+        <div style="font-size:10px;letter-spacing:1.5px;color:#737373;line-height:1.6;">
+          <a href="${SITE_URL}" style="color:#a3a3a3;text-decoration:none;">rollthejersey.com</a><br>
+          © ${new Date().getFullYear()} ${SITE_NAME}. ALL RIGHTS RESERVED.
+        </div>
       </td></tr>
     </table>
   </td></tr>
@@ -43,167 +73,439 @@ ${opts.preview ? `<div style="display:none;font-size:1px;color:#fff;line-height:
 </body></html>`;
 }
 
-function btn(href: string, label: string) {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;"><tr><td style="background:#0f0f0f;padding:14px 28px;"><a href="${href}" style="color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;letter-spacing:0.5px;display:inline-block;">${label}</a></td></tr></table>`;
+function btn(href: string, label: string, variant: "solid" | "outline" = "solid") {
+  if (variant === "outline") {
+    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;"><tr><td style="border:1.5px solid ${COLOR_INK};padding:14px 32px;background:${COLOR_BG};"><a href="${href}" style="color:${COLOR_INK};text-decoration:none;font-family:${FONT_STACK};font-size:13px;letter-spacing:2.5px;display:inline-block;">${label.toUpperCase()}</a></td></tr></table>`;
+  }
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;"><tr><td style="background:${COLOR_INK};padding:14px 32px;"><a href="${href}" style="color:${COLOR_BG};text-decoration:none;font-family:${FONT_STACK};font-size:13px;letter-spacing:2.5px;display:inline-block;">${label.toUpperCase()}</a></td></tr></table>`;
+}
+
+function eyebrow(text: string) {
+  return `<div style="font-family:${FONT_STACK};font-size:10px;letter-spacing:3px;color:${COLOR_MUTED};margin-bottom:12px;">${text.toUpperCase()}</div>`;
+}
+
+function bigTitle(text: string) {
+  return `<h1 style="margin:0 0 20px;font-family:${FONT_STACK};font-size:32px;font-weight:400;color:${COLOR_INK};line-height:1.15;letter-spacing:-0.5px;">${text}</h1>`;
+}
+
+function paragraph(text: string) {
+  return `<p style="margin:0 0 20px;font-family:${FONT_STACK};font-size:15px;line-height:1.7;color:${COLOR_INK};font-weight:400;">${text}</p>`;
+}
+
+function divider() {
+  return `<div style="height:1px;background:${COLOR_BORDER};margin:32px 0;line-height:1px;font-size:0;">&nbsp;</div>`;
 }
 
 function fmtBDT(n: number) {
-  return `৳${Number(n).toLocaleString("en-BD", { maximumFractionDigits: 0 })}`;
+  return `৳${Number(n || 0).toLocaleString("en-BD", { maximumFractionDigits: 0 })}`;
 }
 
-function escapeHtml(s: string) {
+function escapeHtml(s: any) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-// ----- Order Confirmation -----
-function orderConfirmationHtml(d: { customerName: string; orderId: string; items: any[]; subtotal: number; shipping: number; total: number; address: any }) {
-  const itemsRows = d.items.map((i) => `
-    <tr>
-      <td style="padding:14px 0;border-bottom:1px solid #f0f0f0;font-size:14px;">
-        <strong>${escapeHtml(i.name)}</strong>
-        ${i.variant ? `<div style="color:#888;font-size:12px;margin-top:2px;">${escapeHtml(i.variant)}</div>` : ""}
-        <div style="color:#888;font-size:12px;margin-top:2px;">Qty: ${i.quantity}</div>
-      </td>
-      <td align="right" style="padding:14px 0;border-bottom:1px solid #f0f0f0;font-size:14px;font-weight:600;white-space:nowrap;">${fmtBDT(i.unit_price * i.quantity)}</td>
-    </tr>`).join("");
+function getProductImage(item: any): string {
+  // Try several shapes the cart/product may have
+  const imgs = item.images || item.product_images || [];
+  if (Array.isArray(imgs) && imgs.length > 0) {
+    const first = imgs[0];
+    if (typeof first === "string") return first;
+    if (first?.url) return first.url;
+    if (first?.src) return first.src;
+  }
+  if (item.image) return item.image;
+  if (item.image_url) return item.image_url;
+  return "";
+}
 
+function shortOrder(id: string) {
+  return `RTJ-${(id || "").slice(0, 8).toUpperCase()}`;
+}
+
+// ============= PRODUCT TABLE (used in order emails) =============
+function productRowsHtml(items: any[]) {
+  return items.map((i) => {
+    const img = getProductImage(i);
+    const lineTotal = (i.unit_price || 0) * (i.quantity || 1);
+    const variantStr = i.variant ? `<div style="font-family:${FONT_STACK};font-size:11px;color:${COLOR_MUTED};letter-spacing:1.5px;margin-top:6px;">${escapeHtml(i.variant)}</div>` : "";
+    const sku = i.sku ? `<div style="font-family:${FONT_STACK};font-size:10px;color:${COLOR_MUTED};letter-spacing:1.5px;margin-top:4px;">SKU: ${escapeHtml(i.sku)}</div>` : "";
+    return `
+      <tr>
+        <td style="padding:18px 0;border-bottom:1px solid ${COLOR_BORDER};vertical-align:top;width:88px;">
+          ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(i.name)}" width="72" height="72" style="display:block;width:72px;height:72px;object-fit:cover;border:1px solid ${COLOR_BORDER};background:${COLOR_SUBTLE};">` : `<div style="width:72px;height:72px;background:${COLOR_SUBTLE};border:1px solid ${COLOR_BORDER};"></div>`}
+        </td>
+        <td style="padding:18px 0 18px 16px;border-bottom:1px solid ${COLOR_BORDER};vertical-align:top;font-family:${FONT_STACK};">
+          <div style="font-size:14px;color:${COLOR_INK};line-height:1.4;letter-spacing:0.3px;">${escapeHtml(i.name)}</div>
+          ${variantStr}
+          ${sku}
+          <div style="font-family:${FONT_STACK};font-size:11px;color:${COLOR_MUTED};letter-spacing:1.5px;margin-top:6px;">QTY ${i.quantity}</div>
+        </td>
+        <td align="right" style="padding:18px 0;border-bottom:1px solid ${COLOR_BORDER};vertical-align:top;font-family:${FONT_STACK};font-size:14px;color:${COLOR_INK};white-space:nowrap;letter-spacing:0.5px;">${fmtBDT(lineTotal)}</td>
+      </tr>`;
+  }).join("");
+}
+
+// ============= 1. ORDER CONFIRMATION =============
+function orderConfirmationHtml(d: any) {
+  const subtotal = d.subtotal ?? d.items?.reduce((s: number, i: any) => s + (i.unit_price || 0) * (i.quantity || 1), 0) ?? 0;
+  const shipping = d.shipping ?? 0;
+  const total = d.total ?? (subtotal + shipping);
   const addr = d.address || {};
-  const addrLine = [addr.line1, addr.line2, addr.city, addr.division, addr.country].filter(Boolean).join(", ");
+  const addrLine = [addr.line1, addr.line2, addr.city, addr.division, addr.postal_code, addr.country].filter(Boolean).join(", ");
 
   const body = `
-    <h1 style="margin:0 0 8px;font-size:24px;font-weight:700;color:#0f0f0f;">Order confirmed ✓</h1>
-    <p style="margin:0 0 24px;color:#555;font-size:15px;line-height:1.5;">Hi ${escapeHtml(d.customerName || "there")}, thank you for your order. We will contact you within 24 hours to confirm delivery details.</p>
+    ${eyebrow("Order Confirmed · Day 0")}
+    ${bigTitle("Thank you for your order.")}
+    ${paragraph(`Hi ${escapeHtml(d.customerName || "there")}, we've received your order and our team will contact you within 24 hours to confirm delivery details. Get ready to roll.`)}
 
-    <div style="background:#fafafa;border:1px solid #f0f0f0;padding:16px 20px;margin:0 0 28px;">
-      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#888;margin-bottom:4px;">Order ID</div>
-      <div style="font-family:monospace;font-size:14px;color:#0f0f0f;">RTJ-${d.orderId.slice(0,8).toUpperCase()}</div>
-    </div>
-
-    <h2 style="margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:#888;font-weight:600;">Items</h2>
-    <table width="100%" cellpadding="0" cellspacing="0" border="0">${itemsRows}</table>
-
-    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px;">
-      <tr><td style="padding:6px 0;color:#555;font-size:14px;">Subtotal</td><td align="right" style="padding:6px 0;font-size:14px;">${fmtBDT(d.subtotal)}</td></tr>
-      <tr><td style="padding:6px 0;color:#555;font-size:14px;">Shipping</td><td align="right" style="padding:6px 0;font-size:14px;">${d.shipping === 0 ? "FREE" : fmtBDT(d.shipping)}</td></tr>
-      <tr><td style="padding:14px 0 0;border-top:2px solid #0f0f0f;font-weight:700;font-size:16px;">Total</td><td align="right" style="padding:14px 0 0;border-top:2px solid #0f0f0f;font-weight:700;font-size:16px;">${fmtBDT(d.total)}</td></tr>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:32px 0 24px;border:1px solid ${COLOR_BORDER};">
+      <tr>
+        <td style="padding:18px 22px;border-right:1px solid ${COLOR_BORDER};font-family:${FONT_STACK};">
+          <div style="font-size:10px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:6px;">ORDER ID</div>
+          <div style="font-size:15px;color:${COLOR_INK};letter-spacing:1px;">${shortOrder(d.orderId)}</div>
+        </td>
+        <td style="padding:18px 22px;font-family:${FONT_STACK};">
+          <div style="font-size:10px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:6px;">PLACED</div>
+          <div style="font-size:15px;color:${COLOR_INK};letter-spacing:0.5px;">${new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase()}</div>
+        </td>
+      </tr>
     </table>
 
-    <h2 style="margin:32px 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:#888;font-weight:600;">Shipping to</h2>
-    <p style="margin:0;color:#0f0f0f;font-size:14px;line-height:1.6;">
-      <strong>${escapeHtml(d.customerName)}</strong><br>
-      ${escapeHtml(addrLine)}
-      ${addr.phone ? `<br>${escapeHtml(addr.phone)}` : ""}
-    </p>
+    ${eyebrow("Your Items")}
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;border-top:2px solid ${COLOR_INK};">
+      ${productRowsHtml(d.items || [])}
+    </table>
 
-    ${btn(`${SITE_URL}/account/orders`, "View order")}
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;font-family:${FONT_STACK};">
+      <tr><td style="padding:6px 0;color:${COLOR_MUTED};font-size:13px;letter-spacing:0.5px;">Subtotal</td><td align="right" style="padding:6px 0;font-size:14px;color:${COLOR_INK};">${fmtBDT(subtotal)}</td></tr>
+      <tr><td style="padding:6px 0;color:${COLOR_MUTED};font-size:13px;letter-spacing:0.5px;">Shipping</td><td align="right" style="padding:6px 0;font-size:14px;color:${COLOR_INK};">${shipping === 0 ? "FREE" : fmtBDT(shipping)}</td></tr>
+      <tr><td style="padding:16px 0 0;border-top:2px solid ${COLOR_INK};font-size:13px;letter-spacing:2px;color:${COLOR_INK};">TOTAL</td><td align="right" style="padding:16px 0 0;border-top:2px solid ${COLOR_INK};font-size:18px;color:${COLOR_INK};letter-spacing:0.5px;">${fmtBDT(total)}</td></tr>
+    </table>
+
+    ${divider()}
+
+    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td style="vertical-align:top;width:50%;padding-right:16px;font-family:${FONT_STACK};">
+          ${eyebrow("Shipping To")}
+          <div style="font-size:14px;color:${COLOR_INK};line-height:1.7;">
+            <strong style="font-weight:400;">${escapeHtml(d.customerName)}</strong><br>
+            <span style="color:${COLOR_MUTED};">${escapeHtml(addrLine)}</span>
+            ${addr.phone ? `<br><span style="color:${COLOR_MUTED};">${escapeHtml(addr.phone)}</span>` : ""}
+          </div>
+        </td>
+        <td style="vertical-align:top;width:50%;padding-left:16px;font-family:${FONT_STACK};">
+          ${eyebrow("What's Next")}
+          <div style="font-size:13px;color:${COLOR_MUTED};line-height:1.7;">
+            We'll call you within 24h to confirm. Then your jersey ships fast.
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div style="text-align:center;">${btn(`${SITE_URL}/account/orders`, "Track your order")}</div>
   `;
-  return baseLayout({ title: `Order confirmed — ${SITE_NAME}`, preview: `Your order RTJ-${d.orderId.slice(0,8).toUpperCase()} is confirmed`, bodyHtml: body });
+  return baseLayout({ title: `Order ${shortOrder(d.orderId)} confirmed`, preview: `Order ${shortOrder(d.orderId)} confirmed — thank you for rolling with us.`, bodyHtml: body });
 }
 
-// ----- Order Status Update -----
-function orderStatusHtml(d: { customerName: string; orderId: string; status: string; note?: string }) {
-  const statusCopy: Record<string, { title: string; msg: string; emoji: string }> = {
-    confirmed:  { title: "Order confirmed", msg: "We've confirmed your order and are getting it ready.", emoji: "✓" },
-    processing: { title: "Order is being prepared", msg: "Our team is packing your order with care.", emoji: "📦" },
-    shipped:    { title: "Order shipped", msg: "Your order is on its way to you.", emoji: "🚚" },
-    delivered:  { title: "Order delivered", msg: "Your order has been delivered. Enjoy your jersey!", emoji: "🎉" },
-    cancelled:  { title: "Order cancelled", msg: "Your order has been cancelled.", emoji: "✕" },
-    pending:    { title: "Order received", msg: "We've received your order.", emoji: "•" },
+// ============= 2. ORDER STATUS / SHIPPING UPDATE =============
+function orderStatusHtml(d: any) {
+  const map: Record<string, { eyebrow: string; title: string; msg: string }> = {
+    confirmed:  { eyebrow: "Order Confirmed", title: "Your order is confirmed.", msg: "We've confirmed your order and our team is preparing it for dispatch." },
+    processing: { eyebrow: "Now Processing", title: "We're packing it up.", msg: "Our team is carefully packing your order. You'll get tracking info as soon as it ships." },
+    shipped:    { eyebrow: "Shipped · Day 1-2", title: "Your order is on the way.", msg: "Your jersey just left our warehouse and is heading your way. Track it below to see where it is." },
+    delivered:  { eyebrow: "Delivered", title: "It's here. Roll with style.", msg: "Your order has been delivered. We hope you love it — tag us when you wear it." },
+    cancelled:  { eyebrow: "Cancelled", title: "Your order has been cancelled.", msg: "If this was a mistake, please reply to this email and we'll sort it out right away." },
+    pending:    { eyebrow: "Order Received", title: "We've received your order.", msg: "Thanks for your order — we'll be in touch shortly to confirm the details." },
   };
-  const s = statusCopy[d.status] || { title: `Order ${d.status}`, msg: `Your order status changed to ${d.status}.`, emoji: "•" };
+  const s = map[d.status] || { eyebrow: `Status: ${d.status}`, title: `Order ${d.status}`, msg: `Your order status changed to ${d.status}.` };
+
+  const tracking = d.trackingNumber || d.tracking_number;
+  const trackingUrl = d.trackingUrl || d.tracking_url;
+  const carrier = d.carrier || "Courier";
 
   const body = `
-    <div style="font-size:42px;line-height:1;margin-bottom:16px;">${s.emoji}</div>
-    <h1 style="margin:0 0 8px;font-size:24px;font-weight:700;color:#0f0f0f;">${s.title}</h1>
-    <p style="margin:0 0 24px;color:#555;font-size:15px;line-height:1.5;">Hi ${escapeHtml(d.customerName || "there")}, ${s.msg}</p>
+    ${eyebrow(s.eyebrow)}
+    ${bigTitle(s.title)}
+    ${paragraph(`Hi ${escapeHtml(d.customerName || "there")}, ${s.msg}`)}
 
-    <div style="background:#fafafa;border:1px solid #f0f0f0;padding:16px 20px;margin:0 0 24px;">
-      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#888;margin-bottom:4px;">Order ID</div>
-      <div style="font-family:monospace;font-size:14px;color:#0f0f0f;">RTJ-${d.orderId.slice(0,8).toUpperCase()}</div>
-    </div>
-
-    ${d.note ? `<div style="border-left:3px solid #0f0f0f;background:#fafafa;padding:14px 18px;margin:0 0 24px;font-size:14px;color:#333;line-height:1.5;"><strong style="display:block;margin-bottom:4px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#888;">Note</strong>${escapeHtml(d.note)}</div>` : ""}
-
-    ${btn(`${SITE_URL}/account/orders`, "View order details")}
-  `;
-  return baseLayout({ title: `${s.title} — ${SITE_NAME}`, preview: s.msg, bodyHtml: body });
-}
-
-// ----- Password Reset -----
-function passwordResetHtml(d: { customerName: string; resetUrl: string }) {
-  const body = `
-    <h1 style="margin:0 0 8px;font-size:24px;font-weight:700;color:#0f0f0f;">Reset your password</h1>
-    <p style="margin:0 0 16px;color:#555;font-size:15px;line-height:1.6;">Hi ${escapeHtml(d.customerName || "there")}, we received a request to reset your password. Click the button below to choose a new one.</p>
-    ${btn(d.resetUrl, "Reset password")}
-    <p style="margin:24px 0 0;color:#888;font-size:13px;line-height:1.6;">This link will expire in 1 hour. If you didn't request a password reset, you can safely ignore this email — your password will stay the same.</p>
-    <p style="margin:16px 0 0;color:#aaa;font-size:12px;line-height:1.5;word-break:break-all;">Or paste this link into your browser:<br><span style="color:#888;">${escapeHtml(d.resetUrl)}</span></p>
-  `;
-  return baseLayout({ title: `Reset your password — ${SITE_NAME}`, preview: "Reset your Roll The Jersey password", bodyHtml: body });
-}
-
-// ----- Email Change Confirmation -----
-function emailChangeHtml(d: { customerName: string; oldEmail: string; newEmail: string; confirmUrl?: string }) {
-  const body = `
-    <h1 style="margin:0 0 8px;font-size:24px;font-weight:700;color:#0f0f0f;">Confirm your new email</h1>
-    <p style="margin:0 0 24px;color:#555;font-size:15px;line-height:1.6;">Hi ${escapeHtml(d.customerName || "there")}, you requested to change the email on your ${SITE_NAME} account.</p>
-
-    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fafafa;border:1px solid #f0f0f0;margin:0 0 24px;">
-      <tr><td style="padding:14px 18px;border-bottom:1px solid #f0f0f0;">
-        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#888;margin-bottom:4px;">From</div>
-        <div style="font-size:14px;color:#0f0f0f;">${escapeHtml(d.oldEmail)}</div>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:32px 0;border:1px solid ${COLOR_BORDER};">
+      <tr><td style="padding:18px 22px;border-bottom:1px solid ${COLOR_BORDER};font-family:${FONT_STACK};">
+        <div style="font-size:10px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:6px;">ORDER ID</div>
+        <div style="font-size:15px;color:${COLOR_INK};letter-spacing:1px;">${shortOrder(d.orderId)}</div>
       </td></tr>
-      <tr><td style="padding:14px 18px;">
-        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#888;margin-bottom:4px;">To</div>
-        <div style="font-size:14px;color:#0f0f0f;font-weight:600;">${escapeHtml(d.newEmail)}</div>
+      ${tracking ? `
+      <tr><td style="padding:18px 22px;border-bottom:1px solid ${COLOR_BORDER};font-family:${FONT_STACK};">
+        <div style="font-size:10px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:6px;">${escapeHtml(carrier).toUpperCase()} TRACKING</div>
+        <div style="font-size:15px;color:${COLOR_INK};letter-spacing:1px;">${escapeHtml(tracking)}</div>
+      </td></tr>` : ""}
+      <tr><td style="padding:18px 22px;font-family:${FONT_STACK};">
+        <div style="font-size:10px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:6px;">STATUS</div>
+        <div style="font-size:15px;color:${COLOR_INK};letter-spacing:1.5px;text-transform:uppercase;">${escapeHtml(d.status)}</div>
       </td></tr>
     </table>
 
-    ${d.confirmUrl ? btn(d.confirmUrl, "Confirm new email") : ""}
-    <p style="margin:24px 0 0;color:#888;font-size:13px;line-height:1.6;">If you didn't request this change, please contact us immediately or reset your password.</p>
+    ${d.note ? `
+    <div style="border-left:3px solid ${COLOR_INK};background:${COLOR_SUBTLE};padding:18px 22px;margin:0 0 28px;font-family:${FONT_STACK};">
+      <div style="font-size:10px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:8px;">NOTE FROM THE TEAM</div>
+      <div style="font-size:14px;color:${COLOR_INK};line-height:1.6;">${escapeHtml(d.note)}</div>
+    </div>` : ""}
+
+    <div style="text-align:center;">
+      ${trackingUrl ? btn(trackingUrl, "Track your shipment") : btn(`${SITE_URL}/account/orders`, "View order details")}
+    </div>
   `;
-  return baseLayout({ title: `Confirm your new email — ${SITE_NAME}`, preview: "Confirm your new email address", bodyHtml: body });
+  return baseLayout({ title: `${s.title} — ${shortOrder(d.orderId)}`, preview: s.msg, bodyHtml: body });
+}
+
+// ============= 3. PASSWORD RESET =============
+function passwordResetHtml(d: any) {
+  const body = `
+    ${eyebrow("Account Security")}
+    ${bigTitle("Reset your password.")}
+    ${paragraph(`Hi ${escapeHtml(d.customerName || "there")}, we received a request to reset the password for your ${SITE_NAME} account. Tap below to choose a new one.`)}
+
+    <div style="text-align:center;">${btn(d.resetUrl, "Reset password")}</div>
+
+    ${divider()}
+
+    <div style="font-family:${FONT_STACK};font-size:12px;color:${COLOR_MUTED};line-height:1.7;">
+      <p style="margin:0 0 12px;">This link expires in 1 hour. If you didn't request a reset, you can safely ignore this email — your password stays the same.</p>
+      <p style="margin:0;color:${COLOR_MUTED};word-break:break-all;font-size:11px;">Or paste this link into your browser:<br><span style="color:${COLOR_INK};">${escapeHtml(d.resetUrl)}</span></p>
+    </div>
+  `;
+  return baseLayout({ title: `Reset your password`, preview: `Reset your ${SITE_NAME} password`, bodyHtml: body });
+}
+
+// ============= 4. EMAIL CHANGE =============
+function emailChangeHtml(d: any) {
+  const body = `
+    ${eyebrow("Account Update")}
+    ${bigTitle("Confirm your new email.")}
+    ${paragraph(`Hi ${escapeHtml(d.customerName || "there")}, you requested to change the email on your ${SITE_NAME} account. Confirm below to complete the switch.`)}
+
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 32px;border:1px solid ${COLOR_BORDER};font-family:${FONT_STACK};">
+      <tr><td style="padding:18px 22px;border-bottom:1px solid ${COLOR_BORDER};">
+        <div style="font-size:10px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:6px;">FROM</div>
+        <div style="font-size:14px;color:${COLOR_MUTED};">${escapeHtml(d.oldEmail)}</div>
+      </td></tr>
+      <tr><td style="padding:18px 22px;">
+        <div style="font-size:10px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:6px;">TO</div>
+        <div style="font-size:14px;color:${COLOR_INK};letter-spacing:0.5px;">${escapeHtml(d.newEmail)}</div>
+      </td></tr>
+    </table>
+
+    ${d.confirmUrl ? `<div style="text-align:center;">${btn(d.confirmUrl, "Confirm new email")}</div>` : ""}
+
+    ${divider()}
+    <div style="font-family:${FONT_STACK};font-size:12px;color:${COLOR_MUTED};line-height:1.7;">
+      Didn't request this? Reply to this email or reset your password immediately.
+    </div>
+  `;
+  return baseLayout({ title: `Confirm your new email`, preview: "Confirm your new email address", bodyHtml: body });
+}
+
+// ============= 5. PRODUCT EDUCATION / ONBOARDING (Day 3-7) =============
+function onboardingHtml(d: any) {
+  const items = d.items || [];
+  const body = `
+    ${eyebrow("Care Guide · Day 3-7")}
+    ${bigTitle("Make your jersey last.")}
+    ${paragraph(`Hi ${escapeHtml(d.customerName || "there")}, your jersey should be with you by now. Here's how to keep it looking sharp for seasons to come.`)}
+
+    ${items.length ? `
+    ${eyebrow("Your Recent Order")}
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;border-top:2px solid ${COLOR_INK};margin-bottom:32px;">
+      ${productRowsHtml(items.slice(0, 3))}
+    </table>` : ""}
+
+    ${eyebrow("Wash & Care")}
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 28px;font-family:${FONT_STACK};">
+      <tr><td style="padding:14px 0;border-bottom:1px solid ${COLOR_BORDER};font-size:13px;color:${COLOR_INK};line-height:1.6;"><strong style="font-weight:400;letter-spacing:1px;">01 ·</strong>&nbsp;&nbsp;Wash inside-out in cold water (max 30°C)</td></tr>
+      <tr><td style="padding:14px 0;border-bottom:1px solid ${COLOR_BORDER};font-size:13px;color:${COLOR_INK};line-height:1.6;"><strong style="font-weight:400;letter-spacing:1px;">02 ·</strong>&nbsp;&nbsp;Use mild detergent — no bleach, no fabric softener</td></tr>
+      <tr><td style="padding:14px 0;border-bottom:1px solid ${COLOR_BORDER};font-size:13px;color:${COLOR_INK};line-height:1.6;"><strong style="font-weight:400;letter-spacing:1px;">03 ·</strong>&nbsp;&nbsp;Air dry in shade — never tumble dry</td></tr>
+      <tr><td style="padding:14px 0;border-bottom:1px solid ${COLOR_BORDER};font-size:13px;color:${COLOR_INK};line-height:1.6;"><strong style="font-weight:400;letter-spacing:1px;">04 ·</strong>&nbsp;&nbsp;Iron on low heat, never directly on prints</td></tr>
+      <tr><td style="padding:14px 0;font-size:13px;color:${COLOR_INK};line-height:1.6;"><strong style="font-weight:400;letter-spacing:1px;">05 ·</strong>&nbsp;&nbsp;Store folded — hangers stretch the shoulders</td></tr>
+    </table>
+
+    <div style="text-align:center;">${btn(`${SITE_URL}/faq`, "Read full care guide", "outline")}</div>
+  `;
+  return baseLayout({ title: "Care guide for your jersey", preview: "Keep your jersey looking sharp — wash & care tips inside.", bodyHtml: body });
+}
+
+// ============= 6. REVIEW REQUEST (Day 14-21) =============
+function reviewRequestHtml(d: any) {
+  const items = d.items || [];
+  const reviewUrl = d.reviewUrl || `${SITE_URL}/account/orders`;
+
+  const reviewItems = items.slice(0, 3).map((i: any) => {
+    const img = getProductImage(i);
+    const productUrl = i.slug ? `${SITE_URL}/product/${i.slug}` : `${SITE_URL}/account/orders`;
+    return `
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:16px;border:1px solid ${COLOR_BORDER};">
+        <tr>
+          <td style="padding:16px;width:80px;vertical-align:middle;">
+            ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(i.name)}" width="64" height="64" style="display:block;width:64px;height:64px;object-fit:cover;border:1px solid ${COLOR_BORDER};">` : `<div style="width:64px;height:64px;background:${COLOR_SUBTLE};border:1px solid ${COLOR_BORDER};"></div>`}
+          </td>
+          <td style="padding:16px 16px 16px 0;vertical-align:middle;font-family:${FONT_STACK};">
+            <div style="font-size:13px;color:${COLOR_INK};line-height:1.4;letter-spacing:0.3px;">${escapeHtml(i.name)}</div>
+            ${i.variant ? `<div style="font-size:11px;color:${COLOR_MUTED};letter-spacing:1px;margin-top:4px;">${escapeHtml(i.variant)}</div>` : ""}
+          </td>
+          <td align="right" style="padding:16px;vertical-align:middle;">
+            <a href="${productUrl}" style="font-family:${FONT_STACK};font-size:11px;letter-spacing:2px;color:${COLOR_INK};text-decoration:none;border-bottom:1.5px solid ${COLOR_INK};padding-bottom:2px;">REVIEW &rarr;</a>
+          </td>
+        </tr>
+      </table>`;
+  }).join("");
+
+  const body = `
+    ${eyebrow("How's it fitting? · Day 14-21")}
+    ${bigTitle("Tell us how you're rolling.")}
+    ${paragraph(`Hi ${escapeHtml(d.customerName || "there")}, you've been wearing your gear for a couple of weeks now. We'd love to hear how it's holding up — your review helps other fans pick the right fit.`)}
+
+    ${reviewItems ? `${eyebrow("Review Your Items")}<div style="margin-top:12px;">${reviewItems}</div>` : ""}
+
+    <div style="text-align:center;margin-top:8px;">${btn(reviewUrl, "Leave a review")}</div>
+
+    ${divider()}
+
+    <div style="text-align:center;font-family:${FONT_STACK};">
+      <div style="font-size:11px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:8px;">SHARE YOUR FIT</div>
+      <div style="font-size:13px;color:${COLOR_INK};line-height:1.6;">Tag <strong style="font-weight:400;">@rollthejersey</strong> on Instagram for a chance to be featured.</div>
+    </div>
+  `;
+  return baseLayout({ title: "How's your jersey?", preview: "Share a quick review — help other fans pick the right fit.", bodyHtml: body });
+}
+
+// ============= 7. CROSS-SELL / RECOMMENDATIONS =============
+function crossSellHtml(d: any) {
+  const recs = d.recommendations || [];
+  const recItems = recs.slice(0, 4).map((r: any) => {
+    const img = getProductImage(r);
+    const url = r.slug ? `${SITE_URL}/product/${r.slug}` : `${SITE_URL}/shop`;
+    return `
+      <td style="width:50%;padding:8px;vertical-align:top;">
+        <a href="${url}" style="text-decoration:none;color:${COLOR_INK};">
+          ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(r.name)}" width="100%" style="display:block;width:100%;height:auto;border:1px solid ${COLOR_BORDER};background:${COLOR_SUBTLE};">` : `<div style="width:100%;aspect-ratio:1;background:${COLOR_SUBTLE};border:1px solid ${COLOR_BORDER};"></div>`}
+          <div style="padding:12px 4px 0;font-family:${FONT_STACK};">
+            <div style="font-size:13px;color:${COLOR_INK};line-height:1.4;letter-spacing:0.3px;">${escapeHtml(r.name)}</div>
+            <div style="font-size:13px;color:${COLOR_INK};letter-spacing:0.5px;margin-top:6px;">${fmtBDT(r.price || 0)}</div>
+          </div>
+        </a>
+      </td>`;
+  });
+
+  // Build rows of 2
+  let recHtml = "";
+  for (let i = 0; i < recItems.length; i += 2) {
+    recHtml += `<tr>${recItems[i] || ""}${recItems[i + 1] || `<td style="width:50%;"></td>`}</tr>`;
+  }
+
+  const body = `
+    ${eyebrow("Picked For You")}
+    ${bigTitle(d.title || "Complete the look.")}
+    ${paragraph(d.intro || `Hi ${escapeHtml(d.customerName || "there")}, based on your recent order, we think these would roll perfectly with your collection.`)}
+
+    ${recHtml ? `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px -8px;">${recHtml}</table>` : ""}
+
+    <div style="text-align:center;">${btn(`${SITE_URL}/shop`, "Shop the collection")}</div>
+  `;
+  return baseLayout({ title: "Picked for you", preview: "New gear that pairs perfectly with your recent order.", bodyHtml: body });
+}
+
+// ============= 8. REPLENISHMENT / REORDER REMINDER =============
+function replenishmentHtml(d: any) {
+  const items = d.items || [];
+  const body = `
+    ${eyebrow("Time to Restock")}
+    ${bigTitle("Ready for round two?")}
+    ${paragraph(`Hi ${escapeHtml(d.customerName || "there")}, it's been a while since your last order with us. If your favorites are getting worn in, here's a quick way to grab another.`)}
+
+    ${items.length ? `
+    ${eyebrow("Last Order")}
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;border-top:2px solid ${COLOR_INK};margin-bottom:24px;">
+      ${productRowsHtml(items.slice(0, 3))}
+    </table>` : ""}
+
+    <div style="text-align:center;">${btn(d.reorderUrl || `${SITE_URL}/account/orders`, "Reorder now")}</div>
+
+    ${divider()}
+
+    <div style="text-align:center;font-family:${FONT_STACK};font-size:12px;color:${COLOR_MUTED};line-height:1.7;">
+      New season drops weekly. Check the latest at <a href="${SITE_URL}/shop" style="color:${COLOR_INK};text-decoration:none;border-bottom:1px solid ${COLOR_INK};">rollthejersey.com</a>
+    </div>
+  `;
+  return baseLayout({ title: "Ready for round two?", preview: "Your favorites are one tap away.", bodyHtml: body });
+}
+
+// ============= 9. SUPPORT / HELP =============
+function supportHtml(d: any) {
+  const body = `
+    ${eyebrow("We're Here to Help")}
+    ${bigTitle(d.title || "Need a hand?")}
+    ${paragraph(d.message || `Hi ${escapeHtml(d.customerName || "there")}, our team is here to help with anything — sizing, shipping, returns, or just product questions.`)}
+
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:32px 0;border:1px solid ${COLOR_BORDER};font-family:${FONT_STACK};">
+      <tr><td style="padding:18px 22px;border-bottom:1px solid ${COLOR_BORDER};">
+        <div style="font-size:10px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:6px;">EMAIL SUPPORT</div>
+        <a href="mailto:${SUPPORT_EMAIL}" style="font-size:15px;color:${COLOR_INK};text-decoration:none;letter-spacing:0.5px;">${SUPPORT_EMAIL}</a>
+      </td></tr>
+      <tr><td style="padding:18px 22px;border-bottom:1px solid ${COLOR_BORDER};">
+        <div style="font-size:10px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:6px;">FAQ</div>
+        <a href="${SITE_URL}/faq" style="font-size:15px;color:${COLOR_INK};text-decoration:none;letter-spacing:0.5px;">Browse common questions</a>
+      </td></tr>
+      <tr><td style="padding:18px 22px;">
+        <div style="font-size:10px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:6px;">YOUR ORDERS</div>
+        <a href="${SITE_URL}/account/orders" style="font-size:15px;color:${COLOR_INK};text-decoration:none;letter-spacing:0.5px;">View order history</a>
+      </td></tr>
+    </table>
+
+    <div style="text-align:center;">${btn(`${SITE_URL}/faq`, "Visit help center", "outline")}</div>
+  `;
+  return baseLayout({ title: "We're here to help", preview: "Get help with your order, sizing, shipping, or anything else.", bodyHtml: body });
 }
 
 // ============= MAIN HANDLER =============
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-    if (!RESEND_API_KEY) {
-      return new Response(JSON.stringify({ error: "RESEND_API_KEY not configured" }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     const body = await req.json();
-    const { template, to, data, fromName, fromEmail, subject: customSubject } = body;
+    const { template, to, data, fromName, fromEmail, subject: customSubject, preview } = body;
 
-    if (!template || !to) {
+    if (!template || (!to && !preview)) {
       return new Response(JSON.stringify({ error: "Missing 'template' or 'to'" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Check site_config for email settings (sender, enabled flag)
-    const supabaseAdmin = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
-    const { data: cfg } = await supabaseAdmin
-      .from("site_config")
-      .select("value")
-      .eq("key", "email_settings")
-      .maybeSingle();
-    const settings = (cfg?.value as any) || {};
-    if (settings.enabled === false) {
+    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+    if (!RESEND_API_KEY && !preview) {
+      return new Response(JSON.stringify({ error: "RESEND_API_KEY not configured" }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    let settings: any = {};
+    if (!preview) {
+      const supabaseAdmin = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      );
+      const { data: cfg } = await supabaseAdmin
+        .from("site_config")
+        .select("value")
+        .eq("key", "email_settings")
+        .maybeSingle();
+      settings = (cfg?.value as any) || {};
+    }
+    if (!preview && settings.enabled === false) {
       return new Response(JSON.stringify({ skipped: true, reason: "Emails disabled in admin" }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const senderName = fromName || settings.fromName || SITE_NAME;
+    const senderName = fromName || settings.fromName || "Roll The Jersey";
     const senderEmail = fromEmail || settings.fromEmail || "noreply@rollthejersey.com";
     const from = `${senderName} <${senderEmail}>`;
 
@@ -213,24 +515,55 @@ Deno.serve(async (req) => {
     switch (template) {
       case "order-confirmation":
         html = orderConfirmationHtml(data);
-        subject ||= `Order confirmed — RTJ-${(data.orderId || "").slice(0,8).toUpperCase()}`;
+        subject ||= `Order confirmed — ${shortOrder(data.orderId)}`;
         break;
       case "order-status":
+      case "shipping-update":
         html = orderStatusHtml(data);
-        subject ||= `Order update: ${data.status} — RTJ-${(data.orderId || "").slice(0,8).toUpperCase()}`;
+        subject ||= `Order ${data.status} — ${shortOrder(data.orderId)}`;
         break;
       case "password-reset":
         html = passwordResetHtml(data);
-        subject ||= `Reset your ${SITE_NAME} password`;
+        subject ||= `Reset your Roll The Jersey password`;
         break;
       case "email-change":
         html = emailChangeHtml(data);
-        subject ||= `Confirm your new email — ${SITE_NAME}`;
+        subject ||= `Confirm your new email`;
+        break;
+      case "onboarding":
+      case "product-care":
+        html = onboardingHtml(data);
+        subject ||= `Make your jersey last — care guide inside`;
+        break;
+      case "review-request":
+        html = reviewRequestHtml(data);
+        subject ||= `How's your jersey fitting?`;
+        break;
+      case "cross-sell":
+      case "recommendations":
+        html = crossSellHtml(data);
+        subject ||= `Picked for you — complete the look`;
+        break;
+      case "replenishment":
+      case "reorder-reminder":
+        html = replenishmentHtml(data);
+        subject ||= `Ready for round two?`;
+        break;
+      case "support":
+        html = supportHtml(data);
+        subject ||= `We're here to help`;
         break;
       default:
         return new Response(JSON.stringify({ error: `Unknown template: ${template}` }), {
           status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
+    }
+
+    // Preview mode: return the rendered HTML and subject without sending
+    if (preview) {
+      return new Response(JSON.stringify({ preview: true, subject, html }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const resp = await fetch("https://api.resend.com/emails", {
