@@ -293,7 +293,7 @@ const ProductDetail = () => {
           </Button>
 
           {displayStock > 0 && displayStock <= 5 && (
-            <p className="text-xs text-destructive">Only {displayStock} left in stock</p>
+            <p className="text-destructive text-sm">Only {displayStock} left in stock!</p>
           )}
 
           <Accordion type="single" collapsible className="w-full">
