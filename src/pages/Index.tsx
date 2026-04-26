@@ -22,7 +22,7 @@ const DEFAULT_ORDER = [
 
 const Index = () => {
   const { data: products = [] } = useProducts();
-  const { data: cfg } = useLandingConfig();
+  const { data: cfg, isLoading: cfgLoading } = useLandingConfig();
   const { data: seo } = useSEOConfig("home");
 
   const homeLd = [
@@ -127,7 +127,22 @@ const Index = () => {
         url="/"
         jsonLd={homeLd}
       />
-      {order.map((key: string) => renderSection(key))}
+      {cfgLoading && !cfg ? (
+        // Skeleton placeholder while landing config loads — prevents blank flash
+        <>
+          <div className="w-full bg-secondary/40 animate-pulse" style={{ aspectRatio: "16/7", minHeight: 360 }} />
+          <div className="container mx-auto px-4 py-10 space-y-4">
+            <div className="h-6 w-48 bg-secondary/40 animate-pulse rounded" />
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="aspect-[3/4] bg-secondary/40 animate-pulse rounded" />
+              ))}
+            </div>
+          </div>
+        </>
+      ) : (
+        order.map((key: string) => renderSection(key))
+      )}
     </div>
   );
 };
