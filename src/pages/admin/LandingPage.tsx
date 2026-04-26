@@ -673,12 +673,7 @@ const AdminLandingPage = () => {
               ))}
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={addCustomSection}><Plus className="h-3 w-3 mr-1" />Add Custom Section</Button>
-                <Button onClick={() => saveSectionConfig(
-                  "customSections",
-                  "landing_custom_sections",
-                  // Strip transient UI-only fields (e.g. _previewNonce used to replay preview animations)
-                  customSections.map(({ _previewNonce, ...rest }: any) => rest),
-                )}>
+                <Button onClick={() => saveSectionConfig("customSections", "landing_custom_sections", customSections)}>
                   <Save className="h-4 w-4 mr-2" />Save Custom Sections
                 </Button>
               </div>
