@@ -19,8 +19,10 @@ const platformIcons: Record<string, string> = {
 const Footer = () => {
   const { data: footerSections } = useSiteConfig("footer_sections");
   const { data: paymentImages } = useSiteConfig("footer_payments");
+  const { data: developerCredit } = useSiteConfig("footer_developer_credit");
   const sections = (footerSections as any[]) ?? [];
   const payments = (paymentImages as string[]) ?? [];
+  const credit = (developerCredit as { label?: string; name?: string; url?: string } | null) ?? null;
 
   const { data: socialLinks = [] } = useQuery({
     queryKey: ["social-links"],
@@ -71,6 +73,18 @@ const Footer = () => {
         {/* Bottom: Payments + Copyright */}
         <div className="mt-8 pt-6 border-t border-background/10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-background/40 font-normal text-sm">© 2026 Roll The Jersey. All rights reserved.</p>
+          {credit?.name && (
+            <p className="text-background/40 font-normal text-sm order-last sm:order-none text-center">
+              {credit.label || "Developed by"}{" "}
+              {credit.url ? (
+                <a href={credit.url} target="_blank" rel="noopener noreferrer" className="text-background hover:underline">
+                  {credit.name}
+                </a>
+              ) : (
+                <span className="text-background">{credit.name}</span>
+              )}
+            </p>
+          )}
           {payments.length > 0 && (
             <div className="flex items-center gap-3">
               <span className="text-background/40 font-normal mr-2 text-sm">We accept:</span>
