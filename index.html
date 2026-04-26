@@ -24,10 +24,10 @@
     <meta name="language" content="English" />
     <meta name="geo.region" content="BD" />
     <meta name="geo.placename" content="Bangladesh" />
-    <link rel="canonical" href="https://rollthejersey.lovable.app/" />
-    <link rel="alternate" href="https://rollthejersey.lovable.app/" hreflang="en" />
-    <link rel="alternate" href="https://rollthejersey.lovable.app/" hreflang="x-default" />
-    <link rel="sitemap" type="application/xml" href="https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap" />
+    <link rel="canonical" href="https://rollthejersey.com/" />
+    <link rel="alternate" href="https://rollthejersey.com/" hreflang="en" />
+    <link rel="alternate" href="https://rollthejersey.com/" hreflang="x-default" />
+    <link rel="sitemap" type="application/xml" href="https://rollthejersey.com/sitemap.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://efubffrsnjeiqttqxlfd.supabase.co" />
@@ -38,7 +38,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Roll The Jersey" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:url" content="https://rollthejersey.lovable.app/" />
+    <meta property="og:url" content="https://rollthejersey.com/" />
     <meta property="og:title" content="Roll The Jersey — Premium Sports Jerseys" />
     <meta property="og:description" content="Roll with Style, Wear the Jersey! Shop authentic football, cricket, basketball &amp; retro jerseys." />
     <meta property="og:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/PetUbAm14cOgN8k1ShfG2EDnz1D2/social-images/social-1776367138512-Screenshot_5.webp" />
@@ -50,7 +50,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@rollthejersey" />
     <meta name="twitter:creator" content="@rollthejersey" />
-    <meta name="twitter:url" content="https://rollthejersey.lovable.app/" />
+    <meta name="twitter:url" content="https://rollthejersey.com/" />
     <meta name="twitter:title" content="Roll The Jersey — Premium Sports Jerseys" />
     <meta name="twitter:description" content="Roll with Style, Wear the Jersey! Shop authentic football, cricket, basketball &amp; retro jerseys." />
     <meta name="twitter:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/PetUbAm14cOgN8k1ShfG2EDnz1D2/social-images/social-1776367138512-Screenshot_5.webp" />
@@ -62,9 +62,10 @@
       "@graph": [
         {
           "@type": "Organization",
-          "@id": "https://rollthejersey.lovable.app/#organization",
+          "@id": "https://rollthejersey.com/#organization",
           "name": "Roll The Jersey",
-          "url": "https://rollthejersey.lovable.app/",
+          "alternateName": "RTJ",
+          "url": "https://rollthejersey.com/",
           "logo": {
             "@type": "ImageObject",
             "url": "https://storage.googleapis.com/gpt-engineer-file-uploads/PetUbAm14cOgN8k1ShfG2EDnz1D2/social-images/social-1776367138512-Screenshot_5.webp"
@@ -75,27 +76,33 @@
           ],
           "slogan": "Roll with Style, Wear the Jersey!",
           "description": "Premium sports jerseys — football, cricket, basketball & retro kits.",
-          "areaServed": "BD"
+          "areaServed": "BD",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "areaServed": "BD",
+            "availableLanguage": ["en", "bn"]
+          }
         },
         {
           "@type": "WebSite",
-          "@id": "https://rollthejersey.lovable.app/#website",
-          "url": "https://rollthejersey.lovable.app/",
+          "@id": "https://rollthejersey.com/#website",
+          "url": "https://rollthejersey.com/",
           "name": "Roll The Jersey",
-          "publisher": { "@id": "https://rollthejersey.lovable.app/#organization" },
+          "publisher": { "@id": "https://rollthejersey.com/#organization" },
           "inLanguage": "en",
           "potentialAction": {
             "@type": "SearchAction",
-            "target": "https://rollthejersey.lovable.app/shop?q={search_term_string}",
+            "target": "https://rollthejersey.com/shop?q={search_term_string}",
             "query-input": "required name=search_term_string"
           }
         },
         {
           "@type": "Store",
-          "@id": "https://rollthejersey.lovable.app/#store",
+          "@id": "https://rollthejersey.com/#store",
           "name": "Roll The Jersey",
           "image": "https://storage.googleapis.com/gpt-engineer-file-uploads/PetUbAm14cOgN8k1ShfG2EDnz1D2/social-images/social-1776367138512-Screenshot_5.webp",
-          "url": "https://rollthejersey.lovable.app/",
+          "url": "https://rollthejersey.com/",
           "priceRange": "৳৳",
           "currenciesAccepted": "BDT",
           "paymentAccepted": "Cash, bKash, Nagad, Card",
