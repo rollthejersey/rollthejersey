@@ -120,7 +120,7 @@ Deno.serve(async (req) => {
       `Subtotal: ৳${subtotal.toLocaleString()}\n` +
       `Shipping: ৳${shipping.toLocaleString()}\n` +
       `Total: ৳${order.total.toLocaleString()}\n\n` +
-      `🏪 Shop\nRoll The Jersey\nrollthejersey.lovable.app`;
+      `🏪 Shop\nRoll The Jersey\nrollthejersey.com`;
 
     // Get active chat IDs
     const { data: chatIds } = await supabase
