@@ -15,6 +15,8 @@ import { useProducts } from "@/hooks/useProducts";
 import { useLandingConfig } from "@/hooks/useLandingConfig";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
 import { useSEOConfig } from "@/hooks/useSEO";
+import FAQSection from "@/components/FAQSection";
+import { useFAQs, buildFAQJsonLd } from "@/hooks/useFAQs";
 
 const DEFAULT_ORDER = [
   "hero", "categories", "marquee", "leagues", "heroBoxes", "promos", "customProductSections", "split", "customSections", "features", "newsletter", "cta",
@@ -24,6 +26,8 @@ const Index = () => {
   const { data: products = [] } = useProducts();
   const { data: cfg } = useLandingConfig();
   const { data: seo } = useSEOConfig("home");
+  const { data: faqs = [] } = useFAQs("home");
+  const faqLd = buildFAQJsonLd(faqs);
 
   const homeLd = [
     {
@@ -50,6 +54,7 @@ const Index = () => {
         { "@type": "SiteNavigationElement", "position": 6, "name": "Contact Us", "url": `${BASE_URL}/pages/contact` },
       ],
     },
+    ...(faqLd ? [faqLd] : []),
   ];
 
   const toggles = cfg?.toggles ?? {};
@@ -128,6 +133,7 @@ const Index = () => {
         jsonLd={homeLd}
       />
       {order.map((key: string) => renderSection(key))}
+      <FAQSection faqs={faqs} />
     </div>
   );
 };
