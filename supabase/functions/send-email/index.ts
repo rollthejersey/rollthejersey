@@ -486,17 +486,20 @@ Deno.serve(async (req) => {
       });
     }
 
-    const supabaseAdmin = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
-    const { data: cfg } = await supabaseAdmin
-      .from("site_config")
-      .select("value")
-      .eq("key", "email_settings")
-      .maybeSingle();
-    const settings = (cfg?.value as any) || {};
-    if (settings.enabled === false) {
+    let settings: any = {};
+    if (!preview) {
+      const supabaseAdmin = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      );
+      const { data: cfg } = await supabaseAdmin
+        .from("site_config")
+        .select("value")
+        .eq("key", "email_settings")
+        .maybeSingle();
+      settings = (cfg?.value as any) || {};
+    }
+    if (!preview && settings.enabled === false) {
       return new Response(JSON.stringify({ skipped: true, reason: "Emails disabled in admin" }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
