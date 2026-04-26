@@ -102,13 +102,13 @@ const LeagueCategories = () => {
               <button
                 key={l.id}
                 onClick={() => setSelectedLeague(l)}
-                className={`px-3 py-1.5 text-xs border transition-colors ${
+                className={`relative overflow-hidden px-3 py-1.5 text-xs border-2 transition-all duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)] before:absolute before:inset-0 before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
                   selectedLeague?.id === l.id
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-border hover:border-foreground"
+                    ? "border-foreground bg-foreground text-background before:bg-background hover:text-foreground"
+                    : "border-muted bg-background text-foreground before:bg-secondary"
                 }`}
               >
-                {l.name}
+                <span className="relative z-10">{l.name}</span>
               </button>
             ))}
           </div>
