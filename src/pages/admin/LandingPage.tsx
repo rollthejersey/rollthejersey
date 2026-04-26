@@ -238,6 +238,7 @@ const AdminLandingPage = () => {
     setCustomProductSections([...customProductSections, {
       id: crypto.randomUUID(), name: "", title: "", subtitle: "", label: "",
       columns: 4, viewAllLink: "", productIds: [], enabled: true, headerAnimation: "none",
+      animationSpeed: 1,
     }]);
   };
   const updateCPS = (i: number, field: string, val: any) => { const n = [...customProductSections]; (n[i] as any)[field] = val; setCustomProductSections(n); };
