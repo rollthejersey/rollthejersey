@@ -61,7 +61,10 @@ const Checkout = () => {
     }));
   }, [profile, user]);
 
-  const shipping = cartTotal >= 5000 ? 0 : 150;
+  const isDhaka =
+    form.city.trim().toLowerCase() === "dhaka" ||
+    form.division.trim().toLowerCase() === "dhaka";
+  const shipping = cartItems.length === 0 ? 0 : isDhaka ? 80 : 110;
   const total = cartTotal + shipping;
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
