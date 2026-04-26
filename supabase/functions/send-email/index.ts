@@ -266,6 +266,26 @@ function orderStatusHtml(d: any) {
   const trackingUrl = d.trackingUrl || d.tracking_url;
   const carrier = d.carrier || "Courier";
 
+  // Receipt-style item table (renders only when items are passed)
+  const items = Array.isArray(d.items) ? d.items : [];
+  const subtotal = d.subtotal ?? items.reduce((sum: number, it: any) => sum + (it.unit_price || 0) * (it.quantity || 1), 0);
+  const shipping = d.shipping ?? 0;
+  const total = d.total ?? (subtotal + shipping);
+  const hasItems = items.length > 0;
+
+  const receiptBlock = hasItems ? `
+    ${eyebrow("Order Receipt")}
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;border-top:2px solid ${COLOR_INK};">
+      ${productRowsHtml(items)}
+    </table>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;font-family:${FONT_STACK};">
+      <tr><td style="padding:6px 0;color:${COLOR_MUTED};font-size:13px;letter-spacing:0.5px;">Subtotal</td><td align="right" style="padding:6px 0;font-size:14px;color:${COLOR_INK};">${fmtBDT(subtotal)}</td></tr>
+      <tr><td style="padding:6px 0;color:${COLOR_MUTED};font-size:13px;letter-spacing:0.5px;">Shipping</td><td align="right" style="padding:6px 0;font-size:14px;color:${COLOR_INK};">${shipping === 0 ? "FREE" : fmtBDT(shipping)}</td></tr>
+      <tr><td style="padding:16px 0 0;border-top:2px solid ${COLOR_INK};font-size:13px;letter-spacing:2px;color:${COLOR_INK};">TOTAL</td><td align="right" style="padding:16px 0 0;border-top:2px solid ${COLOR_INK};font-size:18px;color:${COLOR_INK};letter-spacing:0.5px;">${fmtBDT(total)}</td></tr>
+    </table>
+    ${divider()}
+  ` : "";
+
   const body = `
     ${eyebrow(s.eyebrow)}
     ${bigTitle(s.title)}
@@ -286,6 +306,8 @@ function orderStatusHtml(d: any) {
         <div style="font-size:15px;color:${COLOR_INK};letter-spacing:1.5px;text-transform:uppercase;">${escapeHtml(d.status)}</div>
       </td></tr>
     </table>
+
+    ${receiptBlock}
 
     ${d.note ? `
     <div style="border-left:3px solid ${COLOR_INK};background:${COLOR_SUBTLE};padding:18px 22px;margin:0 0 28px;font-family:${FONT_STACK};">
