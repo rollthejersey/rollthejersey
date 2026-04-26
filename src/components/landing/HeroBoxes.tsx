@@ -51,8 +51,14 @@ const HeroBoxes = ({ groups }: Props) => {
                   )}
                 </div>
                 {box.label && (
-                  <div className="py-3 md:py-4 text-center">
-                    <span className="text-sm md:text-base uppercase tracking-widest text-primary group-hover:text-secondary transition-colors">
+                  <div
+                    className="relative overflow-hidden bg-secondary py-3 md:py-4 text-center
+                               before:absolute before:inset-0 before:bg-background before:origin-left
+                               before:scale-x-0 group-hover:before:scale-x-100
+                               before:transition-transform before:duration-500
+                               before:ease-[cubic-bezier(0.25,0.1,0.25,1)]"
+                  >
+                    <span className="relative z-10 text-sm md:text-base uppercase tracking-widest text-foreground">
                       {box.label}
                     </span>
                   </div>
