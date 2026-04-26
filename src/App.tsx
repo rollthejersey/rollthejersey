@@ -26,6 +26,7 @@ const Wishlist = lazy(() => import("./pages/account/Wishlist"));
 const Addresses = lazy(() => import("./pages/account/Addresses"));
 const Shop = lazy(() => import("./pages/Shop"));
 const StaticPage = lazy(() => import("./pages/StaticPage"));
+const FAQPage = lazy(() => import("./pages/FAQ"));
 
 const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
 const AdminProducts = lazy(() => import("./pages/admin/Products"));
@@ -84,6 +85,7 @@ const App = () => (
               <Route path="/cart" element={<MainLayout><Cart /></MainLayout>} />
               <Route path="/checkout" element={<MainLayout><ProtectedRoute><Checkout /></ProtectedRoute></MainLayout>} />
               <Route path="/pages/:slug" element={<StaticPage />} />
+              <Route path="/faq" element={<MainLayout><FAQPage /></MainLayout>} />
 
               <Route path="/account/profile" element={<MainLayout><ProtectedRoute><Profile /></ProtectedRoute></MainLayout>} />
               <Route path="/account/orders" element={<MainLayout><ProtectedRoute><Orders /></ProtectedRoute></MainLayout>} />

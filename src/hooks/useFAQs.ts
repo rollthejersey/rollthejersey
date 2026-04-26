@@ -15,7 +15,7 @@ export interface FAQ {
  * Fetch FAQs by scope. For category pages, pass scope="category" and the category slug.
  * Returns FAQs scoped to the page plus any "global" FAQs.
  */
-export const useFAQs = (scope: "home" | "category", categorySlug?: string) => {
+export const useFAQs = (scope: "home" | "category" | "all", categorySlug?: string) => {
   return useQuery({
     queryKey: ["faqs", scope, categorySlug ?? null],
     queryFn: async (): Promise<FAQ[]> => {
@@ -25,7 +25,9 @@ export const useFAQs = (scope: "home" | "category", categorySlug?: string) => {
         .eq("is_active", true)
         .order("sort_order", { ascending: true });
 
-      if (scope === "home") {
+      if (scope === "all") {
+        // No additional filter — return all active FAQs
+      } else if (scope === "home") {
         query = query.in("scope", ["home", "global"]);
       } else if (scope === "category" && categorySlug) {
         query = query.or(

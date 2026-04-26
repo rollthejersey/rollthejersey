@@ -6,8 +6,6 @@ import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
-import FAQSection from "@/components/FAQSection";
-import { useFAQs, buildFAQJsonLd } from "@/hooks/useFAQs";
 
 const PAGE_SIZE = 24;
 const SKELETON_COUNT = 8;
@@ -17,8 +15,6 @@ const Category = () => {
   const { data: products = [], isLoading } = useProducts(slug);
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
-  const { data: faqs = [] } = useFAQs("category", slug);
-  const faqLd = buildFAQJsonLd(faqs);
 
   const sorted = useMemo(() => {
     const arr = [...products];
@@ -68,7 +64,6 @@ const Category = () => {
         })),
       },
     },
-    ...(faqLd ? [faqLd] : []),
   ];
 
   return (
@@ -137,7 +132,6 @@ const Category = () => {
           )}
         </>
       )}
-      <FAQSection faqs={faqs} title={`${title} Jerseys — FAQ`} />
     </div>
   );
 };
