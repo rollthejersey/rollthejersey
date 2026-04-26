@@ -158,7 +158,17 @@ function productRowsHtml(items: any[]) {
   return items.map((i) => {
     const img = getProductImage(i);
     const lineTotal = (i.unit_price || 0) * (i.quantity || 1);
-    const variantStr = i.variant ? `<div style="font-family:${FONT_STACK};font-size:11px;color:${COLOR_MUTED};letter-spacing:1.5px;margin-top:6px;">${escapeHtml(i.variant)}</div>` : "";
+    // Build size / variant line: prefer explicit size, then variant name, then options map
+    const sizeText = i.size || i.variant_name || i.variant || "";
+    const optsText = i.variant_options && typeof i.variant_options === "object"
+      ? Object.entries(i.variant_options).map(([k, v]) => `${k}: ${v}`).join(" · ")
+      : "";
+    const sizeLine = sizeText
+      ? `<div style="font-family:${FONT_STACK};font-size:12px;color:${COLOR_INK};letter-spacing:1.5px;margin-top:6px;"><span style="color:${COLOR_MUTED};">SIZE</span>&nbsp;&nbsp;${escapeHtml(sizeText)}</div>`
+      : "";
+    const optsLine = optsText
+      ? `<div style="font-family:${FONT_STACK};font-size:11px;color:${COLOR_MUTED};letter-spacing:1.2px;margin-top:4px;">${escapeHtml(optsText)}</div>`
+      : "";
     const sku = i.sku ? `<div style="font-family:${FONT_STACK};font-size:10px;color:${COLOR_MUTED};letter-spacing:1.5px;margin-top:4px;">SKU: ${escapeHtml(i.sku)}</div>` : "";
     return `
       <tr>
@@ -167,9 +177,10 @@ function productRowsHtml(items: any[]) {
         </td>
         <td style="padding:18px 0 18px 16px;border-bottom:1px solid ${COLOR_BORDER};vertical-align:top;font-family:${FONT_STACK};">
           <div style="font-size:14px;color:${COLOR_INK};line-height:1.4;letter-spacing:0.3px;">${escapeHtml(i.name)}</div>
-          ${variantStr}
+          ${sizeLine}
+          ${optsLine}
           ${sku}
-          <div style="font-family:${FONT_STACK};font-size:11px;color:${COLOR_MUTED};letter-spacing:1.5px;margin-top:6px;">QTY ${i.quantity}</div>
+          <div style="font-family:${FONT_STACK};font-size:12px;color:${COLOR_INK};letter-spacing:1.5px;margin-top:6px;"><span style="color:${COLOR_MUTED};">QTY</span>&nbsp;&nbsp;${i.quantity}&nbsp;&nbsp;<span style="color:${COLOR_MUTED};">·</span>&nbsp;&nbsp;<span style="color:${COLOR_MUTED};">UNIT</span>&nbsp;&nbsp;${fmtBDT(i.unit_price || 0)}</div>
         </td>
         <td align="right" style="padding:18px 0;border-bottom:1px solid ${COLOR_BORDER};vertical-align:top;font-family:${FONT_STACK};font-size:14px;color:${COLOR_INK};white-space:nowrap;letter-spacing:0.5px;">${fmtBDT(lineTotal)}</td>
       </tr>`;
