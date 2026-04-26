@@ -7,17 +7,22 @@ const corsHeaders = {
 
 const SITE_NAME = "ROLL THE JERSEY";
 const SITE_URL = "https://rollthejersey.com";
-const LOGO_URL = "https://efubffrsnjeiqttqxlfd.supabase.co/storage/v1/object/public/media/uploads/1776367819575-5x8mw3.webp";
 const SUPPORT_EMAIL = "support@rollthejersey.com";
 
 // ============ THEME (matches site: Viga, white #FFF, black #171717, sharp edges) ============
-const FONT_STACK = `'Viga', 'Arial Narrow', Arial, sans-serif`;
+// Email-safe font stack (no external fonts — those get stripped & hurt spam score)
+const FONT_STACK = `'Helvetica Neue', Helvetica, Arial, sans-serif`;
 const COLOR_BG = "#ffffff";
 const COLOR_INK = "#171717";
 const COLOR_MUTED = "#737373";
 const COLOR_BORDER = "#e5e5e5";
 const COLOR_SUBTLE = "#fafafa";
 const COLOR_CREAM = "#f5ecd0"; // matches site --secondary 48 61% 90%
+
+// Inline SVG wordmark — renders instantly in every client, no external image load,
+// no base64 bloat, no spam penalty. Uses bold uppercase letterforms to match site brand.
+const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="44" viewBox="0 0 440 88" role="img" aria-label="${SITE_NAME}"><rect width="440" height="88" fill="#ffffff"/><text x="220" y="56" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="900" letter-spacing="6" fill="#171717">ROLL THE JERSEY</text><line x1="60" y1="74" x2="380" y2="74" stroke="#171717" stroke-width="2"/></svg>`;
+const LOGO_DATA_URI = `data:image/svg+xml;utf8,${encodeURIComponent(LOGO_SVG)}`;
 
 // ============= LAYOUT =============
 function baseLayout(opts: { title: string; preview?: string; bodyHtml: string }) {
@@ -29,7 +34,6 @@ function baseLayout(opts: { title: string; preview?: string; bodyHtml: string })
 <meta name="color-scheme" content="light only">
 <meta name="supported-color-schemes" content="light">
 <title>${opts.title}</title>
-<link href="https://fonts.googleapis.com/css2?family=Viga&display=swap" rel="stylesheet">
 </head>
 <body style="margin:0;padding:0;background:${COLOR_BG};font-family:${FONT_STACK};color:${COLOR_INK};-webkit-font-smoothing:antialiased;">
 ${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">${opts.preview}</div>` : ""}
@@ -38,23 +42,22 @@ ${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-
     <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:${COLOR_BG};">
 
       <!-- Top thin black bar -->
-      <tr><td style="background:${COLOR_INK};height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>
+      <tr><td style="background:${COLOR_INK};height:6px;line-height:6px;font-size:0;">&nbsp;</td></tr>
 
       <!-- Header -->
-      <tr><td style="padding:36px 32px 28px;text-align:center;border-bottom:1px solid ${COLOR_BORDER};">
+      <tr><td style="padding:40px 32px 32px;text-align:center;border-bottom:1px solid ${COLOR_BORDER};background:${COLOR_BG};">
         <a href="${SITE_URL}" style="text-decoration:none;color:${COLOR_INK};">
-          <img src="${LOGO_URL}" alt="${SITE_NAME}" width="160" style="display:block;margin:0 auto 8px;max-width:160px;height:auto;border:0;outline:none;text-decoration:none;">
-          <div style="font-family:${FONT_STACK};font-size:18px;letter-spacing:4px;color:${COLOR_INK};font-weight:400;">${SITE_NAME}</div>
+          <img src="${LOGO_DATA_URI}" alt="${SITE_NAME}" width="220" height="44" style="display:block;margin:0 auto;max-width:220px;height:auto;border:0;outline:none;text-decoration:none;">
+          <div style="margin-top:10px;font-family:${FONT_STACK};font-size:10px;letter-spacing:4px;color:${COLOR_MUTED};font-weight:600;">ROLL WITH STYLE</div>
         </a>
-        <div style="margin-top:6px;font-family:${FONT_STACK};font-size:10px;letter-spacing:3px;color:${COLOR_MUTED};">ROLL WITH STYLE</div>
       </td></tr>
 
       <!-- Body -->
-      <tr><td style="padding:48px 32px 40px;">${opts.bodyHtml}</td></tr>
+      <tr><td style="padding:48px 36px 44px;">${opts.bodyHtml}</td></tr>
 
       <!-- Footer -->
-      <tr><td style="background:${COLOR_INK};padding:32px;text-align:center;color:${COLOR_BG};font-family:${FONT_STACK};">
-        <div style="font-size:14px;letter-spacing:3px;margin-bottom:16px;">${SITE_NAME}</div>
+      <tr><td style="background:${COLOR_INK};padding:36px 32px;text-align:center;color:${COLOR_BG};font-family:${FONT_STACK};">
+        <div style="font-size:15px;letter-spacing:4px;font-weight:700;margin-bottom:18px;color:${COLOR_BG};">${SITE_NAME}</div>
         <div style="font-size:11px;letter-spacing:1.5px;color:#a3a3a3;line-height:1.8;margin-bottom:16px;">
           <a href="${SITE_URL}/shop" style="color:#a3a3a3;text-decoration:none;margin:0 8px;">SHOP</a>
           <span style="color:#525252;">·</span>
@@ -67,6 +70,9 @@ ${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-
         <div style="font-size:10px;letter-spacing:1.5px;color:#737373;line-height:1.6;">
           <a href="${SITE_URL}" style="color:#a3a3a3;text-decoration:none;">rollthejersey.com</a><br>
           © ${new Date().getFullYear()} ${SITE_NAME}. ALL RIGHTS RESERVED.
+        </div>
+        <div style="font-size:9px;letter-spacing:1px;color:#525252;line-height:1.6;margin-top:14px;">
+          You're receiving this because you placed an order or have an account at ${SITE_NAME}.
         </div>
       </td></tr>
     </table>
@@ -104,6 +110,29 @@ function fmtBDT(n: number) {
 
 function escapeHtml(s: any) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+// Strip HTML to plain text — including a plain-text alternative dramatically
+// reduces spam score (HTML-only emails are a major spam signal).
+function htmlToPlainText(html: string): string {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<head[\s\S]*?<\/head>/gi, "")
+    .replace(/<br\s*\/?>(?!\n)/gi, "\n")
+    .replace(/<\/(p|div|tr|h\d|li)>/gi, "\n")
+    .replace(/<li[^>]*>/gi, "• ")
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, "$2 ($1)")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 function getProductImage(item: any): string {
@@ -574,7 +603,18 @@ Deno.serve(async (req) => {
         "Authorization": `Bearer ${RESEND_API_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ from, to: Array.isArray(to) ? to : [to], subject, html }),
+      body: JSON.stringify({
+        from,
+        to: Array.isArray(to) ? to : [to],
+        reply_to: SUPPORT_EMAIL,
+        subject,
+        html,
+        text: htmlToPlainText(html),
+        headers: {
+          "List-Unsubscribe": `<mailto:${SUPPORT_EMAIL}?subject=unsubscribe>, <${SITE_URL}/account/profile>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+      }),
     });
 
     const respJson = await resp.json();
