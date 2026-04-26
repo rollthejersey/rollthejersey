@@ -202,44 +202,27 @@
     }
   }
 
-  /* Minimal glitch animation — subtle horizontal jitter + RGB split, runs every few seconds */
+  /* Continuous glitch — subtle non-stop jitter + RGB split, no idle pauses */
   @keyframes glitch-minimal {
-    0%, 92%, 100% {
-      transform: translate(0, 0);
-      text-shadow: none;
-    }
-    93% {
-      transform: translate(-1px, 0);
-      text-shadow: 1px 0 0 hsl(var(--destructive) / 0.6), -1px 0 0 hsl(var(--primary) / 0.4);
-    }
-    94% {
-      transform: translate(1px, 0);
-      text-shadow: -1px 0 0 hsl(var(--destructive) / 0.6), 1px 0 0 hsl(var(--primary) / 0.4);
-    }
-    95% {
-      transform: translate(0, 1px);
-      text-shadow: 1px 0 0 hsl(var(--destructive) / 0.5);
-    }
-    96% {
-      transform: translate(-1px, -1px);
-      text-shadow: -1px 0 0 hsl(var(--primary) / 0.5);
-    }
-    97% {
-      transform: translate(0, 0);
-      text-shadow: none;
-    }
+    0%   { transform: translate(0, 0);   text-shadow: 1px 0 0 hsl(var(--destructive) / 0.5), -1px 0 0 hsl(var(--primary) / 0.4); }
+    15%  { transform: translate(-1px, 0); text-shadow: -1px 0 0 hsl(var(--destructive) / 0.6), 1px 0 0 hsl(var(--primary) / 0.4); }
+    30%  { transform: translate(1px, 0);  text-shadow: 1px 0 0 hsl(var(--destructive) / 0.5), -1px 0 0 hsl(var(--primary) / 0.5); }
+    45%  { transform: translate(0, 1px);  text-shadow: -1px 0 0 hsl(var(--destructive) / 0.5), 1px 0 0 hsl(var(--primary) / 0.4); }
+    60%  { transform: translate(-1px, -1px); text-shadow: 1px 0 0 hsl(var(--primary) / 0.5), -1px 0 0 hsl(var(--destructive) / 0.5); }
+    75%  { transform: translate(1px, 1px);   text-shadow: -1px 0 0 hsl(var(--destructive) / 0.6), 1px 0 0 hsl(var(--primary) / 0.4); }
+    90%  { transform: translate(0, -1px); text-shadow: 1px 0 0 hsl(var(--destructive) / 0.5), -1px 0 0 hsl(var(--primary) / 0.5); }
+    100% { transform: translate(0, 0);    text-shadow: 1px 0 0 hsl(var(--destructive) / 0.5), -1px 0 0 hsl(var(--primary) / 0.4); }
   }
   .animate-glitch {
-    animation: glitch-minimal 4s infinite steps(1, end);
+    animation: glitch-minimal 0.9s infinite steps(1, end);
     display: inline-block;
     will-change: transform;
   }
 
-  /* Typewriter — text is "typed" then pauses then restarts. Uses ch-based width with a blinking caret. */
+  /* Typewriter — continuously types then erases, no long pauses. */
   @keyframes typewriter-type {
     0%   { width: 0; }
     50%  { width: var(--tw-chars, 20ch); }
-    90%  { width: var(--tw-chars, 20ch); }
     100% { width: 0; }
   }
   @keyframes typewriter-caret {
@@ -254,7 +237,7 @@
     border-right: 2px solid hsl(var(--foreground));
     width: 0;
     animation:
-      typewriter-type 6s steps(40, end) infinite,
+      typewriter-type 4s steps(40, end) infinite,
       typewriter-caret 0.8s step-end infinite;
     will-change: width;
   }
