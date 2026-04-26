@@ -6,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
 };
 
-const BASE_URL = "https://rollthejersey.lovable.app";
+const BASE_URL = "https://rollthejersey.com";
 
 Deno.serve(async () => {
   const supabase = createClient(

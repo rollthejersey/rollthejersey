@@ -1,5 +1,5 @@
 # Roll The Jersey — robots.txt
-# https://rollthejersey.lovable.app
+# https://rollthejersey.com
 
 User-agent: Googlebot
 Allow: /
@@ -65,5 +65,6 @@ Disallow: /rtj-admin
 User-agent: CCBot
 Disallow: /rtj-admin
 
+Sitemap: https://rollthejersey.com/sitemap.xml
 Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap
-Host: https://rollthejersey.lovable.app
+Host: rollthejersey.com
