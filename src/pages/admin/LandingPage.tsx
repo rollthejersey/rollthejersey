@@ -723,6 +723,33 @@ const AdminLandingPage = () => {
                       </p>
                     </div>
                   </div>
+                  {/* Live preview — re-keyed on animation/speed/title so the effect restarts on change. */}
+                  <div className="border border-dashed border-border bg-secondary/40 px-4 py-6 mt-1">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Live Preview</span>
+                      <button
+                        type="button"
+                        onClick={() => updateCustomSection(i, "_previewNonce", Date.now())}
+                        className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-colors"
+                        aria-label="Replay animation"
+                      >
+                        Replay
+                      </button>
+                    </div>
+                    {sec.subtitle && (
+                      <p className="uppercase tracking-[0.3em] text-muted-foreground mb-2 font-normal text-[clamp(0.65rem,1vw,0.85rem)]">
+                        {sec.subtitle}
+                      </p>
+                    )}
+                    <h2 className="text-[clamp(1.25rem,3vw,2rem)]">
+                      <AnimatedText
+                        key={`${sec.titleAnimation ?? "none"}-${sec.animationSpeed ?? 1}-${sec.title}-${(sec as any)._previewNonce ?? 0}`}
+                        text={sec.title || sec.name || "Your title preview"}
+                        animation={(sec.titleAnimation ?? "none") as LabelAnimationKind}
+                        speed={typeof sec.animationSpeed === "number" ? sec.animationSpeed : undefined}
+                      />
+                    </h2>
+                  </div>
                 </div>
               ))}
               <div className="flex gap-2">
