@@ -63,7 +63,8 @@ async function uploadToSupabase(file: Blob | File, bucket: string, folder: strin
   const ext = file instanceof File ? file.name.split(".").pop() ?? "webp" : "webp";
   const fileName = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await supabase.storage.from(bucket).upload(fileName, file, {
-    cacheControl: "3600",
+    // 1 year cache — files have unique random names so they're effectively immutable.
+    cacheControl: "31536000",
     upsert: false,
     contentType: file instanceof File ? file.type : "image/webp",
   });
