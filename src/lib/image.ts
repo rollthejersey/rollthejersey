@@ -57,5 +57,7 @@ export function buildSrcSet(
 /** Build a high-quality wide srcset for hero/banner images. */
 export function buildHeroSrcSet(url: string, widths: number[] = [640, 960, 1280, 1600, 1920], quality = 80): string {
   if (!url || !isSupabaseStorage(url)) return "";
-  return widths.map((w) => `${transformImage(url, { width: w, quality, resize: "cover" })} ${w}w`).join(", ");
+  // Use "contain" so the CDN never crops the hero image — the full artwork
+  // must always be visible. The section shrinks vertically to fit.
+  return widths.map((w) => `${transformImage(url, { width: w, quality, resize: "contain" })} ${w}w`).join(", ");
 }
