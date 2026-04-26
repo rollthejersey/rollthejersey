@@ -41,6 +41,11 @@ interface CustomSection {
   ctaText: string;
   ctaLink: string;
   enabled: boolean;
+  titleAnimation?:
+    | "none" | "glitch" | "typewriter" | "fire" | "box-outline" | "pulse-glow" | "shimmer"
+    | "letter-reveal" | "word-slide" | "underline-draw" | "marquee-shimmer";
+  /** Animation duration in seconds. */
+  animationSpeed?: number;
 }
 
 interface HeroBox {
