@@ -205,7 +205,7 @@ const Profile = () => {
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
           />
-          <Button type="submit" disabled={emailLoading} variant="outline" className="w-full">
+          <Button type="submit" disabled={emailLoading} className="w-full">
             {emailLoading ? "Sending..." : "SEND CONFIRMATION EMAIL"}
           </Button>
         </form>
