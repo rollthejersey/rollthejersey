@@ -6,9 +6,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Send, Eye, ShoppingBag, Truck, KeyRound, AtSign, CheckCircle2, AlertCircle } from "lucide-react";
+import { Mail, Send, Eye, ShoppingBag, Truck, KeyRound, AtSign, CheckCircle2, AlertCircle, Sparkles, Star, ShoppingCart, RefreshCw, LifeBuoy } from "lucide-react";
 
-type TemplateKey = "order-confirmation" | "order-status" | "password-reset" | "email-change";
+type TemplateKey =
+  | "order-confirmation"
+  | "order-status"
+  | "password-reset"
+  | "email-change"
+  | "onboarding"
+  | "review-request"
+  | "cross-sell"
+  | "replenishment"
+  | "support";
 
 const TEMPLATES: { key: TemplateKey; name: string; trigger: string; icon: any; sample: any }[] = [
   {
