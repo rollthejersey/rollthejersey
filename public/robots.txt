@@ -65,6 +65,14 @@ Disallow: /rtj-admin
 User-agent: CCBot
 Disallow: /rtj-admin
 
-Sitemap: https://rollthejersey.com/sitemap.xml
+# Primary sitemap index — points to one sitemap per content type
 Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap
+# Individual sitemaps (also discoverable via the index above)
+Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=static
+Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=products
+Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=categories
+Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=leagues
+Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=pages
+# Legacy static fallback
+Sitemap: https://rollthejersey.com/sitemap.xml
 Host: rollthejersey.com
