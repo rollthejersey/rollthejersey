@@ -10,8 +10,10 @@ const SITE_URL = "https://rollthejersey.com";
 const SUPPORT_EMAIL = "support@rollthejersey.com";
 
 // ============ THEME (matches site: Viga, white #FFF, black #171717, sharp edges) ============
-// Email-safe font stack (no external fonts — those get stripped & hurt spam score)
-const FONT_STACK = `'Helvetica Neue', Helvetica, Arial, sans-serif`;
+// Viga from Google Fonts — supported clients (Apple Mail, iOS Mail, Gmail web on
+// some setups) will render Viga; Outlook/Gmail mobile fall back to a bold
+// geometric stack that visually matches Viga's character.
+const FONT_STACK = `'Viga', 'Trebuchet MS', 'Helvetica Neue', Helvetica, Arial, sans-serif`;
 const COLOR_BG = "#ffffff";
 const COLOR_INK = "#171717";
 const COLOR_MUTED = "#737373";
@@ -34,6 +36,24 @@ function baseLayout(opts: { title: string; preview?: string; bodyHtml: string })
 <meta name="color-scheme" content="light only">
 <meta name="supported-color-schemes" content="light">
 <title>${opts.title}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Viga&display=swap" rel="stylesheet">
+<!--[if !mso]><!-->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Viga&display=swap');
+  @font-face {
+    font-family: 'Viga';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('https://fonts.gstatic.com/s/viga/v18/xMQbuFFdSaiX_QIjD4e2OX8.woff2') format('woff2');
+  }
+  body, table, td, div, p, a, span, h1, h2, h3, h4, h5, h6 {
+    font-family: 'Viga', 'Trebuchet MS', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+  }
+</style>
+<!--<![endif]-->
 </head>
 <body style="margin:0;padding:0;background:${COLOR_BG};font-family:${FONT_STACK};color:${COLOR_INK};-webkit-font-smoothing:antialiased;">
 ${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">${opts.preview}</div>` : ""}
