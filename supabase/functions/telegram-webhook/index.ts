@@ -189,6 +189,121 @@ Deno.serve(async (req) => {
     }
 
     // Unknown callback action
+    if (data.startsWith("cancel:")) {
+      const orderId = data.slice("cancel:".length);
+
+      const { data: order } = await supabase
+        .from("orders")
+        .select("*, order_items(*, product:products(name, price, images, slug))")
+        .eq("id", orderId)
+        .maybeSingle();
+
+      if (!order) {
+        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ callback_query_id: callbackId, text: "Order not found.", show_alert: true }),
+        });
+        return new Response(JSON.stringify({ ok: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      if (order.status === "cancelled" || order.status === "shipped" || order.status === "delivered") {
+        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ callback_query_id: callbackId, text: `Already ${order.status}.`, show_alert: false }),
+        });
+        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/editMessageReplyMarkup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chatId, message_id: messageId, reply_markup: { inline_keyboard: [] } }),
+        });
+        return new Response(JSON.stringify({ ok: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      await supabase.from("orders").update({ status: "cancelled" }).eq("id", orderId);
+
+      // Build items for status email
+      const variantIds = (order.order_items ?? []).map((i: any) => i.variant_id).filter(Boolean);
+      let variantMap: Record<string, any> = {};
+      if (variantIds.length) {
+        const { data: variants } = await supabase
+          .from("product_variants")
+          .select("id, name, options")
+          .in("id", variantIds);
+        (variants ?? []).forEach((v: any) => { variantMap[v.id] = v; });
+      }
+      const items = (order.order_items ?? []).map((i: any) => {
+        const v = i.variant_id ? variantMap[i.variant_id] : null;
+        return {
+          name: i.product?.name ?? "Item",
+          size: v?.name ?? null,
+          variant_options: v?.options ?? null,
+          quantity: i.quantity,
+          unit_price: i.unit_price ?? i.product?.price ?? 0,
+          slug: i.product?.slug ?? null,
+          images: i.product?.images ?? [],
+        };
+      });
+      const subtotal = items.reduce((s: number, i: any) => s + (i.unit_price || 0) * (i.quantity || 1), 0);
+      const shipping = Math.max(0, (order.total ?? subtotal) - subtotal);
+
+      const addr = (order.shipping_address ?? {}) as any;
+      const customerEmail = addr.email;
+      const customerName = addr.full_name || "";
+
+      if (customerEmail) {
+        try {
+          await supabase.functions.invoke("send-email", {
+            body: {
+              template: "order-status",
+              to: customerEmail,
+              data: {
+                customerName,
+                orderId,
+                status: "cancelled",
+                items,
+                subtotal,
+                shipping,
+                total: order.total,
+              },
+            },
+          });
+        } catch (e) { console.error("send-email failed:", e); }
+      }
+
+      const newText = (cb.message?.text || "")
+        .replace(/^🟡/, "🔴")
+        .replace(/^🟢/, "🔴")
+        + `\n\n❌ Cancelled via Telegram at ${new Date().toLocaleString("en-GB", { hour12: false })}`;
+
+      await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/editMessageText`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          message_id: messageId,
+          text: newText,
+          parse_mode: "HTML",
+        }),
+      });
+
+      await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ callback_query_id: callbackId, text: "Order cancelled ❌" }),
+      });
+
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Unknown callback action
     await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
