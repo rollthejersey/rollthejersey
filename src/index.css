@@ -416,9 +416,3 @@
   }
 }
 
-/* Desktop UI scaling: mimic Chrome 125% zoom on lg+ screens */
-@media (min-width: 1024px) {
-  html {
-    zoom: 1.25;
-  }
-}
