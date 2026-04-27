@@ -54,6 +54,7 @@ const AdminSEO = lazy(() => import("./pages/admin/SEOAdmin"));
 const AdminFAQ = lazy(() => import("./pages/admin/FAQAdmin"));
 const AdminProductEdit = lazy(() => import("./pages/admin/ProductEdit"));
 const AdminEmailsInbox = lazy(() => import("./pages/admin/EmailsInbox"));
+const AdminContactPage = lazy(() => import("./pages/admin/ContactPageAdmin"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminInfo = lazy(() => import("./pages/admin/AdminInfo"));
 
@@ -127,6 +128,7 @@ const App = () => (
               <Route path="/rtj-admin/social-links" element={<AdminRoute><AdminSocialLinks /></AdminRoute>} />
               <Route path="/rtj-admin/faqs" element={<AdminRoute><AdminFAQ /></AdminRoute>} />
               <Route path="/rtj-admin/emails" element={<AdminRoute><AdminEmailsInbox /></AdminRoute>} />
+              <Route path="/rtj-admin/emails/contact-page" element={<AdminRoute><AdminContactPage /></AdminRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

@@ -613,8 +613,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    const senderName = fromName || settings.fromName || "Roll The Jersey";
-    const senderEmail = fromEmail || settings.fromEmail || "noreply@rollthejersey.com";
+    const senderName = fromName || settings.fromName || "Roll The Jersey Support";
+    const senderEmail = fromEmail || settings.fromEmail || SUPPORT_EMAIL;
     const from = `${senderName} <${senderEmail}>`;
 
     let html = "";

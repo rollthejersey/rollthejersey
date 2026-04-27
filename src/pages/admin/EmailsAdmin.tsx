@@ -133,7 +133,7 @@ const TEMPLATES: { key: TemplateKey; name: string; trigger: string; icon: any; s
 
 const EmailsAdmin = () => {
   const { toast } = useToast();
-  const [settings, setSettings] = useState({ enabled: true, fromName: "Roll The Jersey", fromEmail: "noreply@rollthejersey.com" });
+  const [settings, setSettings] = useState({ enabled: true, fromName: "Roll The Jersey Support", fromEmail: "support@rollthejersey.com" });
   const [hasResendKey, setHasResendKey] = useState<boolean | null>(null);
   const [activeTab, setActiveTab] = useState<TemplateKey>("order-confirmation");
   const [previewHtml, setPreviewHtml] = useState<string>("");
@@ -230,7 +230,7 @@ const EmailsAdmin = () => {
           </div>
           <div className="space-y-2">
             <Label className="text-xs">From email address</Label>
-            <Input value={settings.fromEmail} onChange={(e) => setSettings({ ...settings, fromEmail: e.target.value })} placeholder="noreply@rollthejersey.com" />
+            <Input value={settings.fromEmail} onChange={(e) => setSettings({ ...settings, fromEmail: e.target.value })} placeholder="support@rollthejersey.com" />
             <p className="text-[11px] text-muted-foreground">Must be on a domain you've verified in Resend.</p>
           </div>
         </div>
