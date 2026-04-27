@@ -86,10 +86,10 @@ ${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-
       <tr><td bgcolor="${COLOR_INK}" style="background:${COLOR_INK};height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>
 
       <!-- Header -->
-      <tr><td bgcolor="${COLOR_BG}" class="rtj-header rtj-bg" style="padding:28px 24px 22px;text-align:center;border-bottom:1px solid ${COLOR_BORDER};background:${COLOR_BG} !important;background-color:${COLOR_BG} !important;">
-        <a href="${SITE_URL}" style="text-decoration:none;color:${COLOR_INK};">
-          <img src="${LOGO_URL}" alt="${SITE_NAME}" width="96" height="96" class="rtj-logo" style="display:block;margin:0 auto;width:96px;height:96px;max-width:96px;border:0;outline:none;text-decoration:none;background:${COLOR_BG};">
-          <div style="margin-top:8px;font-family:${FONT_STACK};font-size:9px;letter-spacing:3px;color:${COLOR_MUTED};font-weight:600;">ROLL WITH STYLE</div>
+      <tr><td bgcolor="${COLOR_INK}" class="rtj-header" style="padding:28px 24px 22px;text-align:center;border-bottom:1px solid ${COLOR_INK};background:${COLOR_INK} !important;background-color:${COLOR_INK} !important;">
+        <a href="${SITE_URL}" style="text-decoration:none;color:${COLOR_BG};">
+          <img src="${LOGO_URL}" alt="${SITE_NAME}" width="96" height="96" class="rtj-logo" style="display:block;margin:0 auto;width:96px;height:96px;max-width:96px;border:0;outline:none;text-decoration:none;background:${COLOR_INK};">
+          <div style="margin-top:8px;font-family:${FONT_STACK};font-size:9px;letter-spacing:3px;color:${COLOR_BG};font-weight:600;">ROLL WITH STYLE</div>
         </a>
       </td></tr>
 
