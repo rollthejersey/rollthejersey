@@ -11,3 +11,9 @@ verify_jwt = false
 
 [functions.sitemap]
 verify_jwt = false
+
+[functions.request-email-change]
+verify_jwt = false
+
+[functions.verify-email-change]
+verify_jwt = false
