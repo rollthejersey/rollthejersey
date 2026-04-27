@@ -277,7 +277,7 @@ const AdminOrders = () => {
           <tbody>
             {filtered.map((o: any) => (
               <tr key={o.id} className="border-b border-border last:border-0">
-                <td className="p-3 font-mono text-xs font-normal">{o.id.slice(0, 8)}</td>
+                <td className="p-3 font-sans text-sm font-normal">{o.id.slice(0, 8)}</td>
                 <td className="p-3 font-normal">{o.profile?.full_name ?? "—"}</td>
                 <td className="p-3 text-muted-foreground font-normal">{o.profile?.phone ?? "—"}</td>
                 <td className="p-3 text-muted-foreground text-xs max-w-[150px] truncate font-normal">{formatAddress(o.shipping_address)}</td>
