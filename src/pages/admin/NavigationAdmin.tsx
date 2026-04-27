@@ -184,7 +184,7 @@ const AdminNavigation = () => {
 
       {/* Header Title & Subtitle */}
       <div className="border border-border p-4 mb-6 space-y-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Navbar Header (Desktop)</h2>
+       <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">Navbar Header (Desktop)</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <Label className="text-xs">Title</Label>
