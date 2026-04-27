@@ -342,7 +342,9 @@ const Profile = () => {
                   disabled={resendCooldown > 0 || emailLoading}
                   className="text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
+                  {resendCooldown > 0
+                    ? `Resend in ${Math.floor(resendCooldown / 60)}:${String(resendCooldown % 60).padStart(2, "0")}`
+                    : "Resend code"}
                 </button>
               </div>
             </form>
