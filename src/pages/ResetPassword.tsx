@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import logoEmail from "@/assets/logo-email.png";
 
 const ResetPassword = () => {
   const [password, setPassword] = useState("");
@@ -36,9 +37,12 @@ const ResetPassword = () => {
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
+          <img src={logoEmail} alt="Roll The Jersey" className="h-28 w-auto object-contain inline-block mb-4" />
+          <div>
           <Link to="/" className="inline-flex items-center gap-1 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors mb-4">
             ← Back to Home
           </Link>
+          </div>
         </div>
         <h1 className="text-2xl font-semibold text-center">Set New Password</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
