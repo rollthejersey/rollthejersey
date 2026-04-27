@@ -1,42 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-
-  <!-- Core Pages -->
-  <url>
-    <loc>https://rollthejersey.com/</loc>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://rollthejersey.com/shop</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://rollthejersey.com/cart</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://rollthejersey.com/auth</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
-  </url>
-
-  <!-- 
-    DYNAMIC PAGES: After buying a domain, update all <loc> URLs.
-    Add product, category, league, and static page URLs here.
-    Example:
-    <url>
-      <loc>https://rollthejersey.com/product/real-madrid-home-kit-25-26</loc>
-      <changefreq>weekly</changefreq>
-      <priority>0.8</priority>
-      <image:image>
-        <image:loc>https://your-image-url.webp</image:loc>
-        <image:title>Real Madrid Home Kit 25-26</image:title>
-      </image:image>
-    </url>
-  -->
-
-</urlset>
+<!--
+  Sitemap INDEX for Roll The Jersey.
+  Each <sitemap> entry below points to a live, dynamic sitemap built from the
+  Supabase database (products, categories, leagues, CMS pages). The products
+  sitemap includes <image:image> entries so Google indexes every product photo.
+-->
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=static</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=products</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=categories</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=leagues</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=pages</loc>
+  </sitemap>
+</sitemapindex>

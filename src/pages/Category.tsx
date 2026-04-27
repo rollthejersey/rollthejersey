@@ -6,12 +6,14 @@ import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
+import { useSEOConfig } from "@/hooks/useSEO";
 
 const PAGE_SIZE = 24;
 const SKELETON_COUNT = 8;
 
 const Category = () => {
   const { slug } = useParams<{ slug: string }>();
+  const { data: seo } = useSEOConfig("category", slug);
   const { data: products = [], isLoading } = useProducts(slug);
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
@@ -69,9 +71,10 @@ const Category = () => {
   return (
     <div className="container mx-auto px-4 py-6 md:py-8 animate-fade-in">
       <SEOHead
-        title={`${title} Jerseys`}
-        description={`Shop premium ${title} jerseys at Roll The Jersey. Authentic kits, fast delivery across Bangladesh.`}
-        keywords={`${title} jersey, ${title} kit, buy ${title} jersey Bangladesh, ${title} football jersey`}
+        title={seo?.title || `${title} Jerseys`}
+        description={seo?.description || `Shop premium ${title} jerseys at Roll The Jersey. Authentic kits, fast delivery across Bangladesh.`}
+        keywords={seo?.keywords || `${title} jersey, ${title} kit, buy ${title} jersey Bangladesh, ${title} football jersey`}
+        image={seo?.ogImage || undefined}
         url={`/category/${slug}`}
         type="website"
         imageAlt={`${title} jerseys collection`}

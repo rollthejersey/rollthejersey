@@ -16,7 +16,7 @@ import ImageUpload from "@/components/admin/ImageUpload";
 const defaultForm = {
   title: "", slug: "", content: "", is_published: true,
   language: "en", status: "published",
-  meta_title: "", meta_description: "", meta_keywords: "", image_url: "",
+  image_url: "",
   map_embed_url: "",
 };
 
@@ -60,8 +60,7 @@ const AdminPages = () => {
       title: p.title, slug: p.slug, content: p.content || "",
       is_published: p.is_published, language: p.language ?? "en",
       status: p.status ?? "published",
-      meta_title: p.meta_title ?? "", meta_description: p.meta_description ?? "",
-      meta_keywords: p.meta_keywords ?? "", image_url: p.image_url ?? "",
+      image_url: p.image_url ?? "",
       map_embed_url: p.map_embed_url ?? "",
     });
     setOpen(true);
@@ -243,12 +242,13 @@ const AdminPages = () => {
               )}
             </section>
 
-            {/* SEO Fields */}
-            <section className="border border-border rounded-md p-4 space-y-3">
-              <h3 className="text-sm font-medium uppercase tracking-widest text-muted-foreground">SEO</h3>
-              <div><Label>Meta Title</Label><Input value={form.meta_title} onChange={(e) => setForm({ ...form, meta_title: e.target.value })} placeholder="Page title for search engines" /></div>
-              <div><Label>Meta Description</Label><Textarea value={form.meta_description} onChange={(e) => setForm({ ...form, meta_description: e.target.value })} rows={2} placeholder="Description for search engines (max 160 chars)" /></div>
-              <div><Label>Meta Keywords</Label><Input value={form.meta_keywords} onChange={(e) => setForm({ ...form, meta_keywords: e.target.value })} placeholder="keyword1, keyword2, keyword3" /></div>
+            {/* SEO Notice */}
+            <section className="border border-dashed border-border rounded-md p-4">
+              <h3 className="text-sm font-medium uppercase tracking-widest text-muted-foreground mb-1">SEO</h3>
+              <p className="text-xs text-muted-foreground">
+                SEO for this page (title, description, keywords, OG image) is managed centrally in the
+                <strong> SEO Manager → Static Pages</strong> tab. Edits there go live instantly.
+              </p>
             </section>
 
             <Button type="submit">{editing ? "Update" : "Create"}</Button>

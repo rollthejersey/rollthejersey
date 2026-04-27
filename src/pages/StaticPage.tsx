@@ -3,9 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import MainLayout from "@/components/layout/MainLayout";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
+import { useSEOConfig } from "@/hooks/useSEO";
 
 const StaticPage = () => {
   const { slug } = useParams<{ slug: string }>();
+  const { data: seo } = useSEOConfig("page", slug);
 
   const { data: page, isLoading } = useQuery({
     queryKey: ["static-page", slug],
@@ -71,10 +73,10 @@ const StaticPage = () => {
   return (
     <MainLayout>
       <SEOHead
-        title={page.meta_title || page.title}
-        description={description}
-        keywords={page.meta_keywords || undefined}
-        image={page.image_url || undefined}
+        title={seo?.title || page.title}
+        description={seo?.description || description}
+        keywords={seo?.keywords || undefined}
+        image={seo?.ogImage || page.image_url || undefined}
         imageAlt={page.title}
         url={`/pages/${page.slug}`}
         type="article"
