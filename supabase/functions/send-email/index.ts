@@ -350,7 +350,7 @@ function emailChangeHtml(d: any) {
   const body = `
     ${eyebrow("Account Update")}
     ${bigTitle("Confirm your new email.")}
-    ${paragraph(`Hi ${escapeHtml(d.customerName || "there")}, you requested to change the email on your ${SITE_NAME} account. Confirm below to complete the switch.`)}
+    ${paragraph(`Hi ${escapeHtml(d.customerName || "there")}, you requested to change the email on your ${SITE_NAME} account. Use the code below to complete the switch.`)}
 
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 32px;border:1px solid ${COLOR_BORDER};font-family:${FONT_STACK};">
       <tr><td style="padding:18px 22px;border-bottom:1px solid ${COLOR_BORDER};">
@@ -363,11 +363,17 @@ function emailChangeHtml(d: any) {
       </td></tr>
     </table>
 
-    ${d.confirmUrl ? `<div style="text-align:center;">${btn(d.confirmUrl, "Confirm new email")}</div>` : ""}
+    ${d.otp ? `
+      <div style="text-align:center;margin:8px 0 28px;">
+        <div style="font-family:${FONT_STACK};font-size:10px;letter-spacing:3px;color:${COLOR_MUTED};margin-bottom:14px;">YOUR VERIFICATION CODE</div>
+        <div style="display:inline-block;padding:22px 36px;background:${COLOR_CREAM};border:1.5px solid ${COLOR_INK};font-family:'Courier New',Courier,monospace;font-size:38px;font-weight:700;letter-spacing:14px;color:${COLOR_INK};">${escapeHtml(String(d.otp))}</div>
+        <div style="font-family:${FONT_STACK};font-size:11px;letter-spacing:1px;color:${COLOR_MUTED};margin-top:14px;">Expires in 10 minutes.</div>
+      </div>
+    ` : (d.confirmUrl ? `<div style="text-align:center;">${btn(d.confirmUrl, "Confirm new email")}</div>` : "")}
 
     ${divider()}
     <div style="font-family:${FONT_STACK};font-size:12px;color:${COLOR_MUTED};line-height:1.7;">
-      Didn't request this? Reply to this email or reset your password immediately.
+      Didn't request this? Ignore this email — your address won't change. If you suspect someone is trying to access your account, reset your password immediately.
     </div>
   `;
   return baseLayout({ title: `Confirm your new email`, preview: "Confirm your new email address", bodyHtml: body });
