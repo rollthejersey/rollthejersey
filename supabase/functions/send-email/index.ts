@@ -121,25 +121,25 @@ ${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-
 
 function btn(href: string, label: string, variant: "solid" | "outline" = "solid") {
   if (variant === "outline") {
-    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;"><tr><td style="border:1.5px solid ${COLOR_INK};padding:14px 32px;background:${COLOR_BG};"><a href="${href}" style="color:${COLOR_INK};text-decoration:none;font-family:${FONT_STACK};font-size:13px;letter-spacing:2.5px;display:inline-block;">${label.toUpperCase()}</a></td></tr></table>`;
+    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:20px auto;"><tr><td class="rtj-btn-cell" style="border:1.5px solid ${COLOR_INK};padding:11px 26px;background:${COLOR_BG};"><a href="${href}" style="color:${COLOR_INK};text-decoration:none;font-family:${FONT_STACK};font-size:12px;letter-spacing:2px;display:inline-block;">${label.toUpperCase()}</a></td></tr></table>`;
   }
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;"><tr><td style="background:${COLOR_CREAM};padding:14px 32px;border:1.5px solid ${COLOR_INK};"><a href="${href}" style="color:${COLOR_INK};text-decoration:none;font-family:${FONT_STACK};font-size:13px;letter-spacing:2.5px;display:inline-block;">${label.toUpperCase()}</a></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:20px auto;"><tr><td class="rtj-btn-cell" style="background:${COLOR_CREAM};padding:11px 26px;border:1.5px solid ${COLOR_INK};"><a href="${href}" style="color:${COLOR_INK};text-decoration:none;font-family:${FONT_STACK};font-size:12px;letter-spacing:2px;display:inline-block;">${label.toUpperCase()}</a></td></tr></table>`;
 }
 
 function eyebrow(text: string) {
-  return `<div style="font-family:${FONT_STACK};font-size:10px;letter-spacing:3px;color:${COLOR_MUTED};margin-bottom:12px;">${text.toUpperCase()}</div>`;
+  return `<div style="font-family:${FONT_STACK};font-size:9px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:10px;">${text.toUpperCase()}</div>`;
 }
 
 function bigTitle(text: string) {
-  return `<h1 style="margin:0 0 20px;font-family:${FONT_STACK};font-size:32px;font-weight:400;color:${COLOR_INK};line-height:1.15;letter-spacing:-0.5px;">${text}</h1>`;
+  return `<h1 class="rtj-h1" style="margin:0 0 14px;font-family:${FONT_STACK};font-size:24px;font-weight:400;color:${COLOR_INK};line-height:1.2;letter-spacing:-0.3px;">${text}</h1>`;
 }
 
 function paragraph(text: string) {
-  return `<p style="margin:0 0 20px;font-family:${FONT_STACK};font-size:15px;line-height:1.7;color:${COLOR_INK};font-weight:400;">${text}</p>`;
+  return `<p class="rtj-p" style="margin:0 0 16px;font-family:${FONT_STACK};font-size:13px;line-height:1.65;color:${COLOR_INK};font-weight:400;">${text}</p>`;
 }
 
 function divider() {
-  return `<div style="height:1px;background:${COLOR_BORDER};margin:32px 0;line-height:1px;font-size:0;">&nbsp;</div>`;
+  return `<div style="height:1px;background:${COLOR_BORDER};margin:24px 0;line-height:1px;font-size:0;">&nbsp;</div>`;
 }
 
 function fmtBDT(n: number) {
