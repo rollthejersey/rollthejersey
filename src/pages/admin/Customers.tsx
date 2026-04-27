@@ -172,11 +172,11 @@ const AdminCustomers = () => {
         <table className="w-full text-sm" aria-label="Customers table">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Customer</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Phone</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Status</th>
-              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Joined</th>
-              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
+               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Customer</th>
+               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Phone</th>
+               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Status</th>
+               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Joined</th>
+               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
             </tr>
           </thead>
           <tbody>
