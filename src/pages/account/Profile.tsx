@@ -196,8 +196,8 @@ const Profile = () => {
 
       {/* Change email */}
       <div className="mt-10 pt-8 border-t border-border">
-        <h3 className="text-base font-semibold mb-1">Change email address</h3>
-        <p className="text-xs text-muted-foreground mb-4">We'll send a confirmation link to your new email. Click it to finalize the change.</p>
+        <h3 className="text-base mb-1 font-medium">Change email address</h3>
+        <p className="text-muted-foreground mb-4 text-sm">We'll send a confirmation link to your new email. Click it to finalize the change.</p>
         <form onSubmit={handleChangeEmail} className="space-y-3">
           <Input
             type="email"
