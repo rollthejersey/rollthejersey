@@ -175,65 +175,89 @@ const AdminPages = () => {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editing ? "Edit Page" : "New Page"}</DialogTitle></DialogHeader>
-          <form onSubmit={handleSave} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div><Label>Page Title</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required /></div>
-              <div><Label>Slug / URL</Label><Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} required placeholder="e.g. about" /></div>
-            </div>
+          <form onSubmit={handleSave} className="space-y-5">
+            {/* Basic Info */}
+            <section className="border border-border rounded-md p-4 space-y-4">
+              <h3 className="text-sm font-medium uppercase tracking-widest text-muted-foreground">Basic Info</h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div><Label>Page Title</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required /></div>
+                <div><Label>Slug / URL</Label><Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} required placeholder="e.g. about" /></div>
+              </div>
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label>Status</Label>
+                  <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v, is_published: v === "published" })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="draft">Draft</SelectItem>
+                      <SelectItem value="published">Published</SelectItem>
+                      <SelectItem value="archived">Archived</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>Language</Label>
+                  <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="en">English</SelectItem>
+                      <SelectItem value="bn">Bangla</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex items-end gap-2 pb-1">
+                  <Switch checked={form.is_published} onCheckedChange={(v) => setForm({ ...form, is_published: v, status: v ? "published" : "draft" })} />
+                  <Label>Published</Label>
+                </div>
+              </div>
+            </section>
 
-            <div className="grid grid-cols-3 gap-4">
+            {/* Content */}
+            <section className="border border-border rounded-md p-4 space-y-3">
+              <h3 className="text-sm font-medium uppercase tracking-widest text-muted-foreground">Content</h3>
               <div>
-                <Label>Status</Label>
-                <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v, is_published: v === "published" })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="draft">Draft</SelectItem>
-                    <SelectItem value="published">Published</SelectItem>
-                    <SelectItem value="archived">Archived</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label>Section Title</Label>
+                <Input
+                  value={form.meta_title}
+                  onChange={(e) => setForm({ ...form, meta_title: e.target.value })}
+                  placeholder="Optional heading shown above content"
+                />
               </div>
               <div>
-                <Label>Language</Label>
-                <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="en">English</SelectItem>
-                    <SelectItem value="bn">Bangla</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label>Body Content</Label>
+                <Textarea
+                  value={form.content}
+                  onChange={(e) => setForm({ ...form, content: e.target.value })}
+                  rows={12}
+                  placeholder="Write the page content here. HTML is supported."
+                />
               </div>
-              <div className="flex items-end gap-2 pb-1">
-                <Switch checked={form.is_published} onCheckedChange={(v) => setForm({ ...form, is_published: v, status: v ? "published" : "draft" })} />
-                <Label>Published</Label>
-              </div>
-            </div>
+            </section>
 
-            <div><Label>Content</Label><Textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} rows={10} /></div>
-
-            {/* Image */}
-            <ImageUpload value={form.image_url} onChange={(v) => setForm({ ...form, image_url: v })} label="Page Image" />
+            {/* Page Image */}
+            <section className="border border-border rounded-md p-4">
+              <h3 className="text-sm font-medium uppercase tracking-widest text-muted-foreground mb-3">Page Image</h3>
+              <ImageUpload value={form.image_url} onChange={(v) => setForm({ ...form, image_url: v })} label="" />
+            </section>
 
             {/* Google Maps Embed */}
-            <div className="border-t border-border pt-4">
-              <h3 className="text-sm font-medium uppercase tracking-widest mb-3">Google Maps Embed</h3>
+            <section className="border border-border rounded-md p-4">
+              <h3 className="text-sm font-medium uppercase tracking-widest text-muted-foreground mb-3">Google Maps Embed</h3>
               <div><Label>Map Embed URL</Label><Input value={form.map_embed_url} onChange={(e) => setForm({ ...form, map_embed_url: e.target.value })} placeholder="Paste Google Maps embed URL (src from iframe)" /></div>
               {form.map_embed_url && (
                 <div className="mt-3 border border-border rounded overflow-hidden">
                   <iframe src={form.map_embed_url} width="100%" height="250" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="Map preview" />
                 </div>
               )}
-            </div>
+            </section>
 
             {/* SEO Fields */}
-            <div className="border-t border-border pt-4">
-              <h3 className="text-sm font-medium uppercase tracking-widest mb-3">SEO</h3>
-              <div className="space-y-3">
-                <div><Label>Meta Title</Label><Input value={form.meta_title} onChange={(e) => setForm({ ...form, meta_title: e.target.value })} placeholder="Page title for search engines" /></div>
-                <div><Label>Meta Description</Label><Textarea value={form.meta_description} onChange={(e) => setForm({ ...form, meta_description: e.target.value })} rows={2} placeholder="Description for search engines (max 160 chars)" /></div>
-                <div><Label>Meta Keywords</Label><Input value={form.meta_keywords} onChange={(e) => setForm({ ...form, meta_keywords: e.target.value })} placeholder="keyword1, keyword2, keyword3" /></div>
-              </div>
-            </div>
+            <section className="border border-border rounded-md p-4 space-y-3">
+              <h3 className="text-sm font-medium uppercase tracking-widest text-muted-foreground">SEO</h3>
+              <div><Label>Meta Description</Label><Textarea value={form.meta_description} onChange={(e) => setForm({ ...form, meta_description: e.target.value })} rows={2} placeholder="Description for search engines (max 160 chars)" /></div>
+              <div><Label>Meta Keywords</Label><Input value={form.meta_keywords} onChange={(e) => setForm({ ...form, meta_keywords: e.target.value })} placeholder="keyword1, keyword2, keyword3" /></div>
+              <p className="text-xs text-muted-foreground">Tip: the “Section Title” in the Content box doubles as the Meta Title.</p>
+            </section>
 
             <Button type="submit">{editing ? "Update" : "Create"}</Button>
           </form>
