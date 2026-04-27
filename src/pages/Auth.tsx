@@ -140,7 +140,7 @@ const Auth = () => {
           <Button
             type="button"
             variant="outline"
-            className="w-full gap-2 relative overflow-hidden before:absolute before:inset-0 before:bg-secondary before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]"
+            className="w-full gap-2 bg-secondary text-secondary-foreground relative overflow-hidden before:absolute before:inset-0 before:bg-background before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]"
             onClick={handleGoogleSignIn}
             disabled={googleLoading}
           >
