@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { DEFAULT_CONTACT_PAGE, type ContactPageConfig } from "@/pages/admin/ContactPageAdmin";
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
@@ -28,17 +29,18 @@ const Contact = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const { data: contactInfo } = useQuery({
-    queryKey: ["site-config", "contact_info"],
+  const { data: cfg } = useQuery({
+    queryKey: ["site-config", "contact_page"],
     queryFn: async () => {
       const { data } = await (supabase as any)
         .from("site_config")
         .select("value")
-        .eq("key", "contact_info")
+        .eq("key", "contact_page")
         .maybeSingle();
-      return (data?.value ?? {}) as { email?: string; phone?: string; address?: string; hours?: string };
+      return { ...DEFAULT_CONTACT_PAGE, ...((data?.value ?? {}) as Partial<ContactPageConfig>) } as ContactPageConfig;
     },
   });
+  const c = cfg ?? DEFAULT_CONTACT_PAGE;
 
   const { data: socials } = useQuery({
     queryKey: ["contact-social-links"],
@@ -52,9 +54,9 @@ const Contact = () => {
     },
   });
 
-  const email = contactInfo?.email || "support@rollthejersey.com";
-  const phone = contactInfo?.phone || "+880 1234 567890";
-  const address = contactInfo?.address || "Dhaka, Bangladesh";
+  const email = c.email;
+  const phone = c.phone;
+  const address = c.address;
 
   const update = (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -147,11 +149,9 @@ const Contact = () => {
 
       <section className="border-b border-border">
         <div className="max-w-6xl mx-auto px-4 py-16 md:py-24 text-center">
-          <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-4">Get in touch</p>
-          <h1 className="text-4xl md:text-6xl uppercase tracking-tight mb-4">Contact Us</h1>
-          <p className="text-muted-foreground max-w-xl mx-auto">
-            Questions about a kit, an order, or working with us? Drop us a line — we usually reply within 24 hours.
-          </p>
+          <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-4">{c.hero_eyebrow}</p>
+          <h1 className="text-4xl md:text-6xl uppercase tracking-tight mb-4">{c.hero_title}</h1>
+          <p className="text-muted-foreground max-w-xl mx-auto">{c.hero_subtitle}</p>
         </div>
       </section>
 
@@ -159,7 +159,7 @@ const Contact = () => {
         {/* Info */}
         <aside className="lg:col-span-2 space-y-8">
           <div>
-            <h2 className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-6">Reach us at</h2>
+            <h2 className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-6">{c.info_eyebrow}</h2>
             <ul className="space-y-6">
               <li className="flex gap-4">
                 <span className="shrink-0 w-10 h-10 border border-border flex items-center justify-center">
@@ -170,7 +170,7 @@ const Contact = () => {
                   <a href={`mailto:${email}`} className="hover:underline break-all">{email}</a>
                 </div>
               </li>
-              <li className="flex gap-4">
+              {c.show_phone && <li className="flex gap-4">
                 <span className="shrink-0 w-10 h-10 border border-border flex items-center justify-center">
                   <Phone className="w-4 h-4" />
                 </span>
@@ -178,8 +178,8 @@ const Contact = () => {
                   <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">Phone</p>
                   <a href={`tel:${phone.replace(/\s+/g, "")}`} className="hover:underline">{phone}</a>
                 </div>
-              </li>
-              <li className="flex gap-4">
+              </li>}
+              {c.show_address && <li className="flex gap-4">
                 <span className="shrink-0 w-10 h-10 border border-border flex items-center justify-center">
                   <MapPin className="w-4 h-4" />
                 </span>
@@ -187,13 +187,13 @@ const Contact = () => {
                   <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">Address</p>
                   <p>{address}</p>
                 </div>
-              </li>
+              </li>}
             </ul>
           </div>
 
-          {socials && socials.length > 0 && (
+          {c.show_socials && socials && socials.length > 0 && (
             <div>
-              <h2 className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-4">Follow</h2>
+              <h2 className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-4">{c.follow_label}</h2>
               <div className="flex flex-wrap gap-3">
                 {socials.map((s) => (
                   <a
@@ -210,10 +210,12 @@ const Contact = () => {
             </div>
           )}
 
-          <div className="border-t border-border pt-6 text-sm text-muted-foreground">
-            <p className="uppercase tracking-widest text-xs text-foreground mb-2">Support hours</p>
-            <p>Sun – Thu · 10:00 – 19:00 (GMT+6)</p>
-          </div>
+          {c.show_hours && (
+            <div className="border-t border-border pt-6 text-sm text-muted-foreground">
+              <p className="uppercase tracking-widest text-xs text-foreground mb-2">{c.hours_label}</p>
+              <p>{c.hours_value}</p>
+            </div>
+          )}
         </aside>
 
         {/* Form */}
@@ -221,22 +223,20 @@ const Contact = () => {
           {submitted ? (
             <div className="border border-border p-10 text-center">
               <CheckCircle2 className="w-12 h-12 mx-auto mb-4" />
-              <h3 className="text-2xl uppercase tracking-tight mb-2">Message received</h3>
-              <p className="text-muted-foreground mb-6">
-                Thanks for getting in touch. We'll reply to your email within 24 hours.
-              </p>
+              <h3 className="text-2xl uppercase tracking-tight mb-2">{c.success_title}</h3>
+              <p className="text-muted-foreground mb-6">{c.success_message}</p>
               <button
                 onClick={() => setSubmitted(false)}
                 className="px-6 py-3 text-xs uppercase tracking-widest border border-foreground hover:bg-foreground hover:text-background transition-colors"
               >
-                Send another message
+                {c.success_cta_label}
               </button>
             </div>
           ) : (
             <form onSubmit={onSubmit} className="space-y-6 border border-border p-6 md:p-10">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <Label htmlFor="name" className="text-xs uppercase tracking-widest">Name *</Label>
+                  <Label htmlFor="name" className="text-xs uppercase tracking-widest">{c.form_name_label} *</Label>
                   <Input
                     id="name"
                     value={form.name}
@@ -247,7 +247,7 @@ const Contact = () => {
                   {errors.name && <p className="text-xs text-destructive mt-1">{errors.name}</p>}
                 </div>
                 <div>
-                  <Label htmlFor="email" className="text-xs uppercase tracking-widest">Email *</Label>
+                  <Label htmlFor="email" className="text-xs uppercase tracking-widest">{c.form_email_label} *</Label>
                   <Input
                     id="email"
                     type="email"
@@ -262,7 +262,7 @@ const Contact = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <Label htmlFor="phone" className="text-xs uppercase tracking-widest">Phone (optional)</Label>
+                  <Label htmlFor="phone" className="text-xs uppercase tracking-widest">{c.form_phone_label}</Label>
                   <Input
                     id="phone"
                     value={form.phone}
@@ -273,7 +273,7 @@ const Contact = () => {
                   {errors.phone && <p className="text-xs text-destructive mt-1">{errors.phone}</p>}
                 </div>
                 <div>
-                  <Label htmlFor="subject" className="text-xs uppercase tracking-widest">Subject *</Label>
+                  <Label htmlFor="subject" className="text-xs uppercase tracking-widest">{c.form_subject_label} *</Label>
                   <Input
                     id="subject"
                     value={form.subject}
@@ -285,7 +285,7 @@ const Contact = () => {
               </div>
 
               <div>
-                <Label htmlFor="message" className="text-xs uppercase tracking-widest">Message *</Label>
+                <Label htmlFor="message" className="text-xs uppercase tracking-widest">{c.form_message_label} *</Label>
                 <Textarea
                   id="message"
                   rows={6}
@@ -300,17 +300,19 @@ const Contact = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full md:w-auto px-10 py-4 text-xs uppercase tracking-widest bg-foreground text-background hover:bg-foreground/90 transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                className="group relative overflow-hidden w-full md:w-auto px-10 py-4 text-xs uppercase tracking-widest bg-secondary text-secondary-foreground border-2 border-foreground transition-colors disabled:opacity-60 before:absolute before:inset-0 before:bg-background before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)]"
               >
-                {submitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" /> Sending
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" /> Send Message
-                  </>
-                )}
+                <span className="relative z-10 inline-flex items-center justify-center gap-2 text-foreground">
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> {c.form_submit_loading_label}
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" /> {c.form_submit_label}
+                    </>
+                  )}
+                </span>
               </button>
             </form>
           )}
