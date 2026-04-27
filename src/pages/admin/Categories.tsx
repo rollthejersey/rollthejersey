@@ -170,12 +170,12 @@ const AdminCategories = () => {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
-               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide w-20">Order</th>
-               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Name</th>
-               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Parent</th>
-               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Slug</th>
-               <th className="text-center p-3 font-medium text-xs uppercase tracking-wide">Landing</th>
-               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
+               <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide w-20">Order</th>
+               <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide">Name</th>
+               <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide">Parent</th>
+               <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide">Slug</th>
+               <th className="text-center p-3 font-medium font-sans text-sm uppercase tracking-wide">Landing</th>
+               <th className="text-right p-3 font-medium font-sans text-sm uppercase tracking-wide">Actions</th>
             </tr>
           </thead>
           <tbody>

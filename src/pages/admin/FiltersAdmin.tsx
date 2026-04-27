@@ -89,12 +89,12 @@ const AdminFilters = () => {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide w-16">Order</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Name</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Type</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Options</th>
-              <th className="text-center p-3 font-medium text-xs uppercase tracking-wide">Active</th>
-              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide w-24">Actions</th>
+              <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide w-16">Order</th>
+              <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide">Name</th>
+              <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide">Type</th>
+              <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide">Options</th>
+              <th className="text-center p-3 font-medium font-sans text-sm uppercase tracking-wide">Active</th>
+              <th className="text-right p-3 font-medium font-sans text-sm uppercase tracking-wide w-24">Actions</th>
             </tr>
           </thead>
           <tbody>

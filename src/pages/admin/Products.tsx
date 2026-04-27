@@ -339,13 +339,13 @@ const AdminProducts = () => {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Product</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Category</th>
-              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Price</th>
-              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Stock</th>
-              <th className="text-center p-3 font-medium text-xs uppercase tracking-wide">In Stock</th>
-              <th className="text-center p-3 font-medium text-xs uppercase tracking-wide">Active</th>
-              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
+              <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide">Product</th>
+              <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide">Category</th>
+              <th className="text-right p-3 font-medium font-sans text-sm uppercase tracking-wide">Price</th>
+              <th className="text-right p-3 font-medium font-sans text-sm uppercase tracking-wide">Stock</th>
+              <th className="text-center p-3 font-medium font-sans text-sm uppercase tracking-wide">In Stock</th>
+              <th className="text-center p-3 font-medium font-sans text-sm uppercase tracking-wide">Active</th>
+              <th className="text-right p-3 font-medium font-sans text-sm uppercase tracking-wide">Actions</th>
             </tr>
           </thead>
           <tbody>
