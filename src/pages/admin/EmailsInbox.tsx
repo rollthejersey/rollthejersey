@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Inbox, RefreshCw, Reply, Archive, Mail, MailOpen, CheckCircle2, Send, Search } from "lucide-react";
+import { Inbox, RefreshCw, Reply, Archive, Mail, MailOpen, CheckCircle2, Send, Search, FileEdit } from "lucide-react";
+import { Link } from "react-router-dom";
 
 type EmailRow = {
   id: string;
@@ -235,6 +236,22 @@ const EmailsInbox = () => {
           <RefreshCw className={`h-4 w-4 mr-1.5 ${refreshing ? "animate-spin" : ""}`} />
           {refreshing ? "Refreshing..." : "Refresh"}
         </Button>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1 border-b border-border mt-4 mb-2">
+        <Link
+          to="/rtj-admin/emails"
+          className="px-4 py-2 text-sm border-b-2 border-foreground text-foreground inline-flex items-center gap-1.5"
+        >
+          <Inbox className="h-3.5 w-3.5" /> Messages
+        </Link>
+        <Link
+          to="/rtj-admin/emails/contact-page"
+          className="px-4 py-2 text-sm border-b-2 border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
+        >
+          <FileEdit className="h-3.5 w-3.5" /> Contact Page
+        </Link>
       </div>
 
       {/* Webhook callback URL banner */}
