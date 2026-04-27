@@ -20,9 +20,9 @@ const AdminUsers = () => {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Name</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Phone</th>
-              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Joined</th>
+               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Name</th>
+               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Phone</th>
+               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Joined</th>
             </tr>
           </thead>
           <tbody>

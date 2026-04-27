@@ -34,7 +34,7 @@ const Cart = () => {
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <Link to={`/product/${item.product?.slug}`} className="text-sm font-medium hover:underline">{item.product?.name}</Link>
+                 <Link to={`/product/${item.product?.slug}`} className="text-sm font-medium hover:underline">{item.product?.name}</Link>
                 <p className="text-sm text-muted-foreground mt-1">৳{item.product?.price?.toLocaleString()}</p>
                 <div className="flex items-center gap-2 mt-3">
                   <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="p-1 border border-border">

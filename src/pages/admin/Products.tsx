@@ -266,7 +266,7 @@ const AdminProducts = () => {
                 {variants.map((v, i) => (
                   <div key={i} className="border border-border rounded-md p-3 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium">Variant {i + 1}</span>
+                       <span className="text-sm font-medium">Variant {i + 1}</span>
                       <button type="button" onClick={() => removeVariant(i)} className="text-muted-foreground hover:text-destructive">
                         <Trash2 className="h-4 w-4" />
                       </button>

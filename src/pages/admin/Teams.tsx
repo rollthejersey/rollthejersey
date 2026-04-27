@@ -130,12 +130,12 @@ const AdminTeams = () => {
       <div className="border border-border">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border bg-secondary/30">
-              <th className="text-left p-3 font-medium">Logo</th>
-              <th className="text-left p-3 font-medium">Name</th>
-              <th className="text-left p-3 font-medium">Leagues</th>
-              <th className="text-right p-3 font-medium">Actions</th>
-            </tr>
+             <tr className="border-b border-border bg-secondary/30">
+               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Logo</th>
+               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Name</th>
+               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Leagues</th>
+               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
+             </tr>
           </thead>
           <tbody>
             {teams.length === 0 && !isLoading && (

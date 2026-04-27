@@ -184,7 +184,7 @@ const AdminNavigation = () => {
 
       {/* Header Title & Subtitle */}
       <div className="border border-border p-4 mb-6 space-y-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Navbar Header (Desktop)</h2>
+       <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">Navbar Header (Desktop)</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <Label className="text-xs">Title</Label>
@@ -257,7 +257,7 @@ const AdminNavigation = () => {
       {/* Action Buttons (Right side of navbar) */}
       <div className="flex items-center justify-between mt-10 mb-3">
         <div>
-          <h2 className="text-lg font-semibold">Built-in Buttons</h2>
+           <h2 className="text-lg font-medium">Built-in Buttons</h2>
           <p className="text-xs text-muted-foreground">Edit links for the default navbar icons (Support, Account, Cart, Wishlist). Toggle to show/hide.</p>
         </div>
       </div>
@@ -336,7 +336,7 @@ const AdminNavigation = () => {
       {/* Custom Action Buttons */}
       <div className="flex items-center justify-between mt-10 mb-3">
         <div>
-          <h2 className="text-lg font-semibold">Custom Action Buttons</h2>
+           <h2 className="text-lg font-medium">Custom Action Buttons</h2>
           <p className="text-xs text-muted-foreground">Add extra icon buttons to the right side of the desktop navbar.</p>
         </div>
         <Button variant="outline" onClick={addButton} className="active:bg-primary active:text-primary-foreground"><Plus className="h-4 w-4 mr-2" />Add Button</Button>

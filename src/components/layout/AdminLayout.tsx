@@ -86,9 +86,9 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-60 border-r border-border bg-background flex flex-col md:hidden transition-transform duration-300 ease-in-out ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
-        <div className="p-3 flex items-center justify-between px-6">
-          <p className="font-semibold uppercase tracking-[0.2em] text-muted-foreground text-base">Store Admin</p>
-          <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} className="h-7 w-7">
+         <div className="p-3 flex items-center justify-between px-6">
+           <p className="font-medium uppercase tracking-[0.2em] text-muted-foreground text-base">Store Admin</p>
+           <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} className="h-7 w-7">
             <X className="h-4 w-4" />
           </Button>
         </div>
@@ -119,9 +119,9 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
 
       {/* Desktop sidebar */}
       <aside className={`${collapsed ? "w-16" : "w-60"} border-r border-border bg-secondary/30 hidden md:flex md:flex-col transition-all duration-300 ease-in-out overflow-hidden`}>
-        <div className={`p-3 flex items-center ${collapsed ? "justify-center" : "justify-between px-6"} transition-all duration-300 ease-in-out`}>
-          <p className={`font-semibold uppercase tracking-[0.2em] text-muted-foreground text-base whitespace-nowrap transition-all duration-300 ease-in-out overflow-hidden ${collapsed ? "w-0 opacity-0" : "w-auto opacity-100"}`}>Store Admin</p>
-          <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} className="h-7 w-7 shrink-0 transition-transform duration-200 hover:scale-105">
+         <div className={`p-3 flex items-center ${collapsed ? "justify-center" : "justify-between px-6"} transition-all duration-300 ease-in-out`}>
+           <p className={`font-medium uppercase tracking-[0.2em] text-muted-foreground text-base whitespace-nowrap transition-all duration-300 ease-in-out overflow-hidden ${collapsed ? "w-0 opacity-0" : "w-auto opacity-100"}`}>Store Admin</p>
+           <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} className="h-7 w-7 shrink-0 transition-transform duration-200 hover:scale-105">
             {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
           </Button>
         </div>
@@ -167,12 +167,12 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
 
       <div className="flex-1">
         {/* Mobile header with hamburger */}
-        <div className="md:hidden flex items-center gap-3 p-4 border-b border-border">
-          <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)} className="h-8 w-8">
-            <Menu className="h-5 w-5" />
-          </Button>
-          <p className="font-semibold uppercase tracking-[0.2em] text-muted-foreground text-sm">Admin</p>
-        </div>
+         <div className="md:hidden flex items-center gap-3 p-4 border-b border-border">
+           <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)} className="h-8 w-8">
+             <Menu className="h-5 w-5" />
+           </Button>
+           <p className="font-medium uppercase tracking-[0.2em] text-muted-foreground text-sm">Admin</p>
+         </div>
         <div className="p-4 sm:p-6 md:p-8">{children}</div>
       </div>
     </div>

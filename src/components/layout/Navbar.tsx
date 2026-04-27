@@ -59,7 +59,7 @@ const Navbar = () => {
               {logoUrl && (
                 <img src={logoUrl} alt="Logo" className="h-12 w-auto object-contain" />
               )}
-              <span className="text-xs sm:text-sm font-semibold tracking-wider uppercase leading-tight">Roll The Jersey</span>
+               <span className="text-xs sm:text-sm font-medium tracking-wider uppercase leading-tight">Roll The Jersey</span>
             </Link>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
