@@ -80,7 +80,7 @@ function baseLayout(opts: { title: string; preview?: string; bodyHtml: string })
 ${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">${opts.preview}</div>` : ""}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${COLOR_BG}" class="rtj-bg" style="background:${COLOR_BG};background-color:${COLOR_BG};">
   <tr><td align="center" bgcolor="${COLOR_BG}" class="rtj-bg" style="padding:0 12px;background:${COLOR_BG};background-color:${COLOR_BG};">
-    <table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" class="rtj-container rtj-card" bgcolor="${COLOR_BG}" style="max-width:480px;width:100%;background:${COLOR_BG};background-color:${COLOR_BG};">
+    <table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" class="rtj-container rtj-card" bgcolor="${COLOR_BG}" style="max-width:480px;width:100%;background:${COLOR_BG};background-color:${COLOR_BG};border:1px solid ${COLOR_BORDER};">
 
       <!-- Top thin black bar -->
       <tr><td bgcolor="${COLOR_INK}" style="background:${COLOR_INK};height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>
