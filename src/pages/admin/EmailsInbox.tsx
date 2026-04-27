@@ -199,8 +199,8 @@ const EmailsInbox = () => {
     await supabase.from("emails").insert({
       direction: "outbound",
       thread_id: activeThread,
-      from_email: "noreply@rollthejersey.com",
-      from_name: "Roll The Jersey",
+              from_email: "support@rollthejersey.com",
+              from_name: "Roll The Jersey Support",
       to_email: activeMeta.contactEmail,
       subject,
       text_body: reply,
