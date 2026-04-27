@@ -90,7 +90,7 @@ const StaticPage = () => {
         
         {page.content && (
           <div className="border border-border rounded-md p-6 mb-8">
-            <div className="prose prose-sm max-w-none whitespace-pre-wrap text-muted-foreground">
+            <div className="prose prose-sm max-w-none whitespace-pre-wrap text-foreground">
               {page.content}
             </div>
           </div>
