@@ -216,14 +216,6 @@ const AdminPages = () => {
             <section className="border border-border rounded-md p-4 space-y-3">
               <h3 className="text-sm font-medium uppercase tracking-widest text-muted-foreground">Content</h3>
               <div>
-                <Label>Section Title</Label>
-                <Input
-                  value={form.meta_title}
-                  onChange={(e) => setForm({ ...form, meta_title: e.target.value })}
-                  placeholder="Optional heading shown above content"
-                />
-              </div>
-              <div>
                 <Label>Body Content</Label>
                 <Textarea
                   value={form.content}
@@ -254,9 +246,9 @@ const AdminPages = () => {
             {/* SEO Fields */}
             <section className="border border-border rounded-md p-4 space-y-3">
               <h3 className="text-sm font-medium uppercase tracking-widest text-muted-foreground">SEO</h3>
+              <div><Label>Meta Title</Label><Input value={form.meta_title} onChange={(e) => setForm({ ...form, meta_title: e.target.value })} placeholder="Page title for search engines" /></div>
               <div><Label>Meta Description</Label><Textarea value={form.meta_description} onChange={(e) => setForm({ ...form, meta_description: e.target.value })} rows={2} placeholder="Description for search engines (max 160 chars)" /></div>
               <div><Label>Meta Keywords</Label><Input value={form.meta_keywords} onChange={(e) => setForm({ ...form, meta_keywords: e.target.value })} placeholder="keyword1, keyword2, keyword3" /></div>
-              <p className="text-xs text-muted-foreground">Tip: the “Section Title” in the Content box doubles as the Meta Title.</p>
             </section>
 
             <Button type="submit">{editing ? "Update" : "Create"}</Button>
