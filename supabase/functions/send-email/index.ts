@@ -52,51 +52,65 @@ function baseLayout(opts: { title: string; preview?: string; bodyHtml: string })
   body, table, td, div, p, a, span, h1, h2, h3, h4, h5, h6 {
     font-family: 'Viga', 'Trebuchet MS', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
   }
+  /* Force light background — overrides Gmail/Outlook dark mode that was
+     turning the email background dark. */
+  body, .rtj-bg, .rtj-card, .rtj-header, .rtj-body {
+    background-color: ${COLOR_BG} !important;
+    color: ${COLOR_INK} !important;
+  }
+  /* Gmail dark mode overrides */
+  u + .body .rtj-bg, u + .body .rtj-card { background-color: ${COLOR_BG} !important; }
+  [data-ogsc] .rtj-bg, [data-ogsc] .rtj-card { background-color: ${COLOR_BG} !important; }
+  /* Mobile: tighten paddings and shrink fonts */
+  @media only screen and (max-width: 520px) {
+    .rtj-container { width: 100% !important; max-width: 100% !important; }
+    .rtj-header { padding: 24px 18px 20px !important; }
+    .rtj-body { padding: 28px 20px 28px !important; }
+    .rtj-footer { padding: 24px 18px !important; }
+    .rtj-logo { width: 84px !important; height: 84px !important; }
+    .rtj-h1 { font-size: 22px !important; }
+    .rtj-p { font-size: 14px !important; }
+    .rtj-btn-cell { padding: 12px 22px !important; }
+    .rtj-footer-link { display: inline-block !important; margin: 4px 6px !important; }
+  }
 </style>
 <!--<![endif]-->
 </head>
-<body style="margin:0;padding:0;background:${COLOR_BG};font-family:${FONT_STACK};color:${COLOR_INK};-webkit-font-smoothing:antialiased;">
+<body class="body" style="margin:0;padding:0;background:${COLOR_BG};font-family:${FONT_STACK};color:${COLOR_INK};-webkit-font-smoothing:antialiased;">
 ${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">${opts.preview}</div>` : ""}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${COLOR_BG};">
-  <tr><td align="center" style="padding:0 16px;">
-    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:${COLOR_BG};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${COLOR_BG}" class="rtj-bg" style="background:${COLOR_BG};background-color:${COLOR_BG};">
+  <tr><td align="center" bgcolor="${COLOR_BG}" class="rtj-bg" style="padding:0 12px;background:${COLOR_BG};background-color:${COLOR_BG};">
+    <table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" class="rtj-container rtj-card" bgcolor="${COLOR_BG}" style="max-width:480px;width:100%;background:${COLOR_BG};background-color:${COLOR_BG};">
 
       <!-- Top thin black bar -->
-      <tr><td style="background:${COLOR_INK};height:6px;line-height:6px;font-size:0;">&nbsp;</td></tr>
+      <tr><td bgcolor="${COLOR_INK}" style="background:${COLOR_INK};height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>
 
-      <!-- Header (bgcolor attr + nested table survives Gmail dark mode best) -->
-      <tr><td bgcolor="${COLOR_BG}" style="padding:40px 32px 32px;text-align:center;border-bottom:1px solid ${COLOR_BORDER};background:${COLOR_BG} !important;background-color:${COLOR_BG} !important;">
+      <!-- Header -->
+      <tr><td bgcolor="${COLOR_BG}" class="rtj-header rtj-bg" style="padding:28px 24px 22px;text-align:center;border-bottom:1px solid ${COLOR_BORDER};background:${COLOR_BG} !important;background-color:${COLOR_BG} !important;">
         <a href="${SITE_URL}" style="text-decoration:none;color:${COLOR_INK};">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;background:${COLOR_BG} !important;background-color:${COLOR_BG} !important;" bgcolor="${COLOR_BG}">
-            <tr><td bgcolor="${COLOR_BG}" style="background:${COLOR_BG} !important;background-color:${COLOR_BG} !important;padding:0;">
-              <img src="${LOGO_URL}" alt="${SITE_NAME}" width="160" height="160" style="display:block;margin:0 auto;width:160px;height:160px;max-width:160px;border:0;outline:none;text-decoration:none;background:${COLOR_BG};">
-            </td></tr>
-          </table>
-          <div style="margin-top:10px;font-family:${FONT_STACK};font-size:10px;letter-spacing:4px;color:${COLOR_MUTED};font-weight:600;">ROLL WITH STYLE</div>
+          <img src="${LOGO_URL}" alt="${SITE_NAME}" width="96" height="96" class="rtj-logo" style="display:block;margin:0 auto;width:96px;height:96px;max-width:96px;border:0;outline:none;text-decoration:none;background:${COLOR_BG};">
+          <div style="margin-top:8px;font-family:${FONT_STACK};font-size:9px;letter-spacing:3px;color:${COLOR_MUTED};font-weight:600;">ROLL WITH STYLE</div>
         </a>
       </td></tr>
 
       <!-- Body -->
-      <tr><td style="padding:48px 36px 44px;">${opts.bodyHtml}</td></tr>
+      <tr><td bgcolor="${COLOR_BG}" class="rtj-body rtj-bg" style="padding:32px 24px 32px;background:${COLOR_BG} !important;background-color:${COLOR_BG} !important;">${opts.bodyHtml}</td></tr>
 
       <!-- Footer -->
-      <tr><td style="background:${COLOR_INK};padding:36px 32px;text-align:center;color:${COLOR_BG};font-family:${FONT_STACK};">
-        <div style="font-size:15px;letter-spacing:4px;font-weight:700;margin-bottom:18px;color:${COLOR_BG};">${SITE_NAME}</div>
-        <div style="font-size:11px;letter-spacing:1.5px;color:#a3a3a3;line-height:1.8;margin-bottom:16px;">
-          <a href="${SITE_URL}/shop" style="color:#a3a3a3;text-decoration:none;margin:0 8px;">SHOP</a>
+      <tr><td bgcolor="${COLOR_INK}" class="rtj-footer" style="background:${COLOR_INK};padding:24px 22px;text-align:center;color:${COLOR_BG};font-family:${FONT_STACK};">
+        <div style="font-size:12px;letter-spacing:3px;font-weight:700;margin-bottom:12px;color:${COLOR_BG};">${SITE_NAME}</div>
+        <div style="font-size:10px;letter-spacing:1.2px;color:#a3a3a3;line-height:1.8;margin-bottom:12px;">
+          <a href="${SITE_URL}/shop" class="rtj-footer-link" style="color:#a3a3a3;text-decoration:none;margin:0 6px;">SHOP</a>
           <span style="color:#525252;">·</span>
-          <a href="${SITE_URL}/account/orders" style="color:#a3a3a3;text-decoration:none;margin:0 8px;">ORDERS</a>
+          <a href="${SITE_URL}/account/orders" class="rtj-footer-link" style="color:#a3a3a3;text-decoration:none;margin:0 6px;">ORDERS</a>
           <span style="color:#525252;">·</span>
-          <a href="${SITE_URL}/faq" style="color:#a3a3a3;text-decoration:none;margin:0 8px;">FAQ</a>
+          <a href="${SITE_URL}/faq" class="rtj-footer-link" style="color:#a3a3a3;text-decoration:none;margin:0 6px;">FAQ</a>
           <span style="color:#525252;">·</span>
-          <a href="mailto:${SUPPORT_EMAIL}" style="color:#a3a3a3;text-decoration:none;margin:0 8px;">SUPPORT</a>
+          <a href="mailto:${SUPPORT_EMAIL}" class="rtj-footer-link" style="color:#a3a3a3;text-decoration:none;margin:0 6px;">SUPPORT</a>
         </div>
-        <div style="font-size:10px;letter-spacing:1.5px;color:#737373;line-height:1.6;">
+        <div style="font-size:9px;letter-spacing:1px;color:#737373;line-height:1.6;">
           <a href="${SITE_URL}" style="color:#a3a3a3;text-decoration:none;">rollthejersey.com</a><br>
           © ${new Date().getFullYear()} ${SITE_NAME}. ALL RIGHTS RESERVED.
-        </div>
-        <div style="font-size:9px;letter-spacing:1px;color:#525252;line-height:1.6;margin-top:14px;">
-          You're receiving this because you placed an order or have an account at ${SITE_NAME}.
         </div>
       </td></tr>
     </table>
@@ -107,25 +121,25 @@ ${opts.preview ? `<div style="display:none;font-size:1px;color:${COLOR_BG};line-
 
 function btn(href: string, label: string, variant: "solid" | "outline" = "solid") {
   if (variant === "outline") {
-    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;"><tr><td style="border:1.5px solid ${COLOR_INK};padding:14px 32px;background:${COLOR_BG};"><a href="${href}" style="color:${COLOR_INK};text-decoration:none;font-family:${FONT_STACK};font-size:13px;letter-spacing:2.5px;display:inline-block;">${label.toUpperCase()}</a></td></tr></table>`;
+    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:20px auto;"><tr><td class="rtj-btn-cell" style="border:1.5px solid ${COLOR_INK};padding:11px 26px;background:${COLOR_BG};"><a href="${href}" style="color:${COLOR_INK};text-decoration:none;font-family:${FONT_STACK};font-size:12px;letter-spacing:2px;display:inline-block;">${label.toUpperCase()}</a></td></tr></table>`;
   }
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;"><tr><td style="background:${COLOR_CREAM};padding:14px 32px;border:1.5px solid ${COLOR_INK};"><a href="${href}" style="color:${COLOR_INK};text-decoration:none;font-family:${FONT_STACK};font-size:13px;letter-spacing:2.5px;display:inline-block;">${label.toUpperCase()}</a></td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:20px auto;"><tr><td class="rtj-btn-cell" style="background:${COLOR_CREAM};padding:11px 26px;border:1.5px solid ${COLOR_INK};"><a href="${href}" style="color:${COLOR_INK};text-decoration:none;font-family:${FONT_STACK};font-size:12px;letter-spacing:2px;display:inline-block;">${label.toUpperCase()}</a></td></tr></table>`;
 }
 
 function eyebrow(text: string) {
-  return `<div style="font-family:${FONT_STACK};font-size:10px;letter-spacing:3px;color:${COLOR_MUTED};margin-bottom:12px;">${text.toUpperCase()}</div>`;
+  return `<div style="font-family:${FONT_STACK};font-size:9px;letter-spacing:2.5px;color:${COLOR_MUTED};margin-bottom:10px;">${text.toUpperCase()}</div>`;
 }
 
 function bigTitle(text: string) {
-  return `<h1 style="margin:0 0 20px;font-family:${FONT_STACK};font-size:32px;font-weight:400;color:${COLOR_INK};line-height:1.15;letter-spacing:-0.5px;">${text}</h1>`;
+  return `<h1 class="rtj-h1" style="margin:0 0 14px;font-family:${FONT_STACK};font-size:24px;font-weight:400;color:${COLOR_INK};line-height:1.2;letter-spacing:-0.3px;">${text}</h1>`;
 }
 
 function paragraph(text: string) {
-  return `<p style="margin:0 0 20px;font-family:${FONT_STACK};font-size:15px;line-height:1.7;color:${COLOR_INK};font-weight:400;">${text}</p>`;
+  return `<p class="rtj-p" style="margin:0 0 16px;font-family:${FONT_STACK};font-size:13px;line-height:1.65;color:${COLOR_INK};font-weight:400;">${text}</p>`;
 }
 
 function divider() {
-  return `<div style="height:1px;background:${COLOR_BORDER};margin:32px 0;line-height:1px;font-size:0;">&nbsp;</div>`;
+  return `<div style="height:1px;background:${COLOR_BORDER};margin:24px 0;line-height:1px;font-size:0;">&nbsp;</div>`;
 }
 
 function fmtBDT(n: number) {
