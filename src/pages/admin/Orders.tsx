@@ -260,14 +260,14 @@ const AdminOrders = () => {
         <table className="w-full text-sm min-w-[800px]">
           <thead>
             <tr className="border-b border-border bg-secondary/50">
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Order</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Customer</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Phone</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Address</th>
-              <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Status</th>
-              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Total</th>
-              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Date</th>
-              <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
+               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Order</th>
+               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Customer</th>
+               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Phone</th>
+               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Address</th>
+               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Status</th>
+               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Total</th>
+               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Date</th>
+               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
             </tr>
           </thead>
           <tbody>
