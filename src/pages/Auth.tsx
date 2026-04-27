@@ -219,10 +219,10 @@ const Auth = () => {
           </button>
         )}
         <div>
-          <button
-            onClick={() => { setIsLogin(!isLogin); setIsForgot(false); setCaptchaToken(null); setTurnstileError(null); captchaRef.current?.reset(); }}
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
-          >
+           <button
+             onClick={() => { setIsLogin(!isLogin); setIsForgot(false); setCaptchaToken(null); setTurnstileError(null); captchaRef.current?.reset(); }}
+             className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
+           >
             {isLogin ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
           </button>
         </div>
