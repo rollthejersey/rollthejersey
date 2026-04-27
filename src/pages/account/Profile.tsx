@@ -11,6 +11,7 @@ import { Camera } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import Cropper from "react-easy-crop";
 import AccountLayout from "./AccountLayout";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
 async function getCroppedImg(imageSrc: string, pixelCrop: { x: number; y: number; width: number; height: number }): Promise<string> {
   const image = new window.Image();
@@ -34,6 +35,10 @@ const Profile = () => {
   const [loading, setLoading] = useState(false);
   const [newEmail, setNewEmail] = useState("");
   const [emailLoading, setEmailLoading] = useState(false);
+  const [otpStep, setOtpStep] = useState<"idle" | "verify">("idle");
+  const [otpCode, setOtpCode] = useState("");
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [resendCooldown, setResendCooldown] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [cropDialogOpen, setCropDialogOpen] = useState(false);
@@ -52,6 +57,12 @@ const Profile = () => {
       }
     });
   }, [user]);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setTimeout(() => setResendCooldown((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendCooldown]);
 
   const onCropComplete = useCallback((_: any, croppedPixels: any) => {
     setCroppedAreaPixels(croppedPixels);
@@ -122,30 +133,74 @@ const Profile = () => {
       return;
     }
     setEmailLoading(true);
-    const { error } = await supabase.auth.updateUser({ email: newEmail });
-    if (error) {
-      setEmailLoading(false);
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+    const { data, error } = await supabase.functions.invoke("request-email-change", {
+      body: { newEmail },
+    });
+    setEmailLoading(false);
+    if (error || (data as any)?.error) {
+      const msg = (data as any)?.error || error?.message || "Failed to send code";
+      toast({ title: "Error", description: msg, variant: "destructive" });
       return;
     }
-    // Send branded confirmation email to the NEW address
-    supabase.functions.invoke("send-email", {
-      body: {
-        template: "email-change",
-        to: newEmail,
-        data: {
-          customerName: fullName,
-          oldEmail: user?.email || "",
-          newEmail,
-        },
-      },
-    }).catch(console.error);
-    setEmailLoading(false);
+    setPendingEmail(newEmail);
+    setOtpStep("verify");
+    setOtpCode("");
+    setResendCooldown(30);
     toast({
-      title: "Confirmation sent",
-      description: `We've sent a confirmation email to ${newEmail}. Click the link in the email to finalize the change.`,
+      title: "Code sent",
+      description: `We've sent a 6-digit code to ${newEmail}.`,
     });
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (otpCode.length !== 6) return;
+    setEmailLoading(true);
+    const { data, error } = await supabase.functions.invoke("verify-email-change", {
+      body: { code: otpCode },
+    });
+    setEmailLoading(false);
+    if (error || (data as any)?.error) {
+      const msg = (data as any)?.error || error?.message || "Verification failed";
+      toast({ title: "Error", description: msg, variant: "destructive" });
+      setOtpCode("");
+      return;
+    }
+    toast({
+      title: "Email updated",
+      description: `Your email is now ${(data as any)?.newEmail || pendingEmail}. Please sign in again.`,
+    });
+    setOtpStep("idle");
     setNewEmail("");
+    setPendingEmail("");
+    setOtpCode("");
+    // Sign out — the session's email claim is stale and a fresh login is cleanest.
+    setTimeout(async () => {
+      await supabase.auth.signOut();
+      window.location.href = "/auth";
+    }, 1500);
+  };
+
+  const handleResendOtp = async () => {
+    if (resendCooldown > 0 || !pendingEmail) return;
+    setEmailLoading(true);
+    const { data, error } = await supabase.functions.invoke("request-email-change", {
+      body: { newEmail: pendingEmail },
+    });
+    setEmailLoading(false);
+    if (error || (data as any)?.error) {
+      toast({ title: "Error", description: (data as any)?.error || error?.message || "Failed to resend", variant: "destructive" });
+      return;
+    }
+    setResendCooldown(30);
+    setOtpCode("");
+    toast({ title: "New code sent", description: `Check ${pendingEmail}.` });
+  };
+
+  const handleCancelOtp = () => {
+    setOtpStep("idle");
+    setOtpCode("");
+    setPendingEmail("");
   };
 
   const initials = fullName
@@ -197,18 +252,62 @@ const Profile = () => {
       {/* Change email */}
       <div className="mt-10 pt-8 border-t border-border">
         <h3 className="text-base mb-1 font-medium">Change email address</h3>
-        <p className="text-muted-foreground mb-4 text-sm">We'll send a confirmation link to your new email. Click it to finalize the change.</p>
-        <form onSubmit={handleChangeEmail} className="space-y-3">
-          <Input
-            type="email"
-            placeholder="new-email@example.com"
-            value={newEmail}
-            onChange={(e) => setNewEmail(e.target.value)}
-          />
-          <Button type="submit" disabled={emailLoading} className="w-full">
-            {emailLoading ? "Sending..." : "SEND CONFIRMATION EMAIL"}
-          </Button>
-        </form>
+        {otpStep === "idle" ? (
+          <>
+            <p className="text-muted-foreground mb-4 text-sm">We'll send a 6-digit code to your new email. Enter it here to finalize the change.</p>
+            <form onSubmit={handleChangeEmail} className="space-y-3">
+              <Input
+                type="email"
+                placeholder="new-email@example.com"
+                value={newEmail}
+                onChange={(e) => setNewEmail(e.target.value)}
+              />
+              <Button type="submit" disabled={emailLoading} className="w-full">
+                {emailLoading ? "Sending..." : "SEND VERIFICATION CODE"}
+              </Button>
+            </form>
+          </>
+        ) : (
+          <>
+            <p className="text-muted-foreground mb-4 text-sm">
+              Enter the 6-digit code we sent to <span className="text-foreground font-medium">{pendingEmail}</span>. Code expires in 10 minutes.
+            </p>
+            <form onSubmit={handleVerifyOtp} className="space-y-4">
+              <div className="flex justify-center">
+                <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
+                  <InputOTPGroup>
+                    <InputOTPSlot index={0} />
+                    <InputOTPSlot index={1} />
+                    <InputOTPSlot index={2} />
+                    <InputOTPSlot index={3} />
+                    <InputOTPSlot index={4} />
+                    <InputOTPSlot index={5} />
+                  </InputOTPGroup>
+                </InputOTP>
+              </div>
+              <Button type="submit" disabled={emailLoading || otpCode.length !== 6} className="w-full">
+                {emailLoading ? "Verifying..." : "CONFIRM EMAIL CHANGE"}
+              </Button>
+              <div className="flex items-center justify-between text-sm">
+                <button
+                  type="button"
+                  onClick={handleCancelOtp}
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResendOtp}
+                  disabled={resendCooldown > 0 || emailLoading}
+                  className="text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
+                </button>
+              </div>
+            </form>
+          </>
+        )}
       </div>
 
       {/* Crop Dialog */}
