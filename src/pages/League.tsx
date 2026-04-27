@@ -5,9 +5,11 @@ import ProductGrid from "@/components/ProductGrid";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState, useMemo } from "react";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
+import { useSEOConfig } from "@/hooks/useSEO";
 
 const League = () => {
   const { slug } = useParams<{ slug: string }>();
+  const { data: seo } = useSEOConfig("league", slug);
   const [sort, setSort] = useState("newest");
 
   const { data: league } = useQuery({
@@ -70,11 +72,11 @@ const League = () => {
   return (
     <div className="container mx-auto px-4 py-6 md:py-8 animate-fade-in">
       <SEOHead
-        title={`${title} Jerseys`}
-        description={`Shop official ${title} jerseys & team kits at Roll The Jersey. Premium quality, fast Bangladesh delivery.`}
-        keywords={`${title} jersey, ${title} kit, ${title} football jersey, buy ${title} jersey Bangladesh`}
+        title={seo?.title || `${title} Jerseys`}
+        description={seo?.description || `Shop official ${title} jerseys & team kits at Roll The Jersey. Premium quality, fast Bangladesh delivery.`}
+        keywords={seo?.keywords || `${title} jersey, ${title} kit, ${title} football jersey, buy ${title} jersey Bangladesh`}
         url={`/league/${slug}`}
-        image={league?.logo_url || undefined}
+        image={seo?.ogImage || league?.logo_url || undefined}
         imageAlt={`${title} league jerseys`}
         jsonLd={ld}
       />

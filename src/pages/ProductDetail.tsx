@@ -9,6 +9,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { useToast } from "@/hooks/use-toast";
 import ImageMagnifier from "@/components/ImageMagnifier";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
+import { useSEOConfig } from "@/hooks/useSEO";
 import { useSwipe } from "@/hooks/useSwipe";
 import RelatedProducts from "@/components/RelatedProducts";
 import { useProductPresence } from "@/hooks/useProductPresence";
@@ -16,6 +17,7 @@ import { useProductPresence } from "@/hooks/useProductPresence";
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const { data: product, isLoading } = useProduct(slug!);
+  const { data: seo } = useSEOConfig("product", slug);
   const { addToCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -198,10 +200,10 @@ const ProductDetail = () => {
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
       <SEOHead
-        title={product.name}
-        description={product.description?.slice(0, 160) || `Buy ${product.name} at Roll The Jersey — premium quality, fast Bangladesh delivery.`}
-        keywords={`${product.name}, ${product.brand || ""}, ${product.category?.name || ""}, jersey, sports jersey, buy ${product.name} Bangladesh`}
-        image={images[0]}
+        title={seo?.title || product.name}
+        description={seo?.description || product.description?.slice(0, 160) || `Buy ${product.name} at Roll The Jersey — premium quality, fast Bangladesh delivery.`}
+        keywords={seo?.keywords || `${product.name}, ${product.brand || ""}, ${product.category?.name || ""}, jersey, sports jersey, buy ${product.name} Bangladesh`}
+        image={seo?.ogImage || images[0]}
         imageAlt={product.name}
         url={`/product/${product.slug}`}
         type="product"
