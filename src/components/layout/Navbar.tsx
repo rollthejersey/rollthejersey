@@ -97,7 +97,7 @@ const Navbar = () => {
             <MenuButton onClick={() => setMobileOpen(true)} className="!p-0" />
             <Link to="/" className="flex items-center gap-3 shrink-0">
               {logoUrl && (
-                <img src={logoUrl} alt="Logo" className="h-28 w-auto object-contain" />
+                <img src={logoUrl} alt="Logo" className="h-28 w-auto object-contain pb-0 mt-0 mb-[5px]" />
               )}
             </Link>
           </div>
