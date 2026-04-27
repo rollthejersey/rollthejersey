@@ -327,7 +327,7 @@ const ProductDetail = () => {
             {displayStock <= 0 ? "Out of Stock" : "Add to Bag"}
           </Button>
 
-          <Button onClick={handleBuyNow} className="w-full bg-background text-foreground border border-muted before:bg-secondary" size="lg" arrow disabled={displayStock <= 0}>
+          <Button onClick={handleBuyNow} variant="outline" className="w-full" size="lg" arrow disabled={displayStock <= 0}>
             {displayStock <= 0 ? "Out of Stock" : "Buy Now"}
           </Button>
 
