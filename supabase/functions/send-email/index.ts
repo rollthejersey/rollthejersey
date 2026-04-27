@@ -20,9 +20,9 @@ const COLOR_SUBTLE = "#fafafa";
 const COLOR_CREAM = "#f5ecd0"; // matches site --secondary 48 61% 90%
 
 // Hosted brand logo (data: URIs are blocked by Gmail/Outlook/Yahoo, so we
-// serve the real file from Supabase storage which every email client renders).
-// Sized for a crisp 220px display (2x = 440px source recommended).
-const LOGO_URL = "https://efubffrsnjeiqttqxlfd.supabase.co/storage/v1/object/public/media/uploads/1776367819575-5x8mw3.webp";
+// serve the real file from the live site which every email client renders).
+// Transparent PNG sized for a crisp 220px display (2x source).
+const LOGO_URL = "https://rollthejersey.com/logo-email.png";
 
 // ============= LAYOUT =============
 function baseLayout(opts: { title: string; preview?: string; bodyHtml: string }) {
