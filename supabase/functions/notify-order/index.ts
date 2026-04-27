@@ -182,6 +182,13 @@ Deno.serve(async (req) => {
               chat_id: row.chat_id,
               text: message,
               parse_mode: "HTML",
+              reply_markup: {
+                inline_keyboard: [
+                  [
+                    { text: "✅ Confirm Order", callback_data: `confirm:${order.id}` },
+                  ],
+                ],
+              },
             }),
           }
         );

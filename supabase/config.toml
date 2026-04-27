@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.verify-email-change]
 verify_jwt = false
+
+[functions.telegram-webhook]
+verify_jwt = false
