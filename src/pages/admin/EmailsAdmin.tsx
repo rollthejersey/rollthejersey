@@ -276,7 +276,7 @@ const EmailsAdmin = () => {
         <div className="border border-border rounded-lg overflow-hidden">
           <div className="p-4 border-b border-border bg-secondary/30 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
             <div>
-              <div className="text-sm font-semibold flex items-center gap-2"><Eye className="h-4 w-4" /> {active.name}</div>
+               <div className="text-sm font-medium flex items-center gap-2"><Eye className="h-4 w-4" /> {active.name}</div>
               <div className="text-[11px] text-muted-foreground mt-0.5">{active.trigger}</div>
             </div>
             <div className="flex items-center gap-2">
