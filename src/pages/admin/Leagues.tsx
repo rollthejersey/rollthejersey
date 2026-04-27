@@ -121,11 +121,11 @@ const AdminLeagues = () => {
         <table className="w-full text-sm">
           <thead>
              <tr className="border-b border-border bg-secondary/30">
-               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Order</th>
-               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Logo</th>
-               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Name</th>
-               <th className="text-left p-3 font-medium text-xs uppercase tracking-wide">Slug</th>
-               <th className="text-right p-3 font-medium text-xs uppercase tracking-wide">Actions</th>
+               <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide">Order</th>
+               <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide">Logo</th>
+               <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide">Name</th>
+               <th className="text-left p-3 font-medium font-sans text-sm uppercase tracking-wide">Slug</th>
+               <th className="text-right p-3 font-medium font-sans text-sm uppercase tracking-wide">Actions</th>
              </tr>
           </thead>
           <tbody>
