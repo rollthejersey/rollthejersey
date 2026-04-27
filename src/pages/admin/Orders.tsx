@@ -129,8 +129,12 @@ const AdminOrders = () => {
       return;
     }
     await supabase.from("orders").update({ status: status as any }).eq("id", id);
-    // Send status update email to customer
+    // Send status update email to customer ONLY for pending or confirmed
     try {
+      if (status !== "pending" && status !== "confirmed") {
+        qc.invalidateQueries({ queryKey: ["admin-orders"] });
+        return;
+      }
       const order = orders.find((o: any) => o.id === id);
       const customerEmail = (order?.shipping_address as any)?.email;
       if (customerEmail) {
