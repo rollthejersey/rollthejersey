@@ -242,7 +242,7 @@ const EmailsInbox = () => {
         <div className="flex items-start gap-3">
           <Inbox className="h-4 w-4 mt-1 shrink-0" />
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold mb-1">Resend Inbound Webhook URL</div>
+             <div className="text-sm font-medium mb-1">Resend Inbound Webhook URL</div>
             <p className="text-xs text-muted-foreground mb-2">
               In Resend → Webhooks, create a webhook for the <code className="px-1 bg-muted rounded">email.inbound</code> event and paste this callback URL:
             </p>
@@ -317,7 +317,7 @@ const EmailsInbox = () => {
                       <Icon className={`h-3.5 w-3.5 mt-1 shrink-0 ${t.unread > 0 ? "text-foreground" : "text-muted-foreground"}`} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2 mb-0.5">
-                          <div className={`text-sm truncate ${t.unread > 0 ? "font-semibold" : "font-medium"}`}>
+                           <div className={`text-sm truncate ${t.unread > 0 ? "font-medium" : "font-normal"}`}>
                             {t.from_name || t.from_email}
                           </div>
                           <div className="text-[11px] text-muted-foreground shrink-0">{fmt(t.last_at)}</div>
