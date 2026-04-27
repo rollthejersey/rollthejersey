@@ -64,6 +64,36 @@ const Profile = () => {
     return () => clearTimeout(t);
   }, [resendCooldown]);
 
+  // Auto-paste OTP from clipboard when user returns to the verify screen
+  const tryReadClipboardOtp = useCallback(async () => {
+    if (otpStep !== "verify") return;
+    try {
+      if (!navigator.clipboard?.readText) return;
+      const text = (await navigator.clipboard.readText()).trim();
+      const match = text.match(/\b(\d{6})\b/);
+      if (match && match[1] !== otpCode) {
+        setOtpCode(match[1]);
+        toast({ title: "Code pasted from clipboard" });
+      }
+    } catch {
+      // Clipboard permission denied or unavailable — silent fallback to manual entry
+    }
+  }, [otpStep, otpCode, toast]);
+
+  useEffect(() => {
+    if (otpStep !== "verify") return;
+    // Try once on mount of verify step
+    tryReadClipboardOtp();
+    const onFocus = () => tryReadClipboardOtp();
+    const onVisibility = () => { if (document.visibilityState === "visible") tryReadClipboardOtp(); };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [otpStep, tryReadClipboardOtp]);
+
   const onCropComplete = useCallback((_: any, croppedPixels: any) => {
     setCroppedAreaPixels(croppedPixels);
   }, []);
@@ -139,16 +169,20 @@ const Profile = () => {
     setEmailLoading(false);
     if (error || (data as any)?.error) {
       const msg = (data as any)?.error || error?.message || "Failed to send code";
-      toast({ title: "Error", description: msg, variant: "destructive" });
+      const retry = (data as any)?.retryAfterSeconds;
+      const desc = retry
+        ? `${msg} Try again in ${Math.ceil(retry / 60)} min ${retry % 60}s.`
+        : msg;
+      toast({ title: "Error", description: desc, variant: "destructive" });
       return;
     }
     setPendingEmail(newEmail);
     setOtpStep("verify");
     setOtpCode("");
-    setResendCooldown(30);
+    setResendCooldown(600); // 10-minute cooldown matches server
     toast({
       title: "Code sent",
-      description: `We've sent a 6-digit code to ${newEmail}.`,
+      description: `We've sent a 6-digit code to ${newEmail}. Copy it from your email — it will paste automatically when you return.`,
     });
   };
 
@@ -189,10 +223,16 @@ const Profile = () => {
     });
     setEmailLoading(false);
     if (error || (data as any)?.error) {
-      toast({ title: "Error", description: (data as any)?.error || error?.message || "Failed to resend", variant: "destructive" });
+      const msg = (data as any)?.error || error?.message || "Failed to resend";
+      const retry = (data as any)?.retryAfterSeconds;
+      const desc = retry
+        ? `${msg} Try again in ${Math.ceil(retry / 60)} min ${retry % 60}s.`
+        : msg;
+      toast({ title: "Error", description: desc, variant: "destructive" });
+      if (retry) setResendCooldown(retry);
       return;
     }
-    setResendCooldown(30);
+    setResendCooldown(600);
     setOtpCode("");
     toast({ title: "New code sent", description: `Check ${pendingEmail}.` });
   };
@@ -302,7 +342,9 @@ const Profile = () => {
                   disabled={resendCooldown > 0 || emailLoading}
                   className="text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
+                  {resendCooldown > 0
+                    ? `Resend in ${Math.floor(resendCooldown / 60)}:${String(resendCooldown % 60).padStart(2, "0")}`
+                    : "Resend code"}
                 </button>
               </div>
             </form>

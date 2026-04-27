@@ -60,18 +60,35 @@ Deno.serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
-    // Check if newEmail is already in use by another auth user
-    const { data: existingByEmail } = await admin.auth.admin.listUsers({ page: 1, perPage: 1 });
-    // listUsers doesn't support filter — instead try generateLink to detect.
-    // Simpler: attempt the update later; for early validation, fetch all users (small projects) is wasteful.
-    // We'll let updateUserById fail with a clear error at verify step instead.
+    // Enforce 10-minute cooldown between OTP requests per user
+    const tenMinAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    const { data: recent } = await admin
+      .from("email_change_otps")
+      .select("created_at")
+      .eq("user_id", userId)
+      .gte("created_at", tenMinAgo)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (recent) {
+      const elapsedMs = Date.now() - new Date(recent.created_at).getTime();
+      const remainingSec = Math.max(1, Math.ceil((10 * 60 * 1000 - elapsedMs) / 1000));
+      return new Response(
+        JSON.stringify({
+          error: `Please wait before requesting another code.`,
+          retryAfterSeconds: remainingSec,
+        }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     // Generate OTP
     const otp = generateOtp();
     const codeHash = await sha256Hex(otp);
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString(); // 10 min
 
-    // Invalidate previous unconsumed OTPs for this user
+    // Invalidate previous unconsumed OTPs for this user (defensive — should be none after cooldown check)
     await admin
       .from("email_change_otps")
       .update({ consumed_at: new Date().toISOString() })
