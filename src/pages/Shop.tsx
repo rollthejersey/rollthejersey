@@ -52,7 +52,8 @@ const SKELETON_COUNT = 8;
 const Shop = () => {
   const [searchParams] = useSearchParams();
   const teamFilter = searchParams.get("team");
-  
+  const { data: seo } = useSEOConfig("shop");
+
   const { data: allProducts = [], isLoading } = useProducts();
   const { data: categories = [] } = useCategories();
   const { data: adminFilters = [] } = useFilters();
@@ -319,9 +320,10 @@ const Shop = () => {
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
       <SEOHead
-        title="Shop All Jerseys"
-        description="Shop premium football, cricket, basketball & retro jerseys. Authentic kits, fast delivery across Bangladesh — Roll The Jersey."
-        keywords="jersey shop, football jersey Bangladesh, cricket jersey, basketball jersey, retro jersey, buy jersey online"
+        title={seo?.title || "Shop All Jerseys"}
+        description={seo?.description || "Shop premium football, cricket, basketball & retro jerseys. Authentic kits, fast delivery across Bangladesh — Roll The Jersey."}
+        keywords={seo?.keywords || "jersey shop, football jersey Bangladesh, cricket jersey, basketball jersey, retro jersey, buy jersey online"}
+        image={seo?.ogImage || undefined}
         url="/shop"
         imageAlt="Shop all premium sports jerseys"
         jsonLd={[
