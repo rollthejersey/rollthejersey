@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useProduct } from "@/hooks/useProducts";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
@@ -18,6 +18,7 @@ const ProductDetail = () => {
   const { data: product, isLoading } = useProduct(slug!);
   const { addToCart } = useCart();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
@@ -177,6 +178,23 @@ const ProductDetail = () => {
     toast({ title: "Added to bag", description: `${product.name}${selectedVariant ? ` — ${selectedVariant.name}` : ""} × ${quantity}` });
   };
 
+  const handleBuyNow = async () => {
+    if (!user) {
+      toast({ title: "Sign in required", description: "Please sign in to continue to checkout.", variant: "destructive" });
+      return;
+    }
+    if (variants.length > 0 && !selectedVariantId) {
+      toast({ title: "Select a variant", description: "Please choose a size/option before continuing.", variant: "destructive" });
+      return;
+    }
+    try {
+      await addToCart.mutateAsync({ productId: product.id, variantId: selectedVariantId ?? undefined, quantity });
+      navigate("/checkout");
+    } catch {
+      toast({ title: "Something went wrong", description: "Please try again.", variant: "destructive" });
+    }
+  };
+
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
       <SEOHead
@@ -307,6 +325,10 @@ const ProductDetail = () => {
 
           <Button onClick={handleAddToCart} className="w-full bg-secondary text-secondary-foreground border border-muted before:bg-background" size="lg" arrow disabled={displayStock <= 0}>
             {displayStock <= 0 ? "Out of Stock" : "Add to Bag"}
+          </Button>
+
+          <Button onClick={handleBuyNow} className="w-full bg-background text-foreground border border-muted before:bg-secondary" size="lg" arrow disabled={displayStock <= 0}>
+            {displayStock <= 0 ? "Out of Stock" : "Buy Now"}
           </Button>
 
           {displayStock > 0 && displayStock <= 5 && (
