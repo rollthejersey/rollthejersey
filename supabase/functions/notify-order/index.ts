@@ -137,6 +137,14 @@ Deno.serve(async (req) => {
     // Try to send profile pic as sticker if available
     const avatarUrl = profile?.avatar_url;
 
+    // Collect product image URLs (first image of each item) for a quick preview
+    const productImages: string[] = [];
+    for (const it of (order.order_items ?? [])) {
+      const imgs = it?.product?.images;
+      const first = Array.isArray(imgs) && imgs.length > 0 ? imgs[0] : null;
+      if (first && typeof first === "string") productImages.push(first);
+    }
+
     const results = await Promise.allSettled(
       chatIds.map(async (row: any) => {
         // Send avatar as sticker (small format) if available
@@ -172,6 +180,37 @@ Deno.serve(async (req) => {
           }
         }
 
+        // Send product preview (album of up to 10 images, or single photo)
+        if (productImages.length > 0) {
+          try {
+            if (productImages.length === 1) {
+              await fetch(
+                `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`,
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    chat_id: row.chat_id,
+                    photo: productImages[0],
+                  }),
+                }
+              );
+            } else {
+              await fetch(
+                `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMediaGroup`,
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    chat_id: row.chat_id,
+                    media: productImages.slice(0, 10).map((u) => ({ type: "photo", media: u })),
+                  }),
+                }
+              );
+            }
+          } catch (_) { /* skip */ }
+        }
+
         // Send order details message
         const res = await fetch(
           `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
@@ -186,6 +225,7 @@ Deno.serve(async (req) => {
                 inline_keyboard: [
                   [
                     { text: "✅ Confirm Order", callback_data: `confirm:${order.id}` },
+                    { text: "❌ Cancel Order", callback_data: `cancel:${order.id}` },
                   ],
                 ],
               },
