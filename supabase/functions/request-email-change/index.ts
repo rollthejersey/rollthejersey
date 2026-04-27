@@ -79,7 +79,10 @@ Deno.serve(async (req) => {
           error: `Please wait before requesting another code.`,
           retryAfterSeconds: remainingSec,
         }),
-        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        // Return 200 so supabase-js doesn't log this as a runtime error.
+        // The cooldown is expected business logic; the UI reads `error` +
+        // `retryAfterSeconds` from the body and shows a friendly toast.
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 
