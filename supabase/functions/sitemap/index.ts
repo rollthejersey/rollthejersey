@@ -50,11 +50,11 @@ Deno.serve(async (req) => {
 
   // ── Sitemap index ──
   if (!type) {
-    const types = ["static", "products", "categories", "leagues", "pages"];
+    const types = ["static", "products", "categories", "leagues", "pages", "blog"];
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
     xml += `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
     for (const t of types) {
-      xml += `  <sitemap>\n    <loc>${FN_BASE}?type=${t}</loc>\n    <lastmod>${today}</lastmod>\n  </sitemap>\n`;
+      xml += `  <sitemap>\n    <loc>${BASE_URL}/sitemap-${t}.xml</loc>\n    <lastmod>${today}</lastmod>\n  </sitemap>\n`;
     }
     xml += `</sitemapindex>`;
     return new Response(xml, { headers: xmlHeaders });
@@ -121,6 +121,20 @@ Deno.serve(async (req) => {
     let inner = "";
     for (const p of pages) {
       inner += urlEntry(`${BASE_URL}/pages/${encodeURIComponent(p.slug)}`, today, "monthly", "0.5");
+    }
+    return new Response(urlsetWrap(inner), { headers: xmlHeaders });
+  }
+
+  // ── Blog posts ──
+  if (type === "blog") {
+    const { data } = await supabase
+      .from("blog_posts")
+      .select("slug, is_published")
+      .eq("is_published", true);
+    const posts = data || [];
+    let inner = "";
+    for (const p of posts) {
+      inner += urlEntry(`${BASE_URL}/blog/${encodeURIComponent(p.slug)}`, today, "weekly", "0.6");
     }
     return new Response(urlsetWrap(inner), { headers: xmlHeaders });
   }

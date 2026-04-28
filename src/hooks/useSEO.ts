@@ -28,7 +28,9 @@ export const useSEOConfig = (pageType: string, pageSlug?: string) => {
         .maybeSingle();
       return ((data?.value as any) || null) as SEOValue | null;
     },
-    staleTime: 60_000,
+    // SEO must update instantly when admin saves — no stale window.
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 
   useEffect(() => {

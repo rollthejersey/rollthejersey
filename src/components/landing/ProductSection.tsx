@@ -57,7 +57,7 @@ const ProductSection = ({ label, title, products, viewAllLink, labelAnimation, a
   if (products.length === 0) return null;
 
   return (
-    <section className="py-12 md:py-16">
+    <section className="py-4 md:py-16">
       <div className="container mx-auto px-4">
         <SectionHeader
           label={label}
