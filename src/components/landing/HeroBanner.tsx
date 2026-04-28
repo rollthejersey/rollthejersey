@@ -22,7 +22,22 @@ const HeroBanner = () => {
   const touchStart = useRef(0);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
 
-  const images: string[] = h?.images?.length ? h.images : h?.image_url ? [h.image_url] : [];
+  // Track viewport so mobile gets its own dedicated hero media set.
+  const [isMobile, setIsMobile] = useState<boolean>(
+    typeof window !== "undefined" ? window.innerWidth < 640 : false
+  );
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const desktopImages: string[] = h?.images?.length ? h.images : h?.image_url ? [h.image_url] : [];
+  const mobileImages: string[] = h?.mobile_images?.length ? h.mobile_images : desktopImages;
+  const images: string[] = isMobile ? mobileImages : desktopImages;
+
+  // Reset slide index when image set switches between mobile/desktop
+  useEffect(() => { setCurrent(0); }, [isMobile, images.length]);
 
   const go = useCallback((idx: number, dir: "next" | "prev") => {
     setDirection(dir);

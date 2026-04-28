@@ -75,6 +75,15 @@ const SEOAdmin = () => {
     },
   });
 
+  // Load blog posts
+  const { data: blogPosts = [] } = useQuery({
+    queryKey: ["admin-blog-posts-seo"],
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("blog_posts").select("id, title, slug").order("title");
+      return data || [];
+    },
+  });
+
   const openEdit = (key: string, label: string) => {
     const existing = seoConfigs[key] as any;
     setEditing({
@@ -238,6 +247,7 @@ const SEOAdmin = () => {
               <TabsTrigger value="products">Products</TabsTrigger>
               <TabsTrigger value="categories">Categories</TabsTrigger>
               <TabsTrigger value="static">Static Pages</TabsTrigger>
+              <TabsTrigger value="blog">Blog Posts</TabsTrigger>
             </TabsList>
 
             <TabsContent value="pages" className="mt-4">
@@ -272,6 +282,10 @@ const SEOAdmin = () => {
 
             <TabsContent value="static" className="mt-4">
               <SEOList items={staticPages.map((p) => ({ name: p.title, slug: p.slug }))} keyPrefix="page" />
+            </TabsContent>
+
+            <TabsContent value="blog" className="mt-4">
+              <SEOList items={blogPosts.map((p: any) => ({ name: p.title, slug: p.slug }))} keyPrefix="blog" />
             </TabsContent>
           </Tabs>
         </>
