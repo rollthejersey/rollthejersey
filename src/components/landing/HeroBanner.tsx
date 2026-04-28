@@ -33,7 +33,10 @@ const HeroBanner = () => {
   }, []);
 
   const desktopImages: string[] = h?.images?.length ? h.images : h?.image_url ? [h.image_url] : [];
-  const mobileImages: string[] = h?.mobile_images?.length ? h.mobile_images : desktopImages;
+  const mobileImages: string[] = h?.mobile_images?.length ? h.mobile_images : [];
+  // On mobile we ONLY show mobile-specific media. If admin hasn't uploaded
+  // any mobile hero images, the hero is hidden on phones (desktop hero is
+  // never shown on phones).
   const images: string[] = isMobile ? mobileImages : desktopImages;
 
   // Reset slide index when image set switches between mobile/desktop

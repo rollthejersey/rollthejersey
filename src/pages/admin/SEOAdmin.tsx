@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Search, Save, Globe } from "lucide-react";
+import ImageUpload from "@/components/admin/ImageUpload";
 
 interface SEOEntry {
   key: string;
@@ -203,10 +204,17 @@ const SEOAdmin = () => {
             </div>
             <div className="space-y-2">
               <Label>OG Image URL</Label>
+              <p className="text-xs text-muted-foreground">Recommended 1200×630px. Used for social sharing previews (Facebook, Twitter, WhatsApp).</p>
+              <ImageUpload
+                value={editing.ogImage}
+                onChange={(url) => setEditing({ ...editing, ogImage: url })}
+                bucket="media"
+                folder="seo-og"
+              />
               <Input
                 value={editing.ogImage}
                 onChange={(e) => setEditing({ ...editing, ogImage: e.target.value })}
-                placeholder="https://..."
+                placeholder="Or paste image URL https://..."
               />
             </div>
             <Button onClick={handleSave} disabled={saving} className="gap-2">
