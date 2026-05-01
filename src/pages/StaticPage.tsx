@@ -79,7 +79,6 @@ const StaticPage = () => {
         image={seo?.ogImage || page.image_url || undefined}
         imageAlt={page.title}
         url={`/pages/${page.slug}`}
-        type="article"
         modifiedTime={page.updated_at}
         publishedTime={page.created_at}
         jsonLd={ld}
