@@ -1,9 +1,0 @@
-# Same-domain proxies for sitemap child files so Google Search Console
-# accepts every URL (cross-domain sitemap URLs are ignored by Googlebot
-# unless the other domain is also verified).
-/sitemap-static.xml      https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=static      200
-/sitemap-products.xml    https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=products    200
-/sitemap-categories.xml  https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=categories  200
-/sitemap-leagues.xml     https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=leagues     200
-/sitemap-pages.xml       https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=pages       200
-/sitemap-blog.xml        https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=blog        200

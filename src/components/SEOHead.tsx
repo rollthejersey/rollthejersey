@@ -6,7 +6,7 @@ interface SEOHeadProps {
   keywords?: string;
   image?: string;
   url?: string;
-  type?: string;
+  type?: "website" | "article";
   jsonLd?: Record<string, any> | Record<string, any>[];
   noindex?: boolean;
   imageAlt?: string;
@@ -53,6 +53,10 @@ const SEOHead = ({
       el.setAttribute("content", content);
     };
 
+    const removeMeta = (attr: string, key: string) => {
+      document.querySelector(`meta[${attr}="${key}"]`)?.remove();
+    };
+
     const setLink = (rel: string, href: string, extraAttr?: { name: string; value: string }) => {
       const selector = extraAttr
         ? `link[rel="${rel}"][${extraAttr.name}="${extraAttr.value}"]`
@@ -72,7 +76,8 @@ const SEOHead = ({
       setMeta("property", "og:description", description);
       setMeta("name", "twitter:description", description);
     }
-    if (keywords) setMeta("name", "keywords", keywords);
+    // Google ignores meta keywords; removing it keeps the markup clean like modern ecommerce sites.
+    removeMeta("name", "keywords");
 
     setMeta("property", "og:title", fullTitle);
     setMeta("name", "twitter:title", fullTitle);
@@ -106,8 +111,10 @@ const SEOHead = ({
     setMeta("name", "twitter:image", ogImage);
     setMeta("name", "twitter:image:alt", imageAlt || fullTitle);
 
-    if (publishedTime) setMeta("property", "article:published_time", publishedTime);
-    if (modifiedTime) setMeta("property", "article:modified_time", modifiedTime);
+    removeMeta("property", "article:published_time");
+    removeMeta("property", "article:modified_time");
+    if (type === "article" && publishedTime) setMeta("property", "article:published_time", publishedTime);
+    if (type === "article" && modifiedTime) setMeta("property", "article:modified_time", modifiedTime);
     if (author) setMeta("name", "author", author);
 
     const fullUrl = url ? `${BASE_URL}${url}` : BASE_URL;
