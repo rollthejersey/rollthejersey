@@ -111,8 +111,10 @@ const SEOHead = ({
     setMeta("name", "twitter:image", ogImage);
     setMeta("name", "twitter:image:alt", imageAlt || fullTitle);
 
-    if (publishedTime) setMeta("property", "article:published_time", publishedTime);
-    if (modifiedTime) setMeta("property", "article:modified_time", modifiedTime);
+    removeMeta("property", "article:published_time");
+    removeMeta("property", "article:modified_time");
+    if (type === "article" && publishedTime) setMeta("property", "article:published_time", publishedTime);
+    if (type === "article" && modifiedTime) setMeta("property", "article:modified_time", modifiedTime);
     if (author) setMeta("name", "author", author);
 
     const fullUrl = url ? `${BASE_URL}${url}` : BASE_URL;
