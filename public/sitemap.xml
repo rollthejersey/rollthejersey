@@ -24,6 +24,12 @@
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
+  <url>
+    <loc>https://rollthejersey.com/blog</loc>
+    <lastmod>2026-05-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
 <url>
     <loc>https://rollthejersey.com/product/argentina-2026-home-messi-10-jersey-men-s</loc>
     <lastmod>2026-05-01</lastmod>
