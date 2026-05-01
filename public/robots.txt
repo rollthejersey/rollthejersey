@@ -65,7 +65,7 @@ Disallow: /rtj-admin
 User-agent: CCBot
 Disallow: /rtj-admin
 
-# Primary sitemap (sitemap index — points to every child sitemap on this same domain)
+# Primary ecommerce sitemap plus direct section sitemaps.
 Sitemap: https://rollthejersey.com/sitemap.xml
 Sitemap: https://rollthejersey.com/sitemap-static.xml
 Sitemap: https://rollthejersey.com/sitemap-products.xml
