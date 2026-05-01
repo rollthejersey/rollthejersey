@@ -6,7 +6,7 @@ interface SEOHeadProps {
   keywords?: string;
   image?: string;
   url?: string;
-  type?: string;
+  type?: "website" | "article";
   jsonLd?: Record<string, any> | Record<string, any>[];
   noindex?: boolean;
   imageAlt?: string;
@@ -53,6 +53,10 @@ const SEOHead = ({
       el.setAttribute("content", content);
     };
 
+    const removeMeta = (attr: string, key: string) => {
+      document.querySelector(`meta[${attr}="${key}"]`)?.remove();
+    };
+
     const setLink = (rel: string, href: string, extraAttr?: { name: string; value: string }) => {
       const selector = extraAttr
         ? `link[rel="${rel}"][${extraAttr.name}="${extraAttr.value}"]`
@@ -72,7 +76,8 @@ const SEOHead = ({
       setMeta("property", "og:description", description);
       setMeta("name", "twitter:description", description);
     }
-    if (keywords) setMeta("name", "keywords", keywords);
+    // Google ignores meta keywords; removing it keeps the markup clean like modern ecommerce sites.
+    removeMeta("name", "keywords");
 
     setMeta("property", "og:title", fullTitle);
     setMeta("name", "twitter:title", fullTitle);
