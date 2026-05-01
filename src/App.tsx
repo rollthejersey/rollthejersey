@@ -28,6 +28,8 @@ const Shop = lazy(() => import("./pages/Shop"));
 const StaticPage = lazy(() => import("./pages/StaticPage"));
 const FAQPage = lazy(() => import("./pages/FAQ"));
 const Contact = lazy(() => import("./pages/Contact"));
+const BlogIndex = lazy(() => import("./pages/BlogIndex"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
 
 const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
 const AdminProducts = lazy(() => import("./pages/admin/Products"));
@@ -94,6 +96,8 @@ const App = () => (
               <Route path="/contact" element={<Contact />} />
               <Route path="/pages/contact-us" element={<Contact />} />
               <Route path="/pages/contact" element={<Contact />} />
+              <Route path="/blog" element={<MainLayout><BlogIndex /></MainLayout>} />
+              <Route path="/blog/:slug" element={<MainLayout><BlogPost /></MainLayout>} />
 
               <Route path="/account/profile" element={<MainLayout><ProtectedRoute><Profile /></ProtectedRoute></MainLayout>} />
               <Route path="/account/orders" element={<MainLayout><ProtectedRoute><Orders /></ProtectedRoute></MainLayout>} />
