@@ -206,7 +206,6 @@ const ProductDetail = () => {
         image={seo?.ogImage || images[0]}
         imageAlt={product.name}
         url={`/product/${product.slug}`}
-        type="product"
         jsonLd={productLd}
       />
       <p className="text-xs text-muted-foreground uppercase tracking-wide mb-6 font-normal">
