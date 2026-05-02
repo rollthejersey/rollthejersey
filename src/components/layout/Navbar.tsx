@@ -102,66 +102,66 @@ const Navbar = () => {
             </Link>
           </div>
 
-          <div className="flex flex-col items-center text-center absolute left-1/2 -translate-x-1/2 max-w-[40%] pointer-events-none">
-            <span className="font-bold tracking-[0.2em] uppercase text-xl whitespace-nowrap">{headerTitle}</span>
-            <span className="text-muted-foreground tracking-wide uppercase text-sm whitespace-nowrap truncate max-w-full">{headerSubtitle}</span>
+          <div className="flex flex-col items-center text-center absolute left-1/2 -translate-x-1/2 max-w-[32%] pointer-events-none">
+            <span className="font-bold tracking-[0.2em] uppercase text-base xl:text-xl whitespace-nowrap">{headerTitle}</span>
+            <span className="text-muted-foreground tracking-wide uppercase text-xs xl:text-sm whitespace-nowrap truncate max-w-full">{headerSubtitle}</span>
           </div>
 
-          <div className="flex items-center gap-4 shrink-0">
+          <div className="flex items-center gap-2 xl:gap-4 shrink-0">
             {showBuiltin("search") && (
-              <button onClick={() => setSearchOpen(true)} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label="Search">
-                <Search className="h-6 w-6 relative z-10" />
-                <span className="tracking-wide text-sm relative z-10">Search</span>
+              <button onClick={() => setSearchOpen(true)} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2" aria-label="Search">
+                <Search className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
+                <span className="tracking-wide text-xs xl:text-sm relative z-10">Search</span>
               </button>
             )}
             {showBuiltin("support") && (
-              <Link to={supportUrl} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2">
-                <Headphones className="h-6 w-6 relative z-10" />
-                <span className="tracking-wide text-sm relative z-10">Support</span>
+              <Link to={supportUrl} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2">
+                <Headphones className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
+                <span className="tracking-wide text-xs xl:text-sm relative z-10">Support</span>
               </Link>
             )}
             {customButtons.map((b, i) => {
               const Icon = navIconMap[b.icon] ?? navIconMap.Star;
               return (
-                <Link key={`cb-${i}`} to={b.url || "/"} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label={b.label || b.icon}>
-                  <Icon className="h-6 w-6 relative z-10" />
-                  {b.label && <span className="tracking-wide text-sm relative z-10">{b.label}</span>}
+                <Link key={`cb-${i}`} to={b.url || "/"} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2" aria-label={b.label || b.icon}>
+                  <Icon className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
+                  {b.label && <span className="tracking-wide text-xs xl:text-sm relative z-10">{b.label}</span>}
                 </Link>
               );
             })}
             {showBuiltin("account") && (
-            <Link to={user ? accountUrl : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label="Account">
+            <Link to={user ? accountUrl : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2" aria-label="Account">
               {user && avatarUrl ? (
                 <>
-                  <Avatar className="h-6 w-6 relative z-10">
+                  <Avatar className="h-5 w-5 xl:h-6 xl:w-6 relative z-10">
                     <AvatarImage src={avatarUrl} alt="Profile" />
                     <AvatarFallback className="text-[9px]">{initials}</AvatarFallback>
                   </Avatar>
-                  <span className="tracking-wide text-sm relative z-10">Account</span>
+                  <span className="tracking-wide text-xs xl:text-sm relative z-10">Account</span>
                 </>
               ) : (
                 <>
-                  <User className="h-6 w-6 relative z-10" />
-                  <span className="text-[11px] tracking-wide relative z-10">Login</span>
+                  <User className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
+                  <span className="tracking-wide text-xs xl:text-sm relative z-10">Login</span>
                 </>
               )}
             </Link>
             )}
             {showBuiltin("cart") && (
-            <button className="nav-circle-reveal relative flex flex-col items-center gap-1 px-3 py-2" onClick={() => setCartOpen(true)} aria-label="Cart">
-              <ShoppingBag className="h-6 w-6 relative z-10" />
+            <button className="nav-circle-reveal relative flex flex-col items-center gap-1 px-2 xl:px-3 py-2" onClick={() => setCartOpen(true)} aria-label="Cart">
+              <ShoppingBag className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
               {cartCount > 0 && (
                 <span className="absolute -top-1.5 right-0 flex h-4 w-4 items-center justify-center bg-foreground text-background text-[10px] font-medium rounded-full z-20">
                   {cartCount}
                 </span>
               )}
-              <span className="tracking-wide text-sm relative z-10">Bag</span>
+              <span className="tracking-wide text-xs xl:text-sm relative z-10">Bag</span>
             </button>
             )}
             {showBuiltin("wishlist") && (
-            <Link to={user ? wishlistUrl : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-3 py-2" aria-label="Wishlist">
-              <Heart className="h-6 w-6 relative z-10" />
-              <span className="tracking-wide text-sm relative z-10">Wishlist</span>
+            <Link to={user ? wishlistUrl : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2" aria-label="Wishlist">
+              <Heart className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
+              <span className="tracking-wide text-xs xl:text-sm relative z-10">Wishlist</span>
             </Link>
             )}
           </div>
