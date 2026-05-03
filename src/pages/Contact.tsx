@@ -5,6 +5,7 @@ import { Mail, Phone, MapPin, Send, CheckCircle2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import MainLayout from "@/components/layout/MainLayout";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
+import { useSEOConfig } from "@/hooks/useSEO";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -28,6 +29,7 @@ const Contact = () => {
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const { data: seo } = useSEOConfig("contact");
 
   const { data: cfg } = useQuery({
     queryKey: ["site-config", "contact_page"],
@@ -141,8 +143,10 @@ const Contact = () => {
   return (
     <MainLayout>
       <SEOHead
-        title="Contact Us | Roll The Jersey"
-        description="Get in touch with Roll The Jersey. Reach out about orders, products, partnerships or general questions and we'll respond within 24 hours."
+        title={seo?.title || "Contact Roll The Jersey"}
+        description={seo?.description || "Contact Roll The Jersey for jersey orders, sizing help, delivery questions, partnerships and product support in Bangladesh."}
+        keywords={seo?.keywords || "Roll The Jersey contact, jersey order help, Bangladesh jersey store support, football jersey customer service"}
+        image={seo?.ogImage || undefined}
         url="/contact"
         jsonLd={ld}
       />

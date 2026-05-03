@@ -125,18 +125,18 @@ const HeroBanner = () => {
 
         {/* All content inside the image — constrained to center third */}
         <div className="absolute inset-y-0 left-1/3 right-1/3 z-10 flex flex-col items-center justify-center text-center px-3 sm:px-4">
-          <h1 className="text-background text-[clamp(1rem,2.5vw,2.75rem)] lg:text-5xl xl:text-6xl tracking-tight leading-[1.1] font-normal">
+          <h1 className="text-background text-[clamp(1.15rem,3vw,2.75rem)] sm:text-[clamp(1.35rem,3.2vw,3rem)] lg:text-5xl xl:text-6xl tracking-tight leading-[1.1] font-normal">
             {h.title}
           </h1>
           {/* Mobile-only subtitle — blank on phones if not set */}
           {h.mobile_subtitle && (
-            <p className="sm:hidden text-background/70 mt-2 font-normal leading-relaxed text-[clamp(0.55rem,1.1vw,1.125rem)]">
+            <p className="sm:hidden text-background/70 mt-2 font-normal leading-relaxed text-[clamp(0.7rem,2vw,1rem)]">
               {h.mobile_subtitle}
             </p>
           )}
           {/* Tablet/desktop subtitle */}
           {h.subtitle && (
-            <p className="hidden sm:block text-background/70 mt-3 lg:mt-4 font-normal leading-relaxed text-[clamp(0.55rem,1.1vw,1.125rem)] lg:text-xl xl:text-xl">
+            <p className="hidden sm:block text-background/70 mt-3 lg:mt-4 font-normal leading-relaxed text-[0.8rem] md:text-sm lg:text-xl xl:text-xl">
               {h.subtitle}
             </p>
           )}

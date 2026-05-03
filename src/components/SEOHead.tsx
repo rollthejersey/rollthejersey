@@ -6,7 +6,7 @@ interface SEOHeadProps {
   keywords?: string;
   image?: string;
   url?: string;
-  type?: "website" | "article";
+  type?: "website" | "article" | "product";
   jsonLd?: Record<string, any> | Record<string, any>[];
   noindex?: boolean;
   imageAlt?: string;
@@ -21,6 +21,17 @@ interface SEOHeadProps {
 const SITE_NAME = "Roll The Jersey";
 const BASE_URL = "https://rollthejersey.com";
 const DEFAULT_OG_IMAGE = "https://storage.googleapis.com/gpt-engineer-file-uploads/PetUbAm14cOgN8k1ShfG2EDnz1D2/social-images/social-1776367138512-Screenshot_5.webp";
+
+const buildFullUrl = (path?: string) => {
+  if (!path) return `${BASE_URL}/`;
+  if (/^https?:\/\//i.test(path)) return path.replace(/^http:\/\//i, "https://");
+  return `${BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+};
+
+const buildTitle = (title?: string) => {
+  if (!title) return `${SITE_NAME} — Premium Sports Jerseys`;
+  return title.toLowerCase().includes(SITE_NAME.toLowerCase()) ? title : `${title} — ${SITE_NAME}`;
+};
 
 const SEOHead = ({
   title,
@@ -40,7 +51,10 @@ const SEOHead = ({
   nextUrl,
 }: SEOHeadProps) => {
   useEffect(() => {
-    const fullTitle = title ? `${title} — ${SITE_NAME}` : `${SITE_NAME} — Premium Sports Jerseys`;
+    const fullTitle = buildTitle(title);
+    const fullUrl = buildFullUrl(url);
+    const cleanDescription = description?.trim();
+    const cleanKeywords = keywords?.trim();
     document.title = fullTitle;
 
     const setMeta = (attr: string, key: string, content: string) => {
@@ -71,13 +85,13 @@ const SEOHead = ({
       el.setAttribute("href", href);
     };
 
-    if (description) {
-      setMeta("name", "description", description);
-      setMeta("property", "og:description", description);
-      setMeta("name", "twitter:description", description);
+    if (cleanDescription) {
+      setMeta("name", "description", cleanDescription);
+      setMeta("property", "og:description", cleanDescription);
+      setMeta("name", "twitter:description", cleanDescription);
     }
-    // Google ignores meta keywords; removing it keeps the markup clean like modern ecommerce sites.
-    removeMeta("name", "keywords");
+    if (cleanKeywords) setMeta("name", "keywords", cleanKeywords);
+    else removeMeta("name", "keywords");
 
     setMeta("property", "og:title", fullTitle);
     setMeta("name", "twitter:title", fullTitle);
@@ -117,7 +131,6 @@ const SEOHead = ({
     if (type === "article" && modifiedTime) setMeta("property", "article:modified_time", modifiedTime);
     if (author) setMeta("name", "author", author);
 
-    const fullUrl = url ? `${BASE_URL}${url}` : BASE_URL;
     setMeta("property", "og:url", fullUrl);
     setMeta("name", "twitter:url", fullUrl);
 
@@ -133,18 +146,56 @@ const SEOHead = ({
     if (prevEl) prevEl.remove();
     const nextEl = document.querySelector('link[rel="next"]');
     if (nextEl) nextEl.remove();
-    if (prevUrl) setLink("prev", `${BASE_URL}${prevUrl}`);
-    if (nextUrl) setLink("next", `${BASE_URL}${nextUrl}`);
+    if (prevUrl) setLink("prev", buildFullUrl(prevUrl));
+    if (nextUrl) setLink("next", buildFullUrl(nextUrl));
 
     // JSON-LD
     const existingLd = document.getElementById("seo-jsonld");
     if (existingLd) existingLd.remove();
 
-    if (jsonLd) {
+    if (!noindex || jsonLd) {
+      const baseJsonLd = noindex ? [] : [
+        {
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "@id": `${BASE_URL}/#organization`,
+          "name": SITE_NAME,
+          "url": `${BASE_URL}/`,
+          "logo": DEFAULT_OG_IMAGE,
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "@id": `${BASE_URL}/#website`,
+          "name": SITE_NAME,
+          "url": `${BASE_URL}/`,
+          "publisher": { "@id": `${BASE_URL}/#organization` },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": `${BASE_URL}/shop?q={search_term_string}`,
+            "query-input": "required name=search_term_string",
+          },
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": type === "article" ? "Article" : "WebPage",
+          "@id": `${fullUrl}#webpage`,
+          "url": fullUrl,
+          "name": fullTitle,
+          "description": cleanDescription,
+          "keywords": cleanKeywords,
+          "isPartOf": { "@id": `${BASE_URL}/#website` },
+          "publisher": { "@id": `${BASE_URL}/#organization` },
+          "datePublished": publishedTime,
+          "dateModified": modifiedTime,
+          "inLanguage": locale.replace("_", "-"),
+        },
+      ];
+      const pageJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       const script = document.createElement("script");
       script.id = "seo-jsonld";
       script.type = "application/ld+json";
-      script.textContent = JSON.stringify(jsonLd);
+      script.textContent = JSON.stringify([...baseJsonLd, ...pageJsonLd]);
       document.head.appendChild(script);
     }
 

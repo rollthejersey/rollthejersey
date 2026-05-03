@@ -79,6 +79,22 @@ const ProductDetail = () => {
   const priceValidUntil = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
     .toISOString()
     .split("T")[0];
+  const productIntro = product.description?.replace(/\s+/g, " ").trim();
+  const seoTitle = seo?.title || `${product.name} | ${product.brand || product.category?.name || "Premium Jersey"}`;
+  const seoDescription = seo?.description || (
+    productIntro
+      ? `${productIntro.slice(0, 118)}${productIntro.length > 118 ? "…" : ""} Shop online in Bangladesh with fast delivery.`
+      : `Buy ${product.name} from Roll The Jersey. Premium ${product.category?.name || "sports"} jersey in Bangladesh, BDT pricing, secure checkout and fast delivery.`
+  );
+  const seoKeywords = seo?.keywords || [
+    product.name,
+    product.brand,
+    product.category?.name,
+    (product as any).league,
+    "jersey Bangladesh",
+    "buy football jersey online",
+    "Roll The Jersey",
+  ].filter(Boolean).join(", ");
 
   const productLd: Record<string, any>[] = [
     {
@@ -108,7 +124,7 @@ const ProductDetail = () => {
       "@type": "Product",
       "@id": productUrl,
       "name": product.name,
-      "description": product.description || `${product.name} — premium quality at Roll The Jersey.`,
+      "description": seoDescription,
       "image": images.length > 0 ? images : [`${BASE_URL}/placeholder.svg`],
       "sku": product.id,
       "mpn": product.id,
@@ -200,12 +216,13 @@ const ProductDetail = () => {
   return (
     <div className="container mx-auto px-4 py-8 animate-fade-in">
       <SEOHead
-        title={seo?.title || product.name}
-        description={seo?.description || product.description?.slice(0, 160) || `Buy ${product.name} at Roll The Jersey — premium quality, fast Bangladesh delivery.`}
-        keywords={seo?.keywords || `${product.name}, ${product.brand || ""}, ${product.category?.name || ""}, jersey, sports jersey, buy ${product.name} Bangladesh`}
+        title={seoTitle}
+        description={seoDescription}
+        keywords={seoKeywords}
         image={seo?.ogImage || images[0]}
         imageAlt={product.name}
         url={`/product/${product.slug}`}
+        type="product"
         jsonLd={productLd}
       />
       <p className="text-xs text-muted-foreground uppercase tracking-wide mb-6 font-normal">
