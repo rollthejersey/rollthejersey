@@ -26,7 +26,7 @@ const FeaturedCollections = () => {
                 <Link
                   key={cat.id}
                   to={`/category/${cat.slug}`}
-                  className="font-sans text-[10px] uppercase tracking-[0.1em] text-secondary-foreground hover:text-foreground transition-colors whitespace-nowrap py-3 px-1 text-center"
+                  className="font-sans text-[10px] sm:text-xs uppercase tracking-[0.1em] text-secondary-foreground hover:text-foreground transition-colors whitespace-nowrap py-3 sm:py-4 px-1 text-center"
                 >
                   <span className="flex items-center justify-center w-full">
                     {cat.name}
