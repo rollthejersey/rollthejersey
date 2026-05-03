@@ -43,6 +43,11 @@ function urlEntry(loc: string, lastmod: string, changefreq: string, priority: st
   return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n${extra}  </url>\n`;
 }
 
+function toLastmod(value?: string | null, fallback?: string): string {
+  if (!value) return fallback || new Date().toISOString().split("T")[0];
+  return new Date(value).toISOString().split("T")[0];
+}
+
 Deno.serve(async (req) => {
   const url = new URL(req.url);
   const type = url.searchParams.get("type");
@@ -70,6 +75,9 @@ Deno.serve(async (req) => {
     let inner = "";
     inner += urlEntry(`${BASE_URL}/`, today, "daily", "1.0");
     inner += urlEntry(`${BASE_URL}/shop`, today, "daily", "0.9");
+    inner += urlEntry(`${BASE_URL}/faq`, today, "monthly", "0.5");
+    inner += urlEntry(`${BASE_URL}/contact`, today, "monthly", "0.5");
+    inner += urlEntry(`${BASE_URL}/blog`, today, "weekly", "0.6");
     return new Response(urlsetWrap(inner), { headers: xmlHeaders });
   }
 
@@ -77,7 +85,7 @@ Deno.serve(async (req) => {
   if (type === "products") {
     const { data } = await supabase
       .from("products")
-      .select("slug, images, name")
+      .select("slug, images, name, created_at")
       .eq("is_active", true);
     const products = data || [];
     let inner = "";
@@ -87,18 +95,18 @@ Deno.serve(async (req) => {
       for (const img of imgs) {
         imgXml += `    <image:image>\n      <image:loc>${escapeXml(img)}</image:loc>\n      <image:title>${escapeXml(p.name)}</image:title>\n    </image:image>\n`;
       }
-      inner += urlEntry(`${BASE_URL}/product/${encodeURIComponent(p.slug)}`, today, "weekly", "0.8", imgXml);
+      inner += urlEntry(`${BASE_URL}/product/${encodeURIComponent(p.slug)}`, toLastmod(p.created_at, today), "daily", "0.9", imgXml);
     }
     return new Response(urlsetWrap(inner, true), { headers: xmlHeaders });
   }
 
   // ── Categories ──
   if (type === "categories") {
-    const { data } = await supabase.from("categories").select("slug");
+    const { data } = await supabase.from("categories").select("slug, created_at");
     const categories = data || [];
     let inner = "";
     for (const c of categories) {
-      inner += urlEntry(`${BASE_URL}/category/${encodeURIComponent(c.slug)}`, today, "weekly", "0.7");
+      inner += urlEntry(`${BASE_URL}/category/${encodeURIComponent(c.slug)}`, toLastmod(c.created_at, today), "weekly", "0.7");
     }
     return new Response(urlsetWrap(inner), { headers: xmlHeaders });
   }
