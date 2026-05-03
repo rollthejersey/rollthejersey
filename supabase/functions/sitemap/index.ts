@@ -113,22 +113,22 @@ Deno.serve(async (req) => {
 
   // ── Leagues ──
   if (type === "leagues") {
-    const { data } = await supabase.from("leagues").select("slug").eq("is_active", true);
+    const { data } = await supabase.from("leagues").select("slug, created_at").eq("is_active", true);
     const leagues = data || [];
     let inner = "";
     for (const l of leagues) {
-      inner += urlEntry(`${BASE_URL}/league/${encodeURIComponent(l.slug)}`, today, "weekly", "0.6");
+      inner += urlEntry(`${BASE_URL}/league/${encodeURIComponent(l.slug)}`, toLastmod(l.created_at, today), "weekly", "0.6");
     }
     return new Response(urlsetWrap(inner), { headers: xmlHeaders });
   }
 
   // ── CMS static pages ──
   if (type === "pages") {
-    const { data } = await supabase.from("static_pages").select("slug").eq("is_published", true);
+    const { data } = await supabase.from("static_pages").select("slug, updated_at").eq("is_published", true);
     const pages = data || [];
     let inner = "";
     for (const p of pages) {
-      inner += urlEntry(`${BASE_URL}/pages/${encodeURIComponent(p.slug)}`, today, "monthly", "0.5");
+      inner += urlEntry(`${BASE_URL}/pages/${encodeURIComponent(p.slug)}`, toLastmod(p.updated_at, today), "monthly", "0.5");
     }
     return new Response(urlsetWrap(inner), { headers: xmlHeaders });
   }
@@ -137,12 +137,12 @@ Deno.serve(async (req) => {
   if (type === "blog") {
     const { data } = await supabase
       .from("blog_posts")
-      .select("slug, is_published")
+      .select("slug, is_published, updated_at")
       .eq("is_published", true);
     const posts = data || [];
     let inner = "";
     for (const p of posts) {
-      inner += urlEntry(`${BASE_URL}/blog/${encodeURIComponent(p.slug)}`, today, "weekly", "0.6");
+      inner += urlEntry(`${BASE_URL}/blog/${encodeURIComponent(p.slug)}`, toLastmod(p.updated_at, today), "weekly", "0.6");
     }
     return new Response(urlsetWrap(inner), { headers: xmlHeaders });
   }
