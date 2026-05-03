@@ -23,8 +23,9 @@ interface SEOEntry {
 const defaultPages: { key: string; label: string }[] = [
   { key: "seo_home", label: "Home Page" },
   { key: "seo_shop", label: "Shop Page" },
-  { key: "seo_cart", label: "Cart Page" },
-  { key: "seo_auth", label: "Login / Register" },
+  { key: "seo_faq", label: "FAQ Page" },
+  { key: "seo_contact", label: "Contact Page" },
+  { key: "seo_blog", label: "Blog Index" },
 ];
 
 const SEOAdmin = () => {
@@ -63,6 +64,15 @@ const SEOAdmin = () => {
     queryKey: ["admin-categories-seo"],
     queryFn: async () => {
       const { data } = await supabase.from("categories").select("id, name, slug").order("name");
+      return data || [];
+    },
+  });
+
+  // Load leagues
+  const { data: leagues = [] } = useQuery({
+    queryKey: ["admin-leagues-seo"],
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("leagues").select("id, name, slug").order("name");
       return data || [];
     },
   });
@@ -254,6 +264,7 @@ const SEOAdmin = () => {
               <TabsTrigger value="pages">Pages</TabsTrigger>
               <TabsTrigger value="products">Products</TabsTrigger>
               <TabsTrigger value="categories">Categories</TabsTrigger>
+              <TabsTrigger value="leagues">Leagues</TabsTrigger>
               <TabsTrigger value="static">Static Pages</TabsTrigger>
               <TabsTrigger value="blog">Blog Posts</TabsTrigger>
             </TabsList>
@@ -286,6 +297,10 @@ const SEOAdmin = () => {
 
             <TabsContent value="categories" className="mt-4">
               <SEOList items={categories} keyPrefix="category" />
+            </TabsContent>
+
+            <TabsContent value="leagues" className="mt-4">
+              <SEOList items={leagues} keyPrefix="league" />
             </TabsContent>
 
             <TabsContent value="static" className="mt-4">
