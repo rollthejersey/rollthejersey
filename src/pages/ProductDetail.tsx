@@ -90,7 +90,7 @@ const ProductDetail = () => {
     product.name,
     product.brand,
     product.category?.name,
-    product.league,
+    (product as any).league,
     "jersey Bangladesh",
     "buy football jersey online",
     "Roll The Jersey",
