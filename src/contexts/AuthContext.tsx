@@ -36,17 +36,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (event === "SIGNED_IN" && session && !hasShownWelcome.current) {
         hasShownWelcome.current = true;
-        const name = session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "";
-        setTimeout(() => {
-          toast({
-            title: `Welcome back${name ? `, ${name}` : ""}!`,
-            description: "Welcome back BROO.....",
-          });
-        }, 800);
+        // Only show welcome toast on a fresh sign-in within this browser session,
+        // not on token refresh or page reloads with an existing session.
+        const alreadyGreeted = sessionStorage.getItem("welcome_shown") === "1";
+        if (!alreadyGreeted) {
+          sessionStorage.setItem("welcome_shown", "1");
+          const name = session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "";
+          setTimeout(() => {
+            toast({
+              title: `Welcome back${name ? `, ${name}` : ""}!`,
+              description: "Welcome back BROO.....",
+            });
+          }, 800);
+        }
       }
 
       if (event === "SIGNED_OUT") {
         hasShownWelcome.current = false;
+        sessionStorage.removeItem("welcome_shown");
       }
     });
 
