@@ -5,6 +5,22 @@ import MainLayout from "@/components/layout/MainLayout";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
 import { useSEOConfig } from "@/hooks/useSEO";
 
+// Convert any Google Maps URL (share link, place URL, etc.) into a valid embeddable URL.
+const normalizeMapUrl = (url: string): string => {
+  if (!url) return url;
+  const trimmed = url.trim();
+  // If it's already an iframe snippet, extract the src
+  const iframeMatch = trimmed.match(/<iframe[^>]*src=["']([^"']+)["']/i);
+  if (iframeMatch) return iframeMatch[1];
+  // Already an embed URL
+  if (/google\.[^/]+\/maps\/embed/i.test(trimmed)) return trimmed;
+  // Convert standard maps URLs to embed via the public ?q= embed (no API key needed)
+  if (/google\.[^/]+\/maps/i.test(trimmed) || /maps\.app\.goo\.gl/i.test(trimmed) || /goo\.gl\/maps/i.test(trimmed)) {
+    return `https://maps.google.com/maps?q=${encodeURIComponent(trimmed)}&output=embed`;
+  }
+  return trimmed;
+};
+
 const StaticPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const { data: seo } = useSEOConfig("page", slug);
@@ -100,7 +116,7 @@ const StaticPage = () => {
         {page.map_embed_url && (
           <div className="mt-8">
             <iframe
-              src={page.map_embed_url}
+              src={normalizeMapUrl(page.map_embed_url)}
               width="100%"
               height="450"
               style={{ border: 0 }}
