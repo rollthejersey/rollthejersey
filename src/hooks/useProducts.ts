@@ -27,11 +27,19 @@ export interface Category {
   show_on_landing?: boolean;
 }
 
+const LIST_COLUMNS =
+  "id, name, slug, description, category_id, brand, price, compare_price, stock, is_active, images, created_at, league, team_id";
+
 export const useProducts = (categorySlug?: string) => {
   return useQuery({
     queryKey: ["products", categorySlug],
     queryFn: async () => {
-      let query = supabase.from("products").select("*, category:categories(name, slug)").eq("is_active", true);
+      // Only select the columns the grid/list actually uses — drops payload size
+      // dramatically vs `select("*")` and speeds up first paint on Shop/Category/Home.
+      let query = supabase
+        .from("products")
+        .select(`${LIST_COLUMNS}, category:categories(name, slug)`)
+        .eq("is_active", true);
       if (categorySlug) {
         const { data: cat } = await supabase.from("categories").select("id").eq("slug", categorySlug).single();
         if (cat) {
@@ -48,6 +56,8 @@ export const useProducts = (categorySlug?: string) => {
       if (error) throw error;
       return (data ?? []) as (Product & { category: { name: string; slug: string } | null })[];
     },
+    staleTime: 10 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
   });
 };
 
