@@ -21,10 +21,13 @@ const COLOR_BORDER = "#e5e5e5";
 const COLOR_SUBTLE = "#fafafa";
 const COLOR_CREAM = "#f5ecd0"; // matches site --secondary 48 61% 90%
 
-// Hosted brand logo (data: URIs are blocked by Gmail/Outlook/Yahoo, so we
-// serve the real file from the live site which every email client renders).
-// Transparent PNG sized for a crisp 220px display (2x source).
-const LOGO_URL = "https://rollthejersey.com/logo-email.png";
+// Brand logo embedded as a CID attachment for instant-load (no external
+// fetch, no hotlink-blocking by Gmail/Outlook image proxies). We reference
+// it as <img src="cid:rtj-logo">; the actual base64 bytes are attached on
+// the Resend payload below.
+const LOGO_CID = "rtj-logo@rollthejersey";
+const LOGO_SRC = `cid:${LOGO_CID}`;
+const LOGO_BASE64 = "__LOGO_BASE64__";
 
 // ============= LAYOUT =============
 function baseLayout(opts: { title: string; preview?: string; bodyHtml: string }) {
