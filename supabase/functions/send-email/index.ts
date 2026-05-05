@@ -715,6 +715,16 @@ Deno.serve(async (req) => {
         html,
         text: htmlToPlainText(html),
         headers: extraHeaders,
+        attachments: [
+          {
+            filename: "logo.png",
+            content: LOGO_BASE64,
+            content_id: LOGO_CID,
+            // Inline disposition so Gmail/Outlook render via cid:, not attach.
+            disposition: "inline",
+            type: "image/png",
+          },
+        ],
       }),
     });
 
