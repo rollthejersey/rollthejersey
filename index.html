@@ -121,6 +121,21 @@
 </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Enforce HTTPS + canonical apex host on the client so we never present
+      // crawlers with an in-app redirect chain. Google flags HTTP→HTTPS or
+      // www→apex hops on the live URL as "Page with redirect".
+      (function () {
+        try {
+          var loc = window.location;
+          if (loc.hostname === "rollthejersey.com" && loc.protocol === "http:") {
+            loc.replace("https://rollthejersey.com" + loc.pathname + loc.search + loc.hash);
+          } else if (loc.hostname === "www.rollthejersey.com") {
+            loc.replace("https://rollthejersey.com" + loc.pathname + loc.search + loc.hash);
+          }
+        } catch (_) {}
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
