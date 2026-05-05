@@ -8,8 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Save, Globe } from "lucide-react";
+import { Search, Save, Globe, Activity, CheckCircle2, AlertTriangle, XCircle, RefreshCcw, ExternalLink } from "lucide-react";
 import ImageUpload from "@/components/admin/ImageUpload";
+import SEODiagnostics from "@/components/admin/SEODiagnostics";
 
 interface SEOEntry {
   key: string;
@@ -267,6 +268,9 @@ const SEOAdmin = () => {
               <TabsTrigger value="leagues">Leagues</TabsTrigger>
               <TabsTrigger value="static">Static Pages</TabsTrigger>
               <TabsTrigger value="blog">Blog Posts</TabsTrigger>
+              <TabsTrigger value="diagnostics" className="gap-1.5">
+                <Activity className="h-3.5 w-3.5" /> Diagnostics
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="pages" className="mt-4">
@@ -309,6 +313,17 @@ const SEOAdmin = () => {
 
             <TabsContent value="blog" className="mt-4">
               <SEOList items={blogPosts.map((p: any) => ({ name: p.title, slug: p.slug }))} keyPrefix="blog" />
+            </TabsContent>
+
+            <TabsContent value="diagnostics" className="mt-4">
+              <SEODiagnostics
+                seoConfigs={seoConfigs}
+                products={products}
+                categories={categories}
+                leagues={leagues}
+                staticPages={staticPages}
+                blogPosts={blogPosts}
+              />
             </TabsContent>
           </Tabs>
         </>
