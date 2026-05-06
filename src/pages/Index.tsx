@@ -65,52 +65,82 @@ const Index = () => {
 
   const customSections = (cfg?.customSections ?? []).filter((s: any) => s.enabled);
   const customProductSections = (cfg?.customProductSections ?? []).filter((s: any) => s.enabled);
+  const heroBoxesGroups = (cfg?.heroBoxes ?? []) as any[];
+  const promosList = (cfg?.promos ?? []) as any[];
+
+  // Expand legacy group keys ("customProductSections", "promos", "heroBoxes",
+  // "customSections") into per-item granular keys so admins can reorder each
+  // entry independently. Anything else passes through.
+  const expandedOrder: string[] = (() => {
+    const out: string[] = [];
+    const seen = new Set<string>();
+    const push = (k: string) => { if (!seen.has(k)) { seen.add(k); out.push(k); } };
+    for (const k of order) {
+      if (k === "customProductSections") customProductSections.forEach((s: any) => push(`cps:${s.id}`));
+      else if (k === "customSections") customSections.forEach((s: any) => push(`cs:${s.id}`));
+      else if (k === "heroBoxes") heroBoxesGroups.forEach((g: any) => push(`hbg:${g.id}`));
+      else if (k === "promos") promosList.forEach((_: any, i: number) => push(`promo:${i}`));
+      else push(k);
+    }
+    // Append items not yet ordered
+    customProductSections.forEach((s: any) => push(`cps:${s.id}`));
+    customSections.forEach((s: any) => push(`cs:${s.id}`));
+    heroBoxesGroups.forEach((g: any) => push(`hbg:${g.id}`));
+    promosList.forEach((_: any, i: number) => push(`promo:${i}`));
+    return out;
+  })();
 
   const renderSection = (key: string) => {
+    // Granular per-item keys
+    if (key.startsWith("cps:")) {
+      if (!show("customProductSections")) return null;
+      const s = customProductSections.find((x: any) => x.id === key.slice(4));
+      if (!s) return null;
+      const sectionProducts = products.filter((p) => s.productIds?.includes(p.id));
+      return (
+        <ProductSection
+          key={key}
+          label={s.label}
+          title={s.title || s.name}
+          products={sectionProducts}
+          viewAllLink={s.viewAllLink}
+          columns={s.columns ?? 4}
+          labelAnimation={s.headerAnimation ?? "none"}
+          animationSpeed={typeof s.animationSpeed === "number" ? s.animationSpeed : undefined}
+        />
+      );
+    }
+    if (key.startsWith("cs:")) {
+      if (!show("customSections")) return null;
+      const s = customSections.find((x: any) => x.id === key.slice(3));
+      if (!s) return null;
+      return <CustomSection key={key} title={s.title || s.name} subtitle={s.subtitle} image={s.image} ctaText={s.ctaText} ctaLink={s.ctaLink} />;
+    }
+    if (key.startsWith("hbg:")) {
+      if (!show("heroBoxes")) return null;
+      const g = heroBoxesGroups.find((x: any) => x.id === key.slice(4));
+      if (!g) return null;
+      return <HeroBoxes key={key} groups={[g]} />;
+    }
+    if (key.startsWith("promo:")) {
+      if (!show("promos")) return null;
+      const i = parseInt(key.slice(6), 10);
+      const p = promosList[i];
+      if (!p) return null;
+      return <PromoBanners key={key} promos={[p]} />;
+    }
     switch (key) {
       case "hero": return show("hero") ? <HeroBanner key={key} /> : null;
       case "categories": return <FeaturedCollections key={key} />;
       case "marquee": return show("marquee") ? <BrandMarquee key={key} logos={cfg?.brandLogos} /> : null;
       case "leagues": return show("leagues") ? <LeagueCategories key={key} /> : null;
-      case "heroBoxes":
-        return show("heroBoxes") ? <HeroBoxes key={key} groups={cfg?.heroBoxes ?? []} /> : null;
-      case "promos": return show("promos") ? <PromoBanners key={key} promos={cfg?.promos} /> : null;
+      // Legacy group keys are now expanded into individual entries above and
+      // therefore intentionally render nothing here to avoid duplicates.
+      case "heroBoxes": return null;
+      case "promos": return null;
       case "split": return show("split") ? <PromoSection key={key} /> : null;
-      case "customProductSections":
-        return show("customProductSections") ? (
-          <>
-            {customProductSections.map((s: any) => {
-              const sectionProducts = products.filter((p) => s.productIds?.includes(p.id));
-              return (
-                <ProductSection
-                  key={s.id}
-                  label={s.label}
-                  title={s.title || s.name}
-                  products={sectionProducts}
-                  viewAllLink={s.viewAllLink}
-                  columns={s.columns ?? 4}
-                  labelAnimation={s.headerAnimation ?? "none"}
-                  animationSpeed={typeof s.animationSpeed === "number" ? s.animationSpeed : undefined}
-                />
-              );
-            })}
-          </>
-        ) : null;
-      case "customSections":
-        return show("customSections") ? (
-          <>
-            {customSections.map((s: any) => (
-              <CustomSection
-                key={s.id}
-                title={s.title || s.name}
-                subtitle={s.subtitle}
-                image={s.image}
-                ctaText={s.ctaText}
-                ctaLink={s.ctaLink}
-              />
-            ))}
-          </>
-        ) : null;
+      case "customProductSections": return null;
+      case "customSections": return null;
       case "features": return show("features") ? <FeatureStrip key={key} /> : null;
       case "newsletter": return show("newsletter") ? <NewsletterSection key={key} /> : null;
       case "cta": return show("cta") ? <CtaBanner key={key} /> : null;
@@ -142,7 +172,7 @@ const Index = () => {
           </div>
         </>
       ) : (
-        order.map((key: string) => renderSection(key))
+        expandedOrder.map((key: string) => renderSection(key))
       )}
     </div>
   );

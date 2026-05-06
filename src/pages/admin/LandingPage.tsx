@@ -94,7 +94,7 @@ const AdminLandingPage = () => {
   const [customProductSections, setCustomProductSections] = useState<CustomProductSection[]>([]);
   const [heroBoxes, setHeroBoxes] = useState<HeroBoxesGroup[]>([]);
 
-  // Section ordering
+  // Section ordering — supports granular per-item keys like `cps:<id>`, `cs:<id>`, `hbg:<id>`, `promo:<index>`.
   const [sectionOrder, setSectionOrder] = useState<string[]>([
     "hero", "marquee", "leagues", "heroBoxes", "promos",
     "customProductSections", "split", "customSections", "features", "newsletter", "cta",
@@ -283,16 +283,22 @@ const AdminLandingPage = () => {
     setHeroBoxes(n);
   };
 
-  // Reorder
+  /**
+   * Reorder using the expanded list so individual custom items can be moved
+   * independently. We persist the expanded list back to site_config.
+   */
   const moveSection = (key: string, dir: "up" | "down") => {
-    const arr = [...sectionOrder];
-    const idx = arr.indexOf(key);
+    const visible = expandedOrder.filter((k) => !isOrderItemHidden(k));
+    const idx = visible.indexOf(key);
     if (idx < 0) return;
     const swapIdx = dir === "up" ? idx - 1 : idx + 1;
-    if (swapIdx < 0 || swapIdx >= arr.length) return;
-    [arr[idx], arr[swapIdx]] = [arr[swapIdx], arr[idx]];
-    setSectionOrder(arr);
-    save("landing_section_order", arr);
+    if (swapIdx < 0 || swapIdx >= visible.length) return;
+    [visible[idx], visible[swapIdx]] = [visible[swapIdx], visible[idx]];
+    // Reassemble: hidden items keep their relative position around visible ones
+    const hidden = expandedOrder.filter((k) => isOrderItemHidden(k));
+    const next = [...visible, ...hidden];
+    setSectionOrder(next);
+    save("landing_section_order", next);
   };
 
   const isDeleted = (key: string) => deleted.includes(key);
@@ -310,6 +316,78 @@ const AdminLandingPage = () => {
     { key: "newsletter", label: "Newsletter" },
     { key: "cta", label: "CTA Banner" },
   ];
+
+  /**
+   * Resolve the admin-friendly label for any granular section key.
+   * Granular keys look like `cps:<id>`, `cs:<id>`, `hbg:<id>`, `promo:<idx>`.
+   */
+  const resolveLabel = (key: string): string => {
+    if (key.startsWith("cps:")) {
+      const item = customProductSections.find((s) => s.id === key.slice(4));
+      const name = item?.title || item?.name || "Untitled";
+      return `${name} (Custom Product Section)`;
+    }
+    if (key.startsWith("cs:")) {
+      const item = customSections.find((s) => s.id === key.slice(3));
+      const name = item?.title || item?.name || "Untitled";
+      return `${name} (Custom Section)`;
+    }
+    if (key.startsWith("hbg:")) {
+      const item = heroBoxes.find((g) => g.id === key.slice(4));
+      const name = item?.title || "Untitled";
+      return `${name} (Hero Boxes Group)`;
+    }
+    if (key.startsWith("promo:")) {
+      const i = parseInt(key.slice(6), 10);
+      const item = promos[i];
+      const name = item?.title || `Promo ${i + 1}`;
+      return `${name} (Promo Banner)`;
+    }
+    return blocks.find((b) => b.key === key)?.label ?? key;
+  };
+
+  /**
+   * Build the effective ordered list — expanding legacy group keys into
+   * one row per child item, and ensuring every existing item is present.
+   */
+  const expandedOrder = (() => {
+    const out: string[] = [];
+    const seen = new Set<string>();
+    const push = (k: string) => { if (!seen.has(k)) { seen.add(k); out.push(k); } };
+
+    for (const k of sectionOrder) {
+      if (k === "customProductSections") {
+        customProductSections.forEach((s) => push(`cps:${s.id}`));
+      } else if (k === "customSections") {
+        customSections.forEach((s) => push(`cs:${s.id}`));
+      } else if (k === "heroBoxes") {
+        heroBoxes.forEach((g) => push(`hbg:${g.id}`));
+      } else if (k === "promos") {
+        promos.forEach((_, i) => push(`promo:${i}`));
+      } else {
+        push(k);
+      }
+    }
+    // Append any items not yet in order (newly added)
+    customProductSections.forEach((s) => push(`cps:${s.id}`));
+    customSections.forEach((s) => push(`cs:${s.id}`));
+    heroBoxes.forEach((g) => push(`hbg:${g.id}`));
+    promos.forEach((_, i) => push(`promo:${i}`));
+    return out;
+  })();
+
+  /**
+   * Determine if a granular/group key is "deleted" (hidden).
+   * Legacy `customProductSections` etc. group flag still hides all children.
+   */
+  const isOrderItemHidden = (key: string) => {
+    if (isDeleted(key)) return true;
+    if (key.startsWith("cps:") && isDeleted("customProductSections")) return true;
+    if (key.startsWith("cs:") && isDeleted("customSections")) return true;
+    if (key.startsWith("hbg:") && isDeleted("heroBoxes")) return true;
+    if (key.startsWith("promo:") && isDeleted("promos")) return true;
+    return false;
+  };
 
   return (
     <AdminLayout>
@@ -336,35 +414,63 @@ const AdminLandingPage = () => {
         </Section>
 
         {/* ── Section Ordering ── */}
-        <Section title="Section Order" desc="Drag sections up/down to reorder the landing page layout.">
-          <div className="space-y-1">
-            {sectionOrder.filter(k => !isDeleted(k)).map((key, idx) => {
-              const b = blocks.find(b => b.key === key);
-              const label = b?.label ?? (key === "customProductSections" ? "Custom Product Sections" : key === "customSections" ? "Custom Sections" : key);
-              return (
-                <div key={key} className="flex items-center justify-between p-2 border border-border text-sm">
-                  <div className="flex items-center gap-2">
-                    <GripVertical className="h-4 w-4 text-muted-foreground" />
-                    <span>{label}</span>
-                  </div>
-                  <div className="flex gap-1">
-                    <button onClick={() => moveSection(key, "up")} disabled={idx === 0} className="p-1 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label={`Move ${label} up`}>
-                      <ArrowUp className="h-3.5 w-3.5" />
-                    </button>
-                    <button onClick={() => moveSection(key, "down")} disabled={idx === sectionOrder.filter(k => !isDeleted(k)).length - 1} className="p-1 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label={`Move ${label} down`}>
-                      <ArrowDown className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+        <Section title="Section Order" desc="Reorder every individual block. Custom items appear separately with their parent type in brackets.">
+          {(() => {
+            const visible = expandedOrder.filter((k) => !isOrderItemHidden(k));
+            return (
+              <div className="space-y-1">
+                {visible.map((key, idx) => {
+                  const label = resolveLabel(key);
+                  return (
+                    <div key={key} className="flex items-center justify-between p-2 border border-border text-sm">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
+                        <span className="truncate">{label}</span>
+                      </div>
+                      <div className="flex gap-1 shrink-0">
+                        <button onClick={() => moveSection(key, "up")} disabled={idx === 0} className="p-1 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label={`Move ${label} up`}>
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button onClick={() => moveSection(key, "down")} disabled={idx === visible.length - 1} className="p-1 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label={`Move ${label} down`}>
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </Section>
 
         {/* ── Logo ── */}
         <Section title="Website Logo" desc="Upload your store logo.">
           <ImageUpload label="Logo" value={logoUrl} onChange={setLogoUrl} />
-          <Button onClick={() => save("logo", { url: logoUrl })}><Save className="h-4 w-4 mr-2" />Save Logo</Button>
+          <Button
+            onClick={async () => {
+              // Convert the uploaded logo to a base64 data URI so it paints
+              // instantly on every page (Navbar, Auth, emails) without a
+              // network round-trip.
+              let base64 = "";
+              try {
+                if (logoUrl) {
+                  const res = await fetch(logoUrl);
+                  const blob = await res.blob();
+                  base64 = await new Promise<string>((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result as string);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                  });
+                }
+              } catch (err) {
+                console.warn("Failed to encode logo as base64:", err);
+              }
+              save("logo", { url: logoUrl, base64 });
+            }}
+          >
+            <Save className="h-4 w-4 mr-2" />Save Logo
+          </Button>
         </Section>
 
         <Accordion type="multiple" className="space-y-2">
