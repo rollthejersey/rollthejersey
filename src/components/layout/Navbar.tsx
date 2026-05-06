@@ -37,7 +37,9 @@ const Navbar = () => {
   const wishlistUrl = builtinUrls.wishlist || "/account/wishlist";
   const accountUrl = builtinUrls.account || "/account/profile";
   const cartUrl = builtinUrls.cart || "/cart";
-  const logoUrl = (logoConfig as any)?.url;
+  // Prefer the inlined base64 data URI for instant paint (no network round-trip),
+  // and fall back to the storage URL for older configs that haven't been re-saved yet.
+  const logoUrl = (logoConfig as any)?.base64 || (logoConfig as any)?.url;
 
   const headerTitle = (navHeader as any)?.title || "";
   const headerSubtitle = (navHeader as any)?.subtitle || "";
