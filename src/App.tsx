@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -85,6 +85,9 @@ const App = () => (
               <Route path="/reset-password" element={<ResetPassword />} />
 
               <Route path="/" element={<MainLayout><Index /></MainLayout>} />
+              <Route path="/home" element={<Navigate to="/" replace />} />
+              <Route path="/index" element={<Navigate to="/" replace />} />
+              <Route path="/index.html" element={<Navigate to="/" replace />} />
               <Route path="/category/:slug" element={<MainLayout><Category /></MainLayout>} />
               <Route path="/league/:slug" element={<MainLayout><League /></MainLayout>} />
               <Route path="/shop" element={<MainLayout><Shop /></MainLayout>} />
