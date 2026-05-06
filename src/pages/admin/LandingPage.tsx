@@ -94,7 +94,7 @@ const AdminLandingPage = () => {
   const [customProductSections, setCustomProductSections] = useState<CustomProductSection[]>([]);
   const [heroBoxes, setHeroBoxes] = useState<HeroBoxesGroup[]>([]);
 
-  // Section ordering
+  // Section ordering — supports granular per-item keys like `cps:<id>`, `cs:<id>`, `hbg:<id>`, `promo:<index>`.
   const [sectionOrder, setSectionOrder] = useState<string[]>([
     "hero", "marquee", "leagues", "heroBoxes", "promos",
     "customProductSections", "split", "customSections", "features", "newsletter", "cta",
@@ -310,6 +310,78 @@ const AdminLandingPage = () => {
     { key: "newsletter", label: "Newsletter" },
     { key: "cta", label: "CTA Banner" },
   ];
+
+  /**
+   * Resolve the admin-friendly label for any granular section key.
+   * Granular keys look like `cps:<id>`, `cs:<id>`, `hbg:<id>`, `promo:<idx>`.
+   */
+  const resolveLabel = (key: string): string => {
+    if (key.startsWith("cps:")) {
+      const item = customProductSections.find((s) => s.id === key.slice(4));
+      const name = item?.title || item?.name || "Untitled";
+      return `${name} (Custom Product Section)`;
+    }
+    if (key.startsWith("cs:")) {
+      const item = customSections.find((s) => s.id === key.slice(3));
+      const name = item?.title || item?.name || "Untitled";
+      return `${name} (Custom Section)`;
+    }
+    if (key.startsWith("hbg:")) {
+      const item = heroBoxes.find((g) => g.id === key.slice(4));
+      const name = item?.title || "Untitled";
+      return `${name} (Hero Boxes Group)`;
+    }
+    if (key.startsWith("promo:")) {
+      const i = parseInt(key.slice(6), 10);
+      const item = promos[i];
+      const name = item?.title || `Promo ${i + 1}`;
+      return `${name} (Promo Banner)`;
+    }
+    return blocks.find((b) => b.key === key)?.label ?? key;
+  };
+
+  /**
+   * Build the effective ordered list — expanding legacy group keys into
+   * one row per child item, and ensuring every existing item is present.
+   */
+  const expandedOrder = (() => {
+    const out: string[] = [];
+    const seen = new Set<string>();
+    const push = (k: string) => { if (!seen.has(k)) { seen.add(k); out.push(k); } };
+
+    for (const k of sectionOrder) {
+      if (k === "customProductSections") {
+        customProductSections.forEach((s) => push(`cps:${s.id}`));
+      } else if (k === "customSections") {
+        customSections.forEach((s) => push(`cs:${s.id}`));
+      } else if (k === "heroBoxes") {
+        heroBoxes.forEach((g) => push(`hbg:${g.id}`));
+      } else if (k === "promos") {
+        promos.forEach((_, i) => push(`promo:${i}`));
+      } else {
+        push(k);
+      }
+    }
+    // Append any items not yet in order (newly added)
+    customProductSections.forEach((s) => push(`cps:${s.id}`));
+    customSections.forEach((s) => push(`cs:${s.id}`));
+    heroBoxes.forEach((g) => push(`hbg:${g.id}`));
+    promos.forEach((_, i) => push(`promo:${i}`));
+    return out;
+  })();
+
+  /**
+   * Determine if a granular/group key is "deleted" (hidden).
+   * Legacy `customProductSections` etc. group flag still hides all children.
+   */
+  const isOrderItemHidden = (key: string) => {
+    if (isDeleted(key)) return true;
+    if (key.startsWith("cps:") && isDeleted("customProductSections")) return true;
+    if (key.startsWith("cs:") && isDeleted("customSections")) return true;
+    if (key.startsWith("hbg:") && isDeleted("heroBoxes")) return true;
+    if (key.startsWith("promo:") && isDeleted("promos")) return true;
+    return false;
+  };
 
   return (
     <AdminLayout>
