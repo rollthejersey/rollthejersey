@@ -33,7 +33,7 @@ const Auth = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: logoConfig } = useSiteConfig("logo");
-  const logoUrl = (logoConfig as any)?.url;
+  const logoUrl = (logoConfig as any)?.base64 || (logoConfig as any)?.url;
   const hostname = window.location.hostname;
   const isLovableHost =
     hostname === "localhost" ||
