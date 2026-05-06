@@ -283,16 +283,22 @@ const AdminLandingPage = () => {
     setHeroBoxes(n);
   };
 
-  // Reorder
+  /**
+   * Reorder using the expanded list so individual custom items can be moved
+   * independently. We persist the expanded list back to site_config.
+   */
   const moveSection = (key: string, dir: "up" | "down") => {
-    const arr = [...sectionOrder];
-    const idx = arr.indexOf(key);
+    const visible = expandedOrder.filter((k) => !isOrderItemHidden(k));
+    const idx = visible.indexOf(key);
     if (idx < 0) return;
     const swapIdx = dir === "up" ? idx - 1 : idx + 1;
-    if (swapIdx < 0 || swapIdx >= arr.length) return;
-    [arr[idx], arr[swapIdx]] = [arr[swapIdx], arr[idx]];
-    setSectionOrder(arr);
-    save("landing_section_order", arr);
+    if (swapIdx < 0 || swapIdx >= visible.length) return;
+    [visible[idx], visible[swapIdx]] = [visible[swapIdx], visible[idx]];
+    // Reassemble: hidden items keep their relative position around visible ones
+    const hidden = expandedOrder.filter((k) => isOrderItemHidden(k));
+    const next = [...visible, ...hidden];
+    setSectionOrder(next);
+    save("landing_section_order", next);
   };
 
   const isDeleted = (key: string) => deleted.includes(key);
