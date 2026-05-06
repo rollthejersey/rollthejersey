@@ -446,7 +446,31 @@ const AdminLandingPage = () => {
         {/* ── Logo ── */}
         <Section title="Website Logo" desc="Upload your store logo.">
           <ImageUpload label="Logo" value={logoUrl} onChange={setLogoUrl} />
-          <Button onClick={() => save("logo", { url: logoUrl })}><Save className="h-4 w-4 mr-2" />Save Logo</Button>
+          <Button
+            onClick={async () => {
+              // Convert the uploaded logo to a base64 data URI so it paints
+              // instantly on every page (Navbar, Auth, emails) without a
+              // network round-trip.
+              let base64 = "";
+              try {
+                if (logoUrl) {
+                  const res = await fetch(logoUrl);
+                  const blob = await res.blob();
+                  base64 = await new Promise<string>((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result as string);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                  });
+                }
+              } catch (err) {
+                console.warn("Failed to encode logo as base64:", err);
+              }
+              save("logo", { url: logoUrl, base64 });
+            }}
+          >
+            <Save className="h-4 w-4 mr-2" />Save Logo
+          </Button>
         </Section>
 
         <Accordion type="multiple" className="space-y-2">
