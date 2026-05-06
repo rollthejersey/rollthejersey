@@ -117,8 +117,8 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
       </aside>
 
-      {/* Desktop sidebar */}
-      <aside className={`${collapsed ? "w-16" : "w-60"} border-r border-border bg-secondary/30 hidden md:flex md:flex-col transition-all duration-300 ease-in-out overflow-hidden`}>
+      {/* Desktop sidebar — sticky so it stays visible while admin tables scroll */}
+      <aside className={`${collapsed ? "w-16" : "w-60"} border-r border-border bg-secondary/30 hidden md:flex md:flex-col transition-all duration-300 ease-in-out overflow-hidden sticky top-0 self-start h-screen`}>
          <div className={`p-3 flex items-center ${collapsed ? "justify-center" : "justify-between px-6"} transition-all duration-300 ease-in-out`}>
            <p className={`font-medium uppercase tracking-[0.2em] text-muted-foreground text-base whitespace-nowrap transition-all duration-300 ease-in-out overflow-hidden ${collapsed ? "w-0 opacity-0" : "w-auto opacity-100"}`}>Store Admin</p>
            <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} className="h-7 w-7 shrink-0 transition-transform duration-200 hover:scale-105">
@@ -165,14 +165,33 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
       </aside>
 
-      <div className="flex-1">
-        {/* Mobile header with hamburger */}
-         <div className="md:hidden flex items-center gap-3 p-4 border-b border-border">
-           <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)} className="h-8 w-8">
-             <Menu className="h-5 w-5" />
-           </Button>
-           <p className="font-medium uppercase tracking-[0.2em] text-muted-foreground text-sm">Admin</p>
-         </div>
+      <div className="flex-1 min-w-0">
+        {/* Mobile header — sticky horizontal scroll nav showing ~3 items at a time */}
+        <div className="md:hidden sticky top-0 z-30 bg-background border-b border-border">
+          <div className="flex items-center gap-2 px-2 py-2">
+            <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)} className="h-8 w-8 shrink-0" aria-label="Open full admin menu">
+              <Menu className="h-5 w-5" />
+            </Button>
+            <div className="flex-1 overflow-x-auto scrollbar-hide snap-x snap-mandatory">
+              <div className="flex gap-1.5 pr-2">
+                {adminLinks.map((link) => {
+                  const active = pathname === link.to;
+                  const Icon = link.icon;
+                  return (
+                    <Link
+                      key={link.to}
+                      to={link.to}
+                      className={`shrink-0 basis-1/3 snap-start min-w-0 flex flex-col items-center justify-center gap-1 px-2 py-1.5 rounded-md text-[10px] uppercase tracking-wider transition-colors ${active ? "bg-primary text-primary-foreground" : "bg-secondary/40 hover:bg-secondary"}`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate max-w-full">{link.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
         <div className="p-4 sm:p-6 md:p-8">{children}</div>
       </div>
     </div>
