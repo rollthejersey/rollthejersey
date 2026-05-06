@@ -1,194 +1,52 @@
+# Plan
 
+Five distinct improvements. Confirm before I implement.
 
-# Roll The Jersey — Full Build Plan
+## 1. Section Order — individual entries with parent label
 
-## Overview
+Currently "Section Order" lists each top-level block once (Custom Product Sections, Custom Sections, Promo Banners, Hero Boxes). User wants every individual sub-item listed separately with its parent in brackets, so each can be reordered independently.
 
-Build the complete "Roll The Jersey" e-commerce storefront with Supabase backend, authentication, and all customer-facing + admin pages in one pass. Monochrome design system, DM Sans typography, BDT pricing.
+- In `src/pages/admin/LandingPage.tsx`, expand the `sectionOrder` source so:
+  - Each entry in `landing_custom_product_sections` becomes its own row: `"<Title> (Custom Product Section)"`.
+  - Each entry in `landing_custom_sections` becomes `"<Title> (Custom Section)"`.
+  - Each `landing_promos` slot → `"<Slot Name> (Promo Banner)"`.
+  - Each `landing_hero_boxes` entry → `"<Box Title> (Hero Box)"`.
+- Persist new shape in `site_config.landing_section_order` as an array of stable IDs (e.g. `custom_product:<id>`, `hero_box:<id>`).
+- Update `src/pages/Index.tsx` renderer to honor the granular order, rendering each individual section in the configured slot instead of grouped blocks.
+- Backwards compat: when old grouped IDs exist, auto-migrate on first load.
 
----
+## 2. Sticky admin sidebar while scrolling tables
 
-## Phase 1: Foundation
+In `src/components/layout/AdminLayout.tsx`, make the desktop sidebar `sticky top-0 h-screen overflow-y-auto` so it stays visible when scrolling long tables (Products, Customers, etc).
 
-### 1A. Design System Setup
-- **`index.css`**: Replace all CSS variables with the monochrome HSL palette (light + dark mode). Add DM Sans import. Set base font-weight 300, responsive font sizes via media queries.
-- **`tailwind.config.ts`**: Add custom font-family `dm-sans`. Add animation keyframes for fade-in, slide-in-right, slide-in-left.
-- **`index.html`**: Add Google Fonts preconnect + DM Sans link.
-- **`button.tsx`**: Override primary variant to `rounded-none`, uppercase, `tracking-widest`, add arrow icon support.
+## 3. Mobile admin nav: show 3, horizontal scroll for the rest
 
-### 1B. Database Schema (Single Migration)
-Create all tables in one migration:
+On mobile (admin), replace the full-width vertical menu with a horizontal scroll bar showing 3 visible icons + label at a time, swipe sideways for the rest. Implemented in `AdminLayout.tsx` mobile branch with `overflow-x-auto snap-x` and `basis-1/3 snap-start` items.
 
-```text
-Tables:
-├── profiles (id, user_id FK auth.users, full_name, phone, avatar_url, created_at)
-├── addresses (id, user_id, label, line1, line2, city, postal_code, country, is_default)
-├── categories (id, name, slug, description, image_url, parent_id self-ref)
-├── products (id, name, slug, description, category_id FK, brand, price, compare_price, stock, is_active, images jsonb[], created_at)
-├── product_variants (id, product_id FK, name, sku, price, stock, options jsonb)
-├── wishlists (id, user_id FK, product_id FK, unique(user_id, product_id))
-├── orders (id, user_id FK, status enum, total, shipping_address jsonb, created_at)
-├── order_items (id, order_id FK, product_id FK, variant_id FK nullable, quantity, unit_price)
-├── cart_items (id, user_id FK, product_id FK, variant_id FK nullable, quantity)
-└── user_roles (id, user_id FK, role enum('admin','moderator','user'))
-```
+## 4. Fingerprint (WebAuthn) login for admin & customers
 
-RLS policies on all tables. Security definer `has_role()` function for admin checks. Trigger to auto-create profile on signup.
+Use the WebAuthn browser API (Touch ID / Android fingerprint / Windows Hello) — no native app needed.
 
-### 1C. Seed Data
-Insert sample categories (Football, Cricket, Basketball, Retro) and ~12 sample products with placeholder images and BDT prices.
+- DB migration: new table `user_passkeys` { user_id, credential_id, public_key, counter, transports, device_label, created_at } with RLS so users only manage their own.
+- New edge functions: `webauthn-register-options`, `webauthn-register-verify`, `webauthn-login-options`, `webauthn-login-verify` (using `@simplewebauthn/server`).
+- Customer dashboard: new tab in `src/pages/account/` → "Security / Passkeys" where user can register fingerprint and see registered devices.
+- Login pages (`Auth.tsx` and `AdminLogin.tsx`): add "Sign in with fingerprint" button that calls `navigator.credentials.get()` and exchanges the assertion with the verify edge function, which then issues a Supabase session via `signInWithIdToken` / magic admin sign-in flow.
+- Admins use the same passkey flow — if the signed-in user has the admin role, AdminRoute lets them in.
 
----
+Note: Supabase Auth doesn't natively issue sessions from WebAuthn assertions. I'll implement it by having the verify function call the Supabase Admin API to create a one-time magic link / `generateLink`, then complete sign-in client side. This is the standard pattern.
 
-## Phase 2: Auth & Layout
+## 5. Logo upload → auto base64 everywhere
 
-### 2A. Auth Pages
-- **`/auth`** — Login/signup form (email + password). Minimal design, centered card.
-- **`/reset-password`** — Password reset page for recovery flow.
-- **`AuthProvider`** context wrapping the app with session state, `onAuthStateChange` listener.
-- **`ProtectedRoute`** component for guarded routes.
+- In `src/pages/admin/SettingsAdmin.tsx` (or wherever logo upload lives), after upload:
+  1. Read the uploaded image, convert to base64 data URI.
+  2. Save both `logo_url` (CDN URL, for SEO/OG) and `logo_base64` (data URI, for instant render) into `site_config`.
+- Update every consumer (`Navbar`, `Footer`, `MobileMenu`, `AdminLayout`, email function, favicon link if applicable) to prefer `logo_base64` for instant paint, falling back to `logo_url`.
+- The `send-email` function already uses CID-embedded base64 — switch it to read `logo_base64` from `site_config` so admin updates propagate to emails too.
 
-### 2B. Shared Layout Components
-- **`Navbar`** — Sticky top, white bg, z-50. Desktop: Logo left, category links center, Search/Account/Wishlist(heart)/Cart icons right. Mobile: hamburger left, logo center, cart right.
-- **`MobileMenu`** — Slide-in drawer from left (Sheet component).
-- **`CartDrawer`** — Slide-in from right showing cart items, subtotal, checkout CTA.
-- **`AnnouncementBar`** — Black full-width bar above nav for status messages.
-- **`Footer`** — Multi-column links, brand info, copyright.
-- **`MainLayout`** — Wraps all storefront pages with Navbar + Footer.
+## Technical notes
 
----
+- WebAuthn requires HTTPS — works on the published domain, not on `localhost` IPs.
+- I'll add `@simplewebauthn/browser` and `@simplewebauthn/server` deps.
+- Section order migration runs once client-side on first admin visit; no destructive DB change.
 
-## Phase 3: Customer Pages
-
-### 3A. Home Page (`/`)
-- Hero section: Full-width image with overlay text + CTA button
-- Product carousel: Horizontal scroll of featured products
-- 50/50 split section: Image left, editorial text right
-- 1/3-2/3 editorial block
-- Full-width CTA banner
-
-### 3B. Category Page (`/category/:slug`)
-- Breadcrumbs + category header
-- Filter/sort bar (by price, newest)
-- Product grid: 2 cols mobile, 3 tablet, 4 desktop
-- Product cards: image, brand (muted xs), name, price + compare-at-price, hover scale
-
-### 3C. Product Detail Page (`/product/:slug`)
-- Image gallery left (main + thumbnails)
-- Info panel right: name, brand, price, variant selector, quantity, "Add to Bag" CTA, description accordion
-- Data fetched from Supabase `products` table
-
-### 3D. Cart Page (`/cart`)
-- Line items with quantity controls, remove button
-- Order summary sidebar
-- "Proceed to Checkout" requires auth (redirect to `/auth` if not logged in)
-
-### 3E. Checkout Page (`/checkout`) — Protected
-- Single-column layout
-- Address selection (from saved addresses or add new)
-- Order summary
-- Place Order button → creates order in Supabase
-
-### 3F. Account Pages (`/account/*`) — Protected
-- Sidebar nav layout: Orders, Wishlist, Addresses, Profile
-- **Orders**: List of past orders with status
-- **Wishlist**: Grid of wishlisted products
-- **Addresses**: CRUD for saved addresses
-- **Profile**: Edit name, phone, avatar
-
----
-
-## Phase 4: Admin
-
-### 4A. Admin Layout (`/admin/*`) — Protected + role check
-- Sidebar layout using SidebarProvider
-- Only accessible to users with `admin` role in `user_roles` table
-
-### 4B. Admin Pages
-- **Dashboard**: Order count, revenue summary, recent orders
-- **Products**: Data table with add/edit/delete (dialog forms)
-- **Orders**: Data table with status management
-- **Categories**: CRUD for categories
-- **Users**: View users list
-
----
-
-## Phase 5: Hooks & State
-
-- **`useAuth`** — Auth context hook
-- **`useCart`** — Cart operations (add, remove, update quantity) via Supabase `cart_items`
-- **`useWishlist`** — Toggle wishlist via Supabase
-- **`useProducts`** — Fetch products with filters via React Query
-- **`useOrders`** — Fetch/create orders
-
----
-
-## Files Created/Modified (~40 files)
-
-```text
-Modified:
-  index.html, src/index.css, tailwind.config.ts, src/App.tsx,
-  src/components/ui/button.tsx
-
-New — Layout:
-  src/components/layout/Navbar.tsx
-  src/components/layout/MobileMenu.tsx
-  src/components/layout/CartDrawer.tsx
-  src/components/layout/AnnouncementBar.tsx
-  src/components/layout/Footer.tsx
-  src/components/layout/MainLayout.tsx
-  src/components/layout/AdminLayout.tsx
-
-New — Auth:
-  src/contexts/AuthContext.tsx
-  src/components/auth/ProtectedRoute.tsx
-  src/pages/Auth.tsx
-  src/pages/ResetPassword.tsx
-
-New — Pages:
-  src/pages/Index.tsx (replace)
-  src/pages/Category.tsx
-  src/pages/ProductDetail.tsx
-  src/pages/Cart.tsx
-  src/pages/Checkout.tsx
-  src/pages/account/Orders.tsx
-  src/pages/account/Wishlist.tsx
-  src/pages/account/Addresses.tsx
-  src/pages/account/Profile.tsx
-  src/pages/admin/Dashboard.tsx
-  src/pages/admin/Products.tsx
-  src/pages/admin/Orders.tsx
-  src/pages/admin/Categories.tsx
-  src/pages/admin/Users.tsx
-
-New — Components:
-  src/components/ProductCard.tsx
-  src/components/ProductGrid.tsx
-  src/components/HeroSection.tsx
-  src/components/ProductCarousel.tsx
-
-New — Hooks:
-  src/hooks/useAuth.ts
-  src/hooks/useCart.ts
-  src/hooks/useWishlist.ts
-  src/hooks/useProducts.ts
-  src/hooks/useOrders.ts
-
-New — Data:
-  src/data/mockImages.ts (placeholder image URLs)
-
-Migration:
-  1 SQL migration with all tables, RLS, triggers, enums, seed data
-```
-
----
-
-## Technical Notes
-
-- All prices displayed in BDT (৳ symbol)
-- No guest checkout — cart/checkout routes protected
-- Admin access gated by `has_role(auth.uid(), 'admin')` security definer function
-- Product images use placeholder URLs (Unsplash jersey images) until storage is set up
-- Transitions: 0.2s cubic-bezier(0.4, 0, 0.2, 1) on interactive elements
-- No gradients, no rounded CTA buttons, no serif fonts
-
+Reply "go" and I'll start with the migration for `user_passkeys` and the section-order refactor in parallel.
