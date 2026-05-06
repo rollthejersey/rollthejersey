@@ -414,29 +414,33 @@ const AdminLandingPage = () => {
         </Section>
 
         {/* ── Section Ordering ── */}
-        <Section title="Section Order" desc="Drag sections up/down to reorder the landing page layout.">
-          <div className="space-y-1">
-            {sectionOrder.filter(k => !isDeleted(k)).map((key, idx) => {
-              const b = blocks.find(b => b.key === key);
-              const label = b?.label ?? (key === "customProductSections" ? "Custom Product Sections" : key === "customSections" ? "Custom Sections" : key);
-              return (
-                <div key={key} className="flex items-center justify-between p-2 border border-border text-sm">
-                  <div className="flex items-center gap-2">
-                    <GripVertical className="h-4 w-4 text-muted-foreground" />
-                    <span>{label}</span>
-                  </div>
-                  <div className="flex gap-1">
-                    <button onClick={() => moveSection(key, "up")} disabled={idx === 0} className="p-1 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label={`Move ${label} up`}>
-                      <ArrowUp className="h-3.5 w-3.5" />
-                    </button>
-                    <button onClick={() => moveSection(key, "down")} disabled={idx === sectionOrder.filter(k => !isDeleted(k)).length - 1} className="p-1 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label={`Move ${label} down`}>
-                      <ArrowDown className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+        <Section title="Section Order" desc="Reorder every individual block. Custom items appear separately with their parent type in brackets.">
+          {(() => {
+            const visible = expandedOrder.filter((k) => !isOrderItemHidden(k));
+            return (
+              <div className="space-y-1">
+                {visible.map((key, idx) => {
+                  const label = resolveLabel(key);
+                  return (
+                    <div key={key} className="flex items-center justify-between p-2 border border-border text-sm">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
+                        <span className="truncate">{label}</span>
+                      </div>
+                      <div className="flex gap-1 shrink-0">
+                        <button onClick={() => moveSection(key, "up")} disabled={idx === 0} className="p-1 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label={`Move ${label} up`}>
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button onClick={() => moveSection(key, "down")} disabled={idx === visible.length - 1} className="p-1 hover:bg-secondary/50 transition-colors disabled:opacity-30" aria-label={`Move ${label} down`}>
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </Section>
 
         {/* ── Logo ── */}
