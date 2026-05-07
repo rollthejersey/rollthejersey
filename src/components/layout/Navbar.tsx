@@ -182,7 +182,17 @@ const Navbar = () => {
         </div>
       </nav>
 
-      <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} categories={categories} />
+      <MobileMenu
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        categories={categories}
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenCart={() => setCartOpen(true)}
+        customButtons={customButtons}
+        builtinEnabled={builtinEnabled}
+        builtinUrls={builtinUrls}
+        cartCount={cartCount}
+      />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
       <SearchPopup open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
