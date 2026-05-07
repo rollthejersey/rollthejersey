@@ -12,7 +12,7 @@ const PageLoadingOverlay = () => {
 
   useEffect(() => {
     const elapsed = Date.now() - mountedAt;
-    const remaining = Math.max(0, 1000 - elapsed);
+    const remaining = Math.max(0, 500 - elapsed);
     const t = setTimeout(() => setCanHide(true), remaining);
     return () => clearTimeout(t);
   }, [mountedAt]);
