@@ -18,15 +18,19 @@ Deno.serve(async (req) => {
     const TELEGRAM_BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN");
     if (!TELEGRAM_BOT_TOKEN) throw new Error("TELEGRAM_BOT_TOKEN not configured");
 
-    // Optional shared secret to verify Telegram is the caller
+    // MANDATORY shared secret — without it, anyone could POST fake callback
+    // payloads to confirm/cancel orders. If the env var is missing we refuse
+    // to process the request rather than silently accepting it.
     const expectedSecret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET");
-    if (expectedSecret) {
-      const got = req.headers.get("x-telegram-bot-api-secret-token");
-      if (got !== expectedSecret) {
-        return new Response(JSON.stringify({ error: "Forbidden" }), {
-          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
+    if (!expectedSecret) {
+      return new Response(JSON.stringify({ error: "TELEGRAM_WEBHOOK_SECRET not configured" }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (req.headers.get("x-telegram-bot-api-secret-token") !== expectedSecret) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const supabase = createClient(
@@ -143,6 +147,7 @@ Deno.serve(async (req) => {
       if (customerEmail) {
         try {
           await supabase.functions.invoke("send-email", {
+            headers: { "x-internal-secret": Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")! },
             body: {
               template: "order-status",
               to: customerEmail,
@@ -259,6 +264,7 @@ Deno.serve(async (req) => {
       if (customerEmail) {
         try {
           await supabase.functions.invoke("send-email", {
+            headers: { "x-internal-secret": Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")! },
             body: {
               template: "order-status",
               to: customerEmail,

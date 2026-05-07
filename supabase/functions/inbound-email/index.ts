@@ -23,7 +23,45 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const payload = await req.json();
+    // Optional but strongly recommended: verify the Resend/Svix webhook
+    // signature so random callers can't inject fake email rows. If the secret
+    // is configured, signature is mandatory; if not, we still accept but log.
+    const svixSecret = Deno.env.get("RESEND_WEBHOOK_SECRET") || Deno.env.get("SVIX_WEBHOOK_SECRET");
+    const rawBody = await req.text();
+    if (svixSecret) {
+      const svixId = req.headers.get("svix-id");
+      const svixTs = req.headers.get("svix-timestamp");
+      const svixSig = req.headers.get("svix-signature");
+      if (!svixId || !svixTs || !svixSig) {
+        return new Response(JSON.stringify({ error: "Missing signature" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      try {
+        const secretBytes = svixSecret.startsWith("whsec_")
+          ? Uint8Array.from(atob(svixSecret.slice(6)), (c) => c.charCodeAt(0))
+          : new TextEncoder().encode(svixSecret);
+        const key = await crypto.subtle.importKey(
+          "raw", secretBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+        );
+        const toSign = new TextEncoder().encode(`${svixId}.${svixTs}.${rawBody}`);
+        const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, toSign));
+        const expected = btoa(String.fromCharCode(...sig));
+        const provided = svixSig.split(" ").map((s) => s.split(",")[1]).filter(Boolean);
+        const ok = provided.some((p) => p === expected);
+        if (!ok) {
+          return new Response(JSON.stringify({ error: "Invalid signature" }), {
+            status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      } catch (e) {
+        console.error("svix verify failed", e);
+        return new Response(JSON.stringify({ error: "Signature verification failed" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+    const payload = JSON.parse(rawBody);
     // Resend inbound shape: { type: "email.inbound", data: { from, to, subject, text, html, headers, message_id, in_reply_to, ... } }
     const data = payload?.data || payload;
 

@@ -597,6 +597,37 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
+    // ===== AUTH GATE =====
+    // send-email must NOT be a public open relay. Accept the request only when:
+    //  (a) the caller is a signed-in Supabase user (admin/customer in app), OR
+    //  (b) another edge function called us with the internal shared secret
+    //      (we reuse SUPABASE_SERVICE_ROLE_KEY which is never exposed to the
+    //      browser; see request-password-reset / telegram-webhook).
+    const internalSecret = req.headers.get("x-internal-secret");
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const isInternal = internalSecret && internalSecret === serviceRoleKey;
+
+    if (!isInternal) {
+      const authHeader = req.headers.get("Authorization");
+      if (!authHeader?.startsWith("Bearer ")) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const anon = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_ANON_KEY")!,
+        { global: { headers: { Authorization: authHeader } } },
+      );
+      const token = authHeader.replace("Bearer ", "");
+      const { data: claims, error: claimsErr } = await anon.auth.getClaims(token);
+      if (claimsErr || !claims?.claims?.sub) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     const body = await req.json();
     const { template, to, data, fromName, fromEmail, subject: customSubject, preview, replyToMessageId } = body;
 
@@ -683,7 +714,14 @@ Deno.serve(async (req) => {
       case "reply": {
         // Plain admin reply — wrap the message in the standard layout
         const message: string = data?.message || "";
-        const safeHtml = message
+        // Sanitize: strip ALL HTML tags before re-wrapping. Prevents HTML
+        // injection in admin reply emails (script/style/img/etc).
+        const stripped = message
+          .replace(/<\/?[^>]+>/g, "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+        const safeHtml = stripped
           .split(/\n{2,}/)
           .map((p: string) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:${COLOR_INK};">${p.replace(/\n/g, "<br>")}</p>`)
           .join("");

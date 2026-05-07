@@ -39,6 +39,14 @@ Deno.serve(async (req) => {
     if (!TELEGRAM_BOT_TOKEN) throw new Error("TELEGRAM_BOT_TOKEN not configured");
 
     const supabase = createClient(supabaseUrl, supabaseKey);
+    const callerId = claimsData.user.id;
+    const { data: roleRow } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", callerId)
+      .eq("role", "admin")
+      .maybeSingle();
+    const isAdmin = !!roleRow;
 
     const body = await req.json();
     const { order_id } = body;
@@ -56,6 +64,15 @@ Deno.serve(async (req) => {
       .eq("id", order_id)
       .single();
     if (oErr || !order) throw new Error(oErr?.message || "Order not found");
+
+    // Authorize: caller must own the order OR be an admin. Without this
+    // check, any signed-in user could spam admin Telegram for any order id.
+    if (!isAdmin && order.user_id !== callerId) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Fetch user profile
     const { data: profile } = await supabase
