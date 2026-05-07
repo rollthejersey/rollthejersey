@@ -20,6 +20,12 @@ const PageLoadingOverlay = () => {
   // canHide is referenced so React keeps the component alive for the full 1s
   void canHide;
 
+  // Skip the Lottie overlay inside the admin dashboard so navigation between
+  // admin tabs feels instantaneous.
+  if (typeof window !== "undefined" && window.location.pathname.startsWith("/admin")) {
+    return null;
+  }
+
   return (
     <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-background/40 backdrop-blur-md pointer-events-none animate-in fade-in duration-150">
       <div className="h-32 w-32">
