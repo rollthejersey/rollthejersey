@@ -30,6 +30,7 @@ const FAQPage = lazy(() => import("./pages/FAQ"));
 const Contact = lazy(() => import("./pages/Contact"));
 const BlogIndex = lazy(() => import("./pages/BlogIndex"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
+const Sports = lazy(() => import("./pages/Sports"));
 
 const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
 const AdminProducts = lazy(() => import("./pages/admin/Products"));
@@ -59,6 +60,7 @@ const AdminEmailsInbox = lazy(() => import("./pages/admin/EmailsInbox"));
 const AdminContactPage = lazy(() => import("./pages/admin/ContactPageAdmin"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminInfo = lazy(() => import("./pages/admin/AdminInfo"));
+const AdminSports = lazy(() => import("./pages/admin/SportsAdmin"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -101,6 +103,7 @@ const App = () => (
               <Route path="/pages/contact" element={<Contact />} />
               <Route path="/blog" element={<MainLayout><BlogIndex /></MainLayout>} />
               <Route path="/blog/:slug" element={<MainLayout><BlogPost /></MainLayout>} />
+              <Route path="/sports" element={<MainLayout><Sports /></MainLayout>} />
 
               <Route path="/account/profile" element={<MainLayout><ProtectedRoute><Profile /></ProtectedRoute></MainLayout>} />
               <Route path="/account/orders" element={<MainLayout><ProtectedRoute><Orders /></ProtectedRoute></MainLayout>} />
@@ -136,6 +139,7 @@ const App = () => (
               <Route path="/rtj-admin/faqs" element={<AdminRoute><AdminFAQ /></AdminRoute>} />
               <Route path="/rtj-admin/emails" element={<AdminRoute><AdminEmailsInbox /></AdminRoute>} />
               <Route path="/rtj-admin/emails/contact-page" element={<AdminRoute><AdminContactPage /></AdminRoute>} />
+              <Route path="/rtj-admin/sports" element={<AdminRoute><AdminSports /></AdminRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

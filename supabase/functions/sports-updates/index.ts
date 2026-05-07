@@ -1,0 +1,106 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+};
+
+type SportRow = {
+  slug: string;
+  api_provider: string;
+  api_host: string;
+  default_endpoint: string;
+  default_params: Record<string, string>;
+  enabled: boolean;
+};
+
+// Tiny in-memory cache to soften rate limits
+const cache = new Map<string, { ts: number; data: unknown }>();
+const TTL_MS = 60_000;
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  try {
+    const url = new URL(req.url);
+    const sportSlug = url.searchParams.get("sport") ?? "";
+    const endpointOverride = url.searchParams.get("endpoint");
+    const extraParams: Record<string, string> = {};
+    url.searchParams.forEach((v, k) => {
+      if (k !== "sport" && k !== "endpoint") extraParams[k] = v;
+    });
+
+    if (!sportSlug) {
+      return new Response(JSON.stringify({ error: "sport required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+
+    const { data: sport, error: sportErr } = await supabase
+      .from("sports")
+      .select("slug, api_provider, api_host, default_endpoint, default_params, enabled")
+      .eq("slug", sportSlug)
+      .maybeSingle();
+
+    if (sportErr || !sport || !(sport as SportRow).enabled) {
+      return new Response(JSON.stringify({ error: "sport not available" }), {
+        status: 404,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const s = sport as SportRow;
+
+    const { data: keyRow } = await supabase
+      .from("sports_api_keys")
+      .select("api_key")
+      .eq("provider", s.api_provider)
+      .maybeSingle();
+
+    if (!keyRow?.api_key) {
+      return new Response(JSON.stringify({ error: "API key not configured" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const endpoint = (endpointOverride || s.default_endpoint || "").replace(/^\/+/, "");
+    const params = { ...(s.default_params || {}), ...extraParams };
+    const qs = new URLSearchParams(params).toString();
+    const target = `https://${s.api_host}/${endpoint}${qs ? `?${qs}` : ""}`;
+
+    const cacheKey = `${s.api_provider}:${target}`;
+    const cached = cache.get(cacheKey);
+    if (cached && Date.now() - cached.ts < TTL_MS) {
+      return new Response(JSON.stringify(cached.data), {
+        headers: { ...corsHeaders, "Content-Type": "application/json", "x-cache": "hit" },
+      });
+    }
+
+    const apiRes = await fetch(target, {
+      headers: {
+        "x-apisports-key": keyRow.api_key,
+        "x-rapidapi-key": keyRow.api_key,
+        "x-rapidapi-host": s.api_host,
+      },
+    });
+    const json = await apiRes.json();
+    cache.set(cacheKey, { ts: Date.now(), data: json });
+
+    return new Response(JSON.stringify(json), {
+      status: apiRes.status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: (e as Error).message }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});

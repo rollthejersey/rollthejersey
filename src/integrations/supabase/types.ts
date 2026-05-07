@@ -994,6 +994,81 @@ export type Database = {
         }
         Relationships: []
       }
+      sports: {
+        Row: {
+          api_host: string
+          api_provider: string
+          created_at: string
+          default_endpoint: string
+          default_params: Json
+          enabled: boolean
+          icon: string | null
+          id: string
+          label: string
+          name: string
+          slug: string
+          sort_order: number
+          updated_at: string
+          widget_enabled: boolean
+        }
+        Insert: {
+          api_host: string
+          api_provider: string
+          created_at?: string
+          default_endpoint?: string
+          default_params?: Json
+          enabled?: boolean
+          icon?: string | null
+          id?: string
+          label: string
+          name: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+          widget_enabled?: boolean
+        }
+        Update: {
+          api_host?: string
+          api_provider?: string
+          created_at?: string
+          default_endpoint?: string
+          default_params?: Json
+          enabled?: boolean
+          icon?: string | null
+          id?: string
+          label?: string
+          name?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+          widget_enabled?: boolean
+        }
+        Relationships: []
+      }
+      sports_api_keys: {
+        Row: {
+          api_key: string
+          created_at: string
+          id: string
+          provider: string
+          updated_at: string
+        }
+        Insert: {
+          api_key: string
+          created_at?: string
+          id?: string
+          provider: string
+          updated_at?: string
+        }
+        Update: {
+          api_key?: string
+          created_at?: string
+          id?: string
+          provider?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       static_pages: {
         Row: {
           content: string | null

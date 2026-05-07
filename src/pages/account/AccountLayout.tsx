@@ -27,12 +27,12 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
     <div className="animate-fade-in">
       {/* Centered horizontal nav bar */}
       <nav className="border-b border-border bg-background">
-        <div className="container mx-auto px-4 grid grid-cols-3 gap-x-2 gap-y-0 md:flex md:items-center md:justify-center md:gap-6 md:overflow-x-auto">
+        <div className="container mx-auto px-2 md:px-4 flex md:justify-center items-stretch overflow-x-auto snap-x snap-mandatory scrollbar-hide md:gap-6 md:overflow-x-visible">
           {links.map((link) => (
             <Link
               key={link.to}
               to={link.to}
-              className={`whitespace-nowrap text-sm py-3 border-b-2 transition-colors text-center ${
+              className={`shrink-0 basis-1/3 snap-start md:basis-auto whitespace-nowrap text-sm py-3 border-b-2 transition-colors text-center ${
                 pathname === link.to
                   ? "border-foreground font-medium"
                   : "border-transparent font-normal text-muted-foreground hover:text-foreground"
@@ -44,14 +44,14 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
           {isAdmin && (
             <Link
               to="/rtj-admin"
-              className="whitespace-nowrap text-sm py-3 border-b-2 border-transparent font-medium text-primary hover:text-primary/80 text-center"
+              className="shrink-0 basis-1/3 md:basis-auto snap-start whitespace-nowrap text-sm py-3 border-b-2 border-transparent font-medium text-primary hover:text-primary/80 text-center"
             >
               ADMIN DASHBOARD
             </Link>
           )}
           <button
             onClick={signOut}
-            className="whitespace-nowrap text-sm py-3 border-b-2 border-transparent text-destructive hover:text-destructive/80 font-normal text-center"
+            className="shrink-0 basis-1/3 md:basis-auto snap-start whitespace-nowrap text-sm py-3 border-b-2 border-transparent text-destructive hover:text-destructive/80 font-normal text-center"
           >
             SIGN OUT
           </button>

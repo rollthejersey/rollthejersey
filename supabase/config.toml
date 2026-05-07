@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.notify-order]
 verify_jwt = false
+
+[functions.sports-updates]
+verify_jwt = false
