@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
 import { useFixtures, type Fixture } from "@/hooks/useFixtures";
 
-const useCountdown = (target: string) => {
+const useCountdown = (target: string | null) => {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
+  if (!target) return { days: 0, hours: 0, minutes: 0, seconds: 0, ended: false, none: true };
   const diff = Math.max(0, new Date(target).getTime() - now);
   const days = Math.floor(diff / 86_400_000);
   const hours = Math.floor((diff % 86_400_000) / 3_600_000);
   const minutes = Math.floor((diff % 3_600_000) / 60_000);
   const seconds = Math.floor((diff % 60_000) / 1000);
-  return { days, hours, minutes, seconds, ended: diff === 0 };
+  return { days, hours, minutes, seconds, ended: diff === 0, none: false };
 };
 
 const Unit = ({ value, label, large }: { value: number; label: string; large?: boolean }) => (
@@ -59,16 +60,19 @@ const FeaturedCountdown = ({ f }: { f: Fixture }) => {
         </div>
       )}
 
-      <div className="grid grid-cols-4 gap-3 md:gap-8 max-w-2xl mx-auto mt-8">
-        <Unit value={c.days} label="Days" large />
-        <Unit value={c.hours} label="Hours" large />
-        <Unit value={c.minutes} label="Minutes" large />
-        <Unit value={c.seconds} label="Seconds" large />
-      </div>
-
-      <div className="text-[10px] uppercase tracking-widest text-muted-foreground mt-6">
-        {new Date(f.starts_at).toLocaleString()}
-      </div>
+      {!c.none && (
+        <>
+          <div className="grid grid-cols-4 gap-3 md:gap-8 max-w-2xl mx-auto mt-8">
+            <Unit value={c.days} label="Days" large />
+            <Unit value={c.hours} label="Hours" large />
+            <Unit value={c.minutes} label="Minutes" large />
+            <Unit value={c.seconds} label="Seconds" large />
+          </div>
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground mt-6">
+            {f.starts_at && new Date(f.starts_at).toLocaleString()}
+          </div>
+        </>
+      )}
     </div>
   );
 };
@@ -91,15 +95,17 @@ const Row = ({ f }: { f: Fixture }) => {
       <div className="hidden md:block text-[10px] uppercase tracking-widest text-muted-foreground">
         {f.league_name}
       </div>
-      <div className="flex items-center gap-2 shrink-0">
-        <Unit value={c.days} label="D" />
-        <span className="text-muted-foreground">:</span>
-        <Unit value={c.hours} label="H" />
-        <span className="text-muted-foreground">:</span>
-        <Unit value={c.minutes} label="M" />
-        <span className="text-muted-foreground">:</span>
-        <Unit value={c.seconds} label="S" />
-      </div>
+      {!c.none && (
+        <div className="flex items-center gap-2 shrink-0">
+          <Unit value={c.days} label="D" />
+          <span className="text-muted-foreground">:</span>
+          <Unit value={c.hours} label="H" />
+          <span className="text-muted-foreground">:</span>
+          <Unit value={c.minutes} label="M" />
+          <span className="text-muted-foreground">:</span>
+          <Unit value={c.seconds} label="S" />
+        </div>
+      )}
     </div>
   );
 };
