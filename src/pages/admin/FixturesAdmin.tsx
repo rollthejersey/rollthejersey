@@ -320,24 +320,14 @@ const FixturesAdmin = () => {
               </div>
 
               <div className="space-y-2">
-                <Label>Home Team</Label>
-                <select className="w-full border border-border bg-background px-3 py-2 text-sm" value={form.home_team_id}
-                  onChange={(e) => setForm({ ...form, home_team_id: e.target.value })}>
-                  <option value="">— None —</option>
-                  {filteredTeams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                </select>
-                <Input className="mt-2" placeholder="Custom label (optional)" value={form.home_label} onChange={(e) => setForm({ ...form, home_label: e.target.value })} />
-                <ImageUpload label="Override Home Logo" value={form.home_logo_url} onChange={(url) => setForm({ ...form, home_logo_url: url })} />
+                <Label>Team 1 Name</Label>
+                <Input placeholder="e.g. Argentina" value={form.home_label} onChange={(e) => setForm({ ...form, home_label: e.target.value })} />
+                <ImageUpload label="Team 1 Logo" value={form.home_logo_url} onChange={(url) => setForm({ ...form, home_logo_url: url })} />
               </div>
               <div className="space-y-2">
-                <Label>Away Team</Label>
-                <select className="w-full border border-border bg-background px-3 py-2 text-sm" value={form.away_team_id}
-                  onChange={(e) => setForm({ ...form, away_team_id: e.target.value })}>
-                  <option value="">— None —</option>
-                  {filteredTeams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                </select>
-                <Input className="mt-2" placeholder="Custom label (optional)" value={form.away_label} onChange={(e) => setForm({ ...form, away_label: e.target.value })} />
-                <ImageUpload label="Override Away Logo" value={form.away_logo_url} onChange={(url) => setForm({ ...form, away_logo_url: url })} />
+                <Label>Team 2 Name</Label>
+                <Input placeholder="e.g. France" value={form.away_label} onChange={(e) => setForm({ ...form, away_label: e.target.value })} />
+                <ImageUpload label="Team 2 Logo" value={form.away_logo_url} onChange={(url) => setForm({ ...form, away_logo_url: url })} />
               </div>
 
               <div className="space-y-2">
