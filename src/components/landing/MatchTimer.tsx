@@ -75,33 +75,48 @@ const FeaturedCountdown = ({ f }: { f: Fixture }) => {
   );
 };
 
+const formatTime = (iso: string | null) => {
+  if (!iso) return "TBD";
+  return new Date(iso).toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+};
+
+const formatDateHeader = (iso: string | null) => {
+  if (!iso) return "TBD";
+  return new Date(iso).toLocaleDateString("en-US", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+};
+
 const Row = ({ f }: { f: Fixture }) => {
-  const c = useCountdown(f.starts_at);
   return (
-    <div className="border border-border p-4 flex items-center gap-4 bg-background">
-      <div className="flex items-center gap-2 flex-1 min-w-0">
-        {f.home_logo_url && <img src={f.home_logo_url} alt="" className="h-8 w-8 object-contain shrink-0" />}
-        <span className="truncate text-sm">{f.home_label || f.title}</span>
-        {(f.away_logo_url || f.away_label) && (
-          <>
-            <span className="text-muted-foreground text-xs px-1">vs</span>
-            {f.away_logo_url && <img src={f.away_logo_url} alt="" className="h-8 w-8 object-contain shrink-0" />}
-            <span className="truncate text-sm">{f.away_label}</span>
-          </>
-        )}
+    <div className="bg-background px-4 md:px-8 py-5">
+      <div className="flex items-center justify-center gap-4 md:gap-8">
+        <div className="flex items-center gap-2 md:gap-3 justify-end flex-1 min-w-0">
+          <span className="truncate text-sm md:text-base">{f.home_label || f.title}</span>
+          {f.home_logo_url && (
+            <img src={f.home_logo_url} alt="" className="h-6 w-8 md:h-7 md:w-10 object-contain shrink-0" />
+          )}
+        </div>
+        <div className="text-lg md:text-2xl font-bold tabular-nums shrink-0 whitespace-nowrap">
+          {formatTime(f.starts_at)}
+        </div>
+        <div className="flex items-center gap-2 md:gap-3 flex-1 min-w-0">
+          {f.away_logo_url && (
+            <img src={f.away_logo_url} alt="" className="h-6 w-8 md:h-7 md:w-10 object-contain shrink-0" />
+          )}
+          <span className="truncate text-sm md:text-base">{f.away_label}</span>
+        </div>
       </div>
-      <div className="hidden md:block text-[10px] uppercase tracking-widest text-muted-foreground">
-        {f.league_name}
-      </div>
-      {!c.none && (
-        <div className="flex items-center gap-2 shrink-0">
-          <Unit value={c.days} label="D" />
-          <span className="text-muted-foreground">:</span>
-          <Unit value={c.hours} label="H" />
-          <span className="text-muted-foreground">:</span>
-          <Unit value={c.minutes} label="M" />
-          <span className="text-muted-foreground">:</span>
-          <Unit value={c.seconds} label="S" />
+      {(f.subtitle || f.league_name) && (
+        <div className="mt-3 text-center text-[10px] md:text-xs text-muted-foreground uppercase tracking-wider">
+          {[f.subtitle, f.league_name].filter(Boolean).join("  -  ")}
         </div>
       )}
     </div>
@@ -127,6 +142,14 @@ const MatchTimer = () => {
   const featured = fixtures.find((f) => f.is_featured) ?? fixtures[0];
   const others = fixtures.filter((f) => f.id !== featured.id);
 
+  const groups: { date: string; items: Fixture[] }[] = [];
+  for (const f of others) {
+    const date = formatDateHeader(f.starts_at);
+    const last = groups[groups.length - 1];
+    if (last && last.date === date) last.items.push(f);
+    else groups.push({ date, items: [f] });
+  }
+
   return (
     <section className="w-full mt-3 md:mt-4">
       {heading?.enabled && heading.text && (
@@ -136,10 +159,24 @@ const MatchTimer = () => {
       )}
       <FeaturedCountdown f={featured} />
       {others.length > 0 && (
-        <div className="container mx-auto px-4 mt-6 grid gap-3">
-          {others.map((f) => (
-            <Row key={f.id} f={f} />
-          ))}
+        <div className="bg-secondary/40 py-8 md:py-12">
+          <div className="container mx-auto px-4">
+            <h3 className="text-2xl md:text-3xl text-center mb-8 uppercase tracking-widest">
+              Scores &amp; Fixtures
+            </h3>
+            <div className="space-y-6">
+              {groups.map((g) => (
+                <div key={g.date}>
+                  <div className="text-sm md:text-base font-semibold mb-3 px-1">{g.date}</div>
+                  <div className="space-y-3">
+                    {g.items.map((f) => (
+                      <Row key={f.id} f={f} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </section>
