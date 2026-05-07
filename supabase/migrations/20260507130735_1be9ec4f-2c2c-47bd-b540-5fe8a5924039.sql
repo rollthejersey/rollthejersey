@@ -1,0 +1,1 @@
+UPDATE public.social_links SET url='https://api.whatsapp.com/send?phone=8801904925644' WHERE id='92359148-0207-4c2a-8eff-e30c1bd38274';
