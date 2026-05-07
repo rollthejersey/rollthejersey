@@ -79,11 +79,6 @@ const Auth = () => {
     }
 
     if (isLogin) {
-      if (!captchaToken && !canBypassCaptcha) {
-        setLoading(false);
-        toast({ title: "Verification required", description: "Please complete the captcha.", variant: "destructive" });
-        return;
-      }
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -101,11 +96,6 @@ const Auth = () => {
         navigate("/");
       }
     } else {
-      if (!captchaToken && !canBypassCaptcha) {
-        setLoading(false);
-        toast({ title: "Verification required", description: "Please complete the captcha.", variant: "destructive" });
-        return;
-      }
       const { error } = await supabase.auth.signUp({
         email,
         password,
