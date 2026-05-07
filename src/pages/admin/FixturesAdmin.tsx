@@ -125,8 +125,6 @@ const FixturesAdmin = () => {
     },
   });
 
-  const filteredTeams = teams.filter((t) => t.sport === form.sport);
-
   const openNew = () => {
     setEditing(null);
     setForm({ ...emptyForm });
