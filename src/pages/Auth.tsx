@@ -79,10 +79,24 @@ const Auth = () => {
     }
 
     if (isLogin) {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (!captchaToken && !canBypassCaptcha) {
+        setLoading(false);
+        toast({ title: "Verification required", description: "Please complete the captcha.", variant: "destructive" });
+        return;
+      }
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        ...(captchaToken ? { options: { captchaToken } } : {}),
+      });
       setLoading(false);
+      captchaRef.current?.reset();
+      setCaptchaToken(null);
       if (error) {
-        toast({ title: "Error", description: error.message, variant: "destructive" });
+        const msg = /invalid login credentials|invalid_credentials|invalid email or password/i.test(error.message)
+          ? "Wrong credentials. Please check your email and password."
+          : error.message;
+        toast({ title: "Error", description: msg, variant: "destructive" });
       } else {
         navigate("/");
       }
@@ -181,7 +195,7 @@ const Auth = () => {
             <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
           </div>
         )}
-        {!isLogin && !isForgot && (
+        {!isForgot && (
           <div className="space-y-3">
             {!canBypassCaptcha && (
               <div className="flex justify-center">
