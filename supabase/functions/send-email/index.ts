@@ -708,6 +708,7 @@ Deno.serve(async (req) => {
       });
     }
 
+    const logoBase64 = await resolveLogoBase64();
     const extraHeaders: Record<string, string> = {
       "List-Unsubscribe": `<mailto:${SUPPORT_EMAIL}?subject=unsubscribe>, <${SITE_URL}/account/profile>`,
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
@@ -734,7 +735,7 @@ Deno.serve(async (req) => {
         attachments: [
           {
             filename: "logo.png",
-            content: LOGO_BASE64,
+            content: logoBase64,
             content_id: LOGO_CID,
             // Inline disposition so Gmail/Outlook render via cid:, not attach.
             disposition: "inline",
