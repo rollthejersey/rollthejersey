@@ -36,23 +36,23 @@ const Unit = ({ value, label, large }: { value: number; label: string; large?: b
 const FeaturedCountdown = ({ f }: { f: Fixture }) => {
   const c = useCountdown(f.starts_at);
   return (
-    <div className="relative w-full bg-secondary text-secondary-foreground px-5 md:px-10 py-3 md:py-4">
-      <div className="flex items-center gap-3 md:gap-6">
+    <div className="relative w-full bg-secondary text-secondary-foreground px-3 sm:px-5 md:px-10 lg:px-14 py-2.5 sm:py-3 md:py-5 lg:py-6">
+      <div className="flex items-center gap-2 sm:gap-3 md:gap-6 lg:gap-8">
         {f.league_logo_url && (
           <img
             src={f.league_logo_url}
             alt=""
-            className="h-12 w-12 md:h-16 md:w-16 object-contain shrink-0"
+            className="h-9 w-9 sm:h-12 sm:w-12 md:h-16 md:w-16 lg:h-20 lg:w-20 object-contain shrink-0"
           />
         )}
         <div className="flex-1 min-w-0">
-          <h3 className="text-lg md:text-2xl font-bold leading-tight truncate">{f.title}</h3>
+          <h3 className="text-sm sm:text-base md:text-2xl lg:text-3xl font-bold leading-tight truncate">{f.title}</h3>
           {f.subtitle && (
-            <p className="text-xs md:text-sm opacity-90 mt-1 truncate">{f.subtitle}</p>
+            <p className="text-[10px] sm:text-xs md:text-sm lg:text-base opacity-90 mt-0.5 md:mt-1 truncate">{f.subtitle}</p>
           )}
         </div>
         {!c.none && (
-          <div className="flex items-center gap-3 md:gap-6 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 md:gap-6 lg:gap-8 shrink-0">
             {[
               { v: c.days, l: "Days" },
               { v: c.hours, l: "Hours" },
@@ -60,10 +60,10 @@ const FeaturedCountdown = ({ f }: { f: Fixture }) => {
               { v: c.seconds, l: "Secs" },
             ].map((u) => (
               <div key={u.l} className="flex flex-col items-center">
-                <div className="tabular-nums font-bold leading-none text-2xl md:text-4xl">
+                <div className="tabular-nums font-bold leading-none text-lg sm:text-xl md:text-4xl lg:text-5xl">
                   {String(u.v).padStart(2, "0")}
                 </div>
-                <div className="uppercase tracking-widest text-[8px] md:text-[10px] mt-1 opacity-70">
+                <div className="uppercase tracking-widest text-[7px] sm:text-[8px] md:text-[10px] lg:text-xs mt-1 opacity-70">
                   {u.l}
                 </div>
               </div>
@@ -98,26 +98,26 @@ const formatDateHeader = (iso: string | null) => {
 
 const Row = ({ f }: { f: Fixture }) => {
   return (
-    <div className="bg-secondary text-secondary-foreground px-4 md:px-8 py-5">
-      <div className="flex items-center justify-center gap-4 md:gap-8">
-        <div className="flex items-center gap-2 md:gap-3 justify-end flex-1 min-w-0">
-          <span className="truncate text-sm md:text-base">{f.home_label || f.title}</span>
+    <div className="bg-secondary text-secondary-foreground px-3 sm:px-4 md:px-8 py-3 sm:py-4 md:py-5">
+      <div className="flex items-center justify-center gap-2 sm:gap-4 md:gap-8">
+        <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 justify-end flex-1 min-w-0">
+          <span className="truncate text-xs sm:text-sm md:text-base lg:text-lg">{f.home_label || f.title}</span>
           {f.home_logo_url && (
-            <img src={f.home_logo_url} alt="" className="h-6 w-8 md:h-7 md:w-10 object-contain shrink-0" />
+            <img src={f.home_logo_url} alt="" className="h-4 w-6 sm:h-5 sm:w-7 md:h-7 md:w-10 lg:h-8 lg:w-12 object-contain shrink-0" />
           )}
         </div>
-        <div className="text-lg md:text-2xl font-bold tabular-nums shrink-0 whitespace-nowrap">
+        <div className="text-sm sm:text-base md:text-2xl lg:text-3xl font-bold tabular-nums shrink-0 whitespace-nowrap">
           {formatTime(f.starts_at)}
         </div>
-        <div className="flex items-center gap-2 md:gap-3 flex-1 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 flex-1 min-w-0">
           {f.away_logo_url && (
-            <img src={f.away_logo_url} alt="" className="h-6 w-8 md:h-7 md:w-10 object-contain shrink-0" />
+            <img src={f.away_logo_url} alt="" className="h-4 w-6 sm:h-5 sm:w-7 md:h-7 md:w-10 lg:h-8 lg:w-12 object-contain shrink-0" />
           )}
-          <span className="truncate text-sm md:text-base">{f.away_label}</span>
+          <span className="truncate text-xs sm:text-sm md:text-base lg:text-lg">{f.away_label}</span>
         </div>
       </div>
       {(f.subtitle || f.league_name) && (
-        <div className="mt-3 text-center text-[10px] md:text-xs uppercase tracking-wider opacity-70">
+        <div className="mt-2 md:mt-3 text-center text-[9px] sm:text-[10px] md:text-xs lg:text-sm uppercase tracking-wider opacity-70">
           {[f.subtitle, f.league_name].filter(Boolean).join("  -  ")}
         </div>
       )}
