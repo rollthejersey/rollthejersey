@@ -266,38 +266,51 @@ const FixturesAdmin = () => {
         <Button variant="outline" onClick={saveHeading}>Save Headings</Button>
       </div>
 
-      <div className="border border-border">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border bg-secondary/30">
-              <th className="text-left p-3 uppercase tracking-wide text-xs">Title</th>
-              <th className="text-left p-3 uppercase tracking-wide text-xs">Sport</th>
-              <th className="text-left p-3 uppercase tracking-wide text-xs">Starts</th>
-              <th className="text-left p-3 uppercase tracking-wide text-xs">Featured</th>
-              <th className="text-left p-3 uppercase tracking-wide text-xs">Active</th>
-              <th className="text-right p-3 uppercase tracking-wide text-xs">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {fixtures.length === 0 && (
-              <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">No fixtures yet.</td></tr>
-            )}
-            {fixtures.map((f) => (
-              <tr key={f.id} className="border-b border-border last:border-0">
-                <td className="p-3">{f.title}</td>
-                <td className="p-3 capitalize text-muted-foreground">{f.sport}</td>
-                <td className="p-3 text-xs">{new Date(f.starts_at).toLocaleString()}</td>
-                <td className="p-3">{f.is_featured && <Star className="h-4 w-4 fill-current" />}</td>
-                <td className="p-3">{f.is_active ? "Yes" : "No"}</td>
-                <td className="p-3 text-right">
-                  <Button variant="ghost" size="sm" onClick={() => openEdit(f)}><Pencil className="h-3.5 w-3.5" /></Button>
-                  <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(f)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "leagues" | "matches")}>
+        <TabsList className="rounded-none mb-4">
+          <TabsTrigger value="leagues" className="rounded-none uppercase tracking-widest text-xs">Leagues</TabsTrigger>
+          <TabsTrigger value="matches" className="rounded-none uppercase tracking-widest text-xs">Matches</TabsTrigger>
+        </TabsList>
+        {(["leagues", "matches"] as const).map((tab) => {
+          const rows = fixtures.filter((f) => (tab === "leagues" ? f.is_featured : !f.is_featured));
+          return (
+            <TabsContent key={tab} value={tab} className="mt-0">
+              <div className="border border-border">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border bg-secondary/30">
+                      <th className="text-left p-3 uppercase tracking-wide text-xs">Title</th>
+                      <th className="text-left p-3 uppercase tracking-wide text-xs">Sport</th>
+                      <th className="text-left p-3 uppercase tracking-wide text-xs">Starts</th>
+                      <th className="text-left p-3 uppercase tracking-wide text-xs">Featured</th>
+                      <th className="text-left p-3 uppercase tracking-wide text-xs">Active</th>
+                      <th className="text-right p-3 uppercase tracking-wide text-xs">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.length === 0 && (
+                      <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">No {tab === "leagues" ? "leagues" : "matches"} yet.</td></tr>
+                    )}
+                    {rows.map((f) => (
+                      <tr key={f.id} className="border-b border-border last:border-0">
+                        <td className="p-3">{f.title}</td>
+                        <td className="p-3 capitalize text-muted-foreground">{f.sport}</td>
+                        <td className="p-3 text-xs">{new Date(f.starts_at).toLocaleString()}</td>
+                        <td className="p-3">{f.is_featured && <Star className="h-4 w-4 fill-current" />}</td>
+                        <td className="p-3">{f.is_active ? "Yes" : "No"}</td>
+                        <td className="p-3 text-right">
+                          <Button variant="ghost" size="sm" onClick={() => openEdit(f)}><Pencil className="h-3.5 w-3.5" /></Button>
+                          <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(f)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </TabsContent>
+          );
+        })}
+      </Tabs>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
