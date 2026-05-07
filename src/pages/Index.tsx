@@ -133,7 +133,7 @@ const Index = () => {
     switch (key) {
       case "hero": return show("hero") ? <HeroBanner key={key} /> : null;
       case "categories": return <FeaturedCollections key={key} />;
-      case "matchTimer": return show("matchTimer") ? <MatchTimer key={key} /> : null;
+      case "matchTimer": return (!deleted.includes("matchTimer") && toggles.matchTimer !== false) ? <MatchTimer key={key} /> : null;
       case "marquee": return show("marquee") ? <BrandMarquee key={key} logos={cfg?.brandLogos} /> : null;
       case "leagues": return show("leagues") ? <LeagueCategories key={key} /> : null;
       // Legacy group keys are now expanded into individual entries above and
