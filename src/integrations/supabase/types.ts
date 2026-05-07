@@ -511,6 +511,84 @@ export type Database = {
         }
         Relationships: []
       }
+      match_fixtures: {
+        Row: {
+          away_label: string | null
+          away_logo_url: string | null
+          away_team_id: string | null
+          created_at: string
+          home_label: string | null
+          home_logo_url: string | null
+          home_team_id: string | null
+          id: string
+          is_active: boolean
+          is_featured: boolean
+          league_logo_url: string | null
+          league_name: string | null
+          sort_order: number
+          sport: string
+          starts_at: string
+          subtitle: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          away_label?: string | null
+          away_logo_url?: string | null
+          away_team_id?: string | null
+          created_at?: string
+          home_label?: string | null
+          home_logo_url?: string | null
+          home_team_id?: string | null
+          id?: string
+          is_active?: boolean
+          is_featured?: boolean
+          league_logo_url?: string | null
+          league_name?: string | null
+          sort_order?: number
+          sport?: string
+          starts_at: string
+          subtitle?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          away_label?: string | null
+          away_logo_url?: string | null
+          away_team_id?: string | null
+          created_at?: string
+          home_label?: string | null
+          home_logo_url?: string | null
+          home_team_id?: string | null
+          id?: string
+          is_active?: boolean
+          is_featured?: boolean
+          league_logo_url?: string | null
+          league_name?: string | null
+          sort_order?: number
+          sport?: string
+          starts_at?: string
+          subtitle?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_fixtures_away_team_id_fkey"
+            columns: ["away_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_fixtures_home_team_id_fkey"
+            columns: ["home_team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notices: {
         Row: {
           created_at: string
@@ -994,81 +1072,6 @@ export type Database = {
         }
         Relationships: []
       }
-      sports: {
-        Row: {
-          api_host: string
-          api_provider: string
-          created_at: string
-          default_endpoint: string
-          default_params: Json
-          enabled: boolean
-          icon: string | null
-          id: string
-          label: string
-          name: string
-          slug: string
-          sort_order: number
-          updated_at: string
-          widget_enabled: boolean
-        }
-        Insert: {
-          api_host: string
-          api_provider: string
-          created_at?: string
-          default_endpoint?: string
-          default_params?: Json
-          enabled?: boolean
-          icon?: string | null
-          id?: string
-          label: string
-          name: string
-          slug: string
-          sort_order?: number
-          updated_at?: string
-          widget_enabled?: boolean
-        }
-        Update: {
-          api_host?: string
-          api_provider?: string
-          created_at?: string
-          default_endpoint?: string
-          default_params?: Json
-          enabled?: boolean
-          icon?: string | null
-          id?: string
-          label?: string
-          name?: string
-          slug?: string
-          sort_order?: number
-          updated_at?: string
-          widget_enabled?: boolean
-        }
-        Relationships: []
-      }
-      sports_api_keys: {
-        Row: {
-          api_key: string
-          created_at: string
-          id: string
-          provider: string
-          updated_at: string
-        }
-        Insert: {
-          api_key: string
-          created_at?: string
-          id?: string
-          provider: string
-          updated_at?: string
-        }
-        Update: {
-          api_key?: string
-          created_at?: string
-          id?: string
-          provider?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       static_pages: {
         Row: {
           content: string | null
@@ -1126,18 +1129,21 @@ export type Database = {
           id: string
           logo_url: string | null
           name: string
+          sport: string
         }
         Insert: {
           created_at?: string
           id?: string
           logo_url?: string | null
           name: string
+          sport?: string
         }
         Update: {
           created_at?: string
           id?: string
           logo_url?: string | null
           name?: string
+          sport?: string
         }
         Relationships: []
       }
@@ -1311,6 +1317,7 @@ export type Database = {
         }
         Returns: Json
       }
+      delete_expired_fixtures: { Args: never; Returns: undefined }
       delete_order: { Args: { _order_id: string }; Returns: undefined }
       get_admin_email_by_username: {
         Args: { _username: string }
