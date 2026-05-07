@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useFixtures, type Fixture } from "@/hooks/useFixtures";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 const useCountdown = (target: string | null) => {
   const [now, setNow] = useState(() => Date.now());
@@ -81,6 +82,7 @@ const formatTime = (iso: string | null) => {
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
+    timeZone: "Asia/Dhaka",
   });
 };
 
@@ -91,12 +93,13 @@ const formatDateHeader = (iso: string | null) => {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: "Asia/Dhaka",
   });
 };
 
 const Row = ({ f }: { f: Fixture }) => {
   return (
-    <div className="bg-background px-4 md:px-8 py-5">
+    <div className="bg-secondary text-secondary-foreground px-4 md:px-8 py-5">
       <div className="flex items-center justify-center gap-4 md:gap-8">
         <div className="flex items-center gap-2 md:gap-3 justify-end flex-1 min-w-0">
           <span className="truncate text-sm md:text-base">{f.home_label || f.title}</span>
@@ -115,7 +118,7 @@ const Row = ({ f }: { f: Fixture }) => {
         </div>
       </div>
       {(f.subtitle || f.league_name) && (
-        <div className="mt-3 text-center text-[10px] md:text-xs text-muted-foreground uppercase tracking-wider">
+        <div className="mt-3 text-center text-[10px] md:text-xs uppercase tracking-wider opacity-70">
           {[f.subtitle, f.league_name].filter(Boolean).join("  -  ")}
         </div>
       )}
@@ -133,7 +136,20 @@ const MatchTimer = () => {
         .select("value")
         .eq("key", "match_timer_heading")
         .maybeSingle();
-      return (data?.value ?? { enabled: false, text: "" }) as { enabled: boolean; text: string };
+      return (data?.value ?? {
+        leagues_enabled: false,
+        leagues_text: "",
+        fixtures_enabled: false,
+        fixtures_text: "",
+      }) as {
+        leagues_enabled?: boolean;
+        leagues_text?: string;
+        fixtures_enabled?: boolean;
+        fixtures_text?: string;
+        // legacy
+        enabled?: boolean;
+        text?: string;
+      };
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -150,35 +166,58 @@ const MatchTimer = () => {
     else groups.push({ date, items: [f] });
   }
 
+  const leaguesEnabled = heading?.leagues_enabled ?? heading?.enabled ?? false;
+  const leaguesText = heading?.leagues_text ?? heading?.text ?? "";
+  const fixturesEnabled = heading?.fixtures_enabled ?? false;
+  const fixturesText = heading?.fixtures_text ?? "";
+
   return (
-    <section className="w-full mt-3 md:mt-4">
-      {heading?.enabled && heading.text && (
-        <div className="container mx-auto px-4 pt-10 pb-4 text-center">
-          <h2 className="text-3xl md:text-5xl uppercase tracking-widest">{heading.text}</h2>
-        </div>
-      )}
-      <FeaturedCountdown f={featured} />
-      {others.length > 0 && (
-        <div className="bg-secondary/40 py-8 md:py-12">
-          <div className="container mx-auto px-4">
-            <h3 className="text-2xl md:text-3xl text-center mb-8 uppercase tracking-widest">
-              Scores &amp; Fixtures
-            </h3>
-            <div className="space-y-6">
-              {groups.map((g) => (
-                <div key={g.date}>
-                  <div className="text-sm md:text-base font-semibold mb-3 px-1">{g.date}</div>
-                  <div className="space-y-3">
-                    {g.items.map((f) => (
-                      <Row key={f.id} f={f} />
-                    ))}
+    <section className="w-full bg-background mt-3 md:mt-4">
+      <div className="container mx-auto px-4 py-8 md:py-10">
+        <Tabs defaultValue="leagues" className="w-full">
+          <TabsList className="mx-auto mb-6 grid w-full max-w-md grid-cols-2 rounded-none bg-secondary/50">
+            <TabsTrigger value="leagues" className="rounded-none uppercase tracking-widest text-xs md:text-sm">
+              Leagues
+            </TabsTrigger>
+            <TabsTrigger value="matches" className="rounded-none uppercase tracking-widest text-xs md:text-sm">
+              Matches
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="leagues" className="mt-0">
+            {leaguesEnabled && leaguesText && (
+              <div className="px-1 pb-4 text-center">
+                <h2 className="text-2xl md:text-4xl uppercase tracking-widest">{leaguesText}</h2>
+              </div>
+            )}
+            <FeaturedCountdown f={featured} />
+          </TabsContent>
+
+          <TabsContent value="matches" className="mt-0">
+            {fixturesEnabled && fixturesText && (
+              <div className="px-1 pb-4 text-center">
+                <h2 className="text-2xl md:text-4xl uppercase tracking-widest">{fixturesText}</h2>
+              </div>
+            )}
+            {others.length > 0 ? (
+              <div className="space-y-6">
+                {groups.map((g) => (
+                  <div key={g.date}>
+                    <div className="text-sm md:text-base font-semibold mb-3 px-1">{g.date}</div>
+                    <div className="space-y-3">
+                      {g.items.map((f) => (
+                        <Row key={f.id} f={f} />
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+                ))}
+              </div>
+            ) : (
+              <div className="text-center text-sm text-muted-foreground py-10">No upcoming matches.</div>
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
     </section>
   );
 };
