@@ -527,9 +527,9 @@ export type Database = {
           league_name: string | null
           sort_order: number
           sport: string
-          starts_at: string
+          starts_at: string | null
           subtitle: string | null
-          title: string
+          title: string | null
           updated_at: string
         }
         Insert: {
@@ -547,9 +547,9 @@ export type Database = {
           league_name?: string | null
           sort_order?: number
           sport?: string
-          starts_at: string
+          starts_at?: string | null
           subtitle?: string | null
-          title: string
+          title?: string | null
           updated_at?: string
         }
         Update: {
@@ -567,9 +567,9 @@ export type Database = {
           league_name?: string | null
           sort_order?: number
           sport?: string
-          starts_at?: string
+          starts_at?: string | null
           subtitle?: string | null
-          title?: string
+          title?: string | null
           updated_at?: string
         }
         Relationships: [

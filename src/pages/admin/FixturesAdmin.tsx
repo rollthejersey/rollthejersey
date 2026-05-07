@@ -134,14 +134,17 @@ const FixturesAdmin = () => {
   };
 
   const handleSave = async () => {
-    if (!form.title.trim() || !form.start_date || !form.start_time) {
-      toast({ title: "Title, date and time are required", variant: "destructive" });
-      return;
-    }
-    const startsAtDate = new Date(`${form.start_date}T${form.start_time}`);
-    if (isNaN(startsAtDate.getTime())) {
-      toast({ title: "Invalid date/time", variant: "destructive" });
-      return;
+    let startsAtIso: string | null = null;
+    if (form.start_date && form.start_time) {
+      const d = new Date(`${form.start_date}T${form.start_time}`);
+      if (isNaN(d.getTime())) {
+        toast({ title: "Invalid date/time", variant: "destructive" });
+        return;
+      }
+      startsAtIso = d.toISOString();
+    } else if (form.start_date) {
+      const d = new Date(`${form.start_date}T00:00`);
+      if (!isNaN(d.getTime())) startsAtIso = d.toISOString();
     }
 
     // Resolve labels/logos from team selections if provided
@@ -149,7 +152,7 @@ const FixturesAdmin = () => {
     const awayTeam = teams.find((t) => t.id === form.away_team_id);
 
     const payload: any = {
-      title: form.title,
+      title: form.title || "Untitled",
       subtitle: form.subtitle || null,
       sport: form.sport,
       league_name: form.league_name || null,
@@ -160,7 +163,7 @@ const FixturesAdmin = () => {
       away_label: form.away_label || awayTeam?.name || null,
       home_logo_url: form.home_logo_url || homeTeam?.logo_url || null,
       away_logo_url: form.away_logo_url || awayTeam?.logo_url || null,
-      starts_at: startsAtDate.toISOString(),
+      starts_at: startsAtIso,
       is_featured: form.is_featured,
       is_active: form.is_active,
       sort_order: form.sort_order,
@@ -251,7 +254,7 @@ const FixturesAdmin = () => {
           <div className="space-y-4 py-2">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2 col-span-2">
-                <Label>Title *</Label>
+                <Label>Title</Label>
                 <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. World Cup Final 2026" />
               </div>
               <div className="space-y-2 col-span-2">
@@ -266,11 +269,11 @@ const FixturesAdmin = () => {
                 </select>
               </div>
               <div className="space-y-2">
-                <Label>Start Date *</Label>
+                <Label>Start Date</Label>
                 <Input type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} />
               </div>
               <div className="space-y-2 col-span-2">
-                <Label>Start Time * (24-hour)</Label>
+                <Label>Start Time (24-hour)</Label>
                 <Input type="time" step={60} value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} />
               </div>
               <div className="space-y-2 col-span-2">
