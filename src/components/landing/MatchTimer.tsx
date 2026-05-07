@@ -173,28 +173,28 @@ const MatchTimer = () => {
   return (
     <section className="w-full bg-background mt-3 md:mt-4">
       {leaguesEnabled && leaguesText && (
-        <div className="container mx-auto px-4 pt-10 pb-4 text-center">
-          <h2 className="text-3xl md:text-5xl uppercase tracking-widest">{leaguesText}</h2>
+        <div className="container mx-auto px-4 pt-6 md:pt-10 pb-3 md:pb-4 text-center">
+          <h2 className="text-xl sm:text-2xl md:text-4xl lg:text-5xl uppercase tracking-widest">{leaguesText}</h2>
         </div>
       )}
       <FeaturedCountdown f={featured} />
       {others.length > 0 && (
-        <div className="bg-background py-8 md:py-12">
+        <div className="bg-background py-6 md:py-12">
           <div className="container mx-auto px-4">
             {fixturesEnabled && fixturesText ? (
-              <h3 className="text-2xl md:text-3xl text-center mb-8 uppercase tracking-widest">
+              <h3 className="text-lg sm:text-xl md:text-3xl lg:text-4xl text-center mb-5 md:mb-8 uppercase tracking-widest">
                 {fixturesText}
               </h3>
             ) : (
-              <h3 className="text-2xl md:text-3xl text-center mb-8 uppercase tracking-widest">
+              <h3 className="text-lg sm:text-xl md:text-3xl lg:text-4xl text-center mb-5 md:mb-8 uppercase tracking-widest">
                 Scores &amp; Fixtures
               </h3>
             )}
-            <div className="space-y-6">
+            <div className="space-y-4 md:space-y-6">
               {groups.map((g) => (
                 <div key={g.date}>
-                  <div className="text-sm md:text-base font-semibold mb-3 px-1">{g.date}</div>
-                  <div className="space-y-3">
+                  <div className="text-xs sm:text-sm md:text-base lg:text-lg font-semibold mb-2 md:mb-3 px-1">{g.date}</div>
+                  <div className="space-y-2 md:space-y-3">
                     {g.items.map((f) => (
                       <Row key={f.id} f={f} />
                     ))}
