@@ -17,6 +17,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 interface Team { id: string; name: string; logo_url: string | null; sport: string }
 interface Fixture {
@@ -85,6 +86,7 @@ const FixturesAdmin = () => {
   const [leaguesText, setLeaguesText] = useState("Upcoming Matches");
   const [fixturesEnabled, setFixturesEnabled] = useState(false);
   const [fixturesText, setFixturesText] = useState("Scores & Fixtures");
+  const [activeTab, setActiveTab] = useState<"leagues" | "matches">("leagues");
 
   useQuery({
     queryKey: ["match_timer_heading_admin"],
@@ -136,7 +138,7 @@ const FixturesAdmin = () => {
 
   const openNew = () => {
     setEditing(null);
-    setForm({ ...emptyForm });
+    setForm({ ...emptyForm, is_featured: activeTab === "leagues" });
     setOpen(true);
   };
 
