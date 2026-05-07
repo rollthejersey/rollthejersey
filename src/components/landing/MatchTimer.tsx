@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useFixtures, type Fixture } from "@/hooks/useFixtures";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const useCountdown = (target: string | null) => {
   const [now, setNow] = useState(() => Date.now());
@@ -34,45 +36,47 @@ const Unit = ({ value, label, large }: { value: number; label: string; large?: b
 const FeaturedCountdown = ({ f }: { f: Fixture }) => {
   const c = useCountdown(f.starts_at);
   return (
-    <div className="border border-border bg-background p-6 md:p-10 text-center">
-      {f.league_name && (
-        <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
-          {f.league_logo_url && (
-            <img src={f.league_logo_url} alt="" className="inline-block h-5 w-5 object-contain mr-2 align-middle" />
+    <div
+      className="relative w-full text-white px-5 md:px-10 py-5 md:py-6"
+      style={{
+        background:
+          "linear-gradient(90deg, hsl(0 75% 50%) 0%, hsl(330 70% 45%) 50%, hsl(280 65% 40%) 100%)",
+      }}
+    >
+      <div className="flex items-center gap-4 md:gap-8">
+        {f.league_logo_url && (
+          <img
+            src={f.league_logo_url}
+            alt=""
+            className="h-16 w-16 md:h-24 md:w-24 object-contain shrink-0"
+          />
+        )}
+        <div className="flex-1 min-w-0">
+          <h3 className="text-xl md:text-3xl font-bold leading-tight truncate">{f.title}</h3>
+          {f.subtitle && (
+            <p className="text-xs md:text-sm opacity-90 mt-1 truncate">{f.subtitle}</p>
           )}
-          {f.league_name}
         </div>
-      )}
-      <h3 className="text-2xl md:text-4xl uppercase tracking-widest mb-2">{f.title}</h3>
-      {f.subtitle && <p className="text-muted-foreground mb-6">{f.subtitle}</p>}
-
-      {(f.home_logo_url || f.away_logo_url || f.home_label || f.away_label) && (
-        <div className="flex items-center justify-center gap-6 md:gap-12 my-6">
-          <div className="flex flex-col items-center gap-2 min-w-0">
-            {f.home_logo_url && <img src={f.home_logo_url} alt="" className="h-16 w-16 md:h-24 md:w-24 object-contain" />}
-            {f.home_label && <span className="text-xs md:text-sm uppercase tracking-widest truncate max-w-[120px]">{f.home_label}</span>}
+        {!c.none && (
+          <div className="flex items-center gap-4 md:gap-8 shrink-0">
+            {[
+              { v: c.days, l: "Days" },
+              { v: c.hours, l: "Hours" },
+              { v: c.minutes, l: "Mins" },
+              { v: c.seconds, l: "Secs" },
+            ].map((u) => (
+              <div key={u.l} className="flex flex-col items-center">
+                <div className="tabular-nums font-bold leading-none text-3xl md:text-5xl">
+                  {String(u.v).padStart(2, "0")}
+                </div>
+                <div className="uppercase tracking-widest text-[9px] md:text-[10px] mt-1 opacity-80">
+                  {u.l}
+                </div>
+              </div>
+            ))}
           </div>
-          <div className="text-2xl md:text-3xl font-bold text-muted-foreground">VS</div>
-          <div className="flex flex-col items-center gap-2 min-w-0">
-            {f.away_logo_url && <img src={f.away_logo_url} alt="" className="h-16 w-16 md:h-24 md:w-24 object-contain" />}
-            {f.away_label && <span className="text-xs md:text-sm uppercase tracking-widest truncate max-w-[120px]">{f.away_label}</span>}
-          </div>
-        </div>
-      )}
-
-      {!c.none && (
-        <>
-          <div className="grid grid-cols-4 gap-3 md:gap-8 max-w-2xl mx-auto mt-8">
-            <Unit value={c.days} label="Days" large />
-            <Unit value={c.hours} label="Hours" large />
-            <Unit value={c.minutes} label="Minutes" large />
-            <Unit value={c.seconds} label="Seconds" large />
-          </div>
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground mt-6">
-            {f.starts_at && new Date(f.starts_at).toLocaleString()}
-          </div>
-        </>
-      )}
+        )}
+      </div>
     </div>
   );
 };
@@ -112,19 +116,33 @@ const Row = ({ f }: { f: Fixture }) => {
 
 const MatchTimer = () => {
   const { data: fixtures = [], isLoading } = useFixtures();
+  const { data: heading } = useQuery({
+    queryKey: ["site-config", "match_timer_heading"],
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from("site_config")
+        .select("value")
+        .eq("key", "match_timer_heading")
+        .maybeSingle();
+      return (data?.value ?? { enabled: false, text: "" }) as { enabled: boolean; text: string };
+    },
+    staleTime: 5 * 60 * 1000,
+  });
   if (isLoading || !fixtures.length) return null;
 
   const featured = fixtures.find((f) => f.is_featured) ?? fixtures[0];
   const others = fixtures.filter((f) => f.id !== featured.id);
 
   return (
-    <section className="container mx-auto px-4 py-12 md:py-16">
-      <div className="text-center mb-8">
-        <h2 className="text-3xl md:text-5xl uppercase tracking-widest">Upcoming Matches</h2>
-      </div>
+    <section className="w-full">
+      {heading?.enabled && heading.text && (
+        <div className="container mx-auto px-4 pt-10 pb-4 text-center">
+          <h2 className="text-3xl md:text-5xl uppercase tracking-widest">{heading.text}</h2>
+        </div>
+      )}
       <FeaturedCountdown f={featured} />
       {others.length > 0 && (
-        <div className="mt-6 grid gap-3">
+        <div className="container mx-auto px-4 mt-6 grid gap-3">
           {others.map((f) => (
             <Row key={f.id} f={f} />
           ))}
