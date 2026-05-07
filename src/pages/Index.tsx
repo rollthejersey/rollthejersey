@@ -57,13 +57,20 @@ const Index = () => {
   const picks = cfg?.products ?? {};
   const deleted = cfg?.deleted ?? [];
   const rawOrder = cfg?.sectionOrder ?? DEFAULT_ORDER;
-  // Ensure "categories" and "matchTimer" are always in the order (right after hero)
-  let order = rawOrder.includes("categories")
-    ? rawOrder
-    : [rawOrder[0] ?? "hero", "categories", ...rawOrder.slice(1)];
+  // Ensure "categories" appears before "hero" (mobile-only category strip
+  // sits above the hero banner) and "matchTimer" appears right after hero.
+  let order = [...rawOrder];
+  if (!order.includes("categories")) order = ["categories", ...order];
+  // Move categories to be before hero
+  const catIdx = order.indexOf("categories");
+  const heroIdx0 = order.indexOf("hero");
+  if (catIdx > -1 && heroIdx0 > -1 && catIdx > heroIdx0) {
+    order.splice(catIdx, 1);
+    order.splice(order.indexOf("hero"), 0, "categories");
+  }
   if (!order.includes("matchTimer")) {
-    const heroIdx = order.indexOf("hero");
-    order = [...order.slice(0, heroIdx + 1), "matchTimer", ...order.slice(heroIdx + 1)];
+    const hIdx = order.indexOf("hero");
+    order = [...order.slice(0, hIdx + 1), "matchTimer", ...order.slice(hIdx + 1)];
   }
 
   const show = (key: string) => !deleted.includes(key) && toggles[key] === true;
