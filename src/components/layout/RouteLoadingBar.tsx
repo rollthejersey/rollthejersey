@@ -16,9 +16,9 @@ const RouteLoadingBar = () => {
     // Animate to ~80% quickly
     rafRef.current = requestAnimationFrame(() => {
       setProgress(15);
-      timeoutRef.current = window.setTimeout(() => setProgress(45), 50);
-      const t2 = window.setTimeout(() => setProgress(75), 200);
-      const t3 = window.setTimeout(() => setProgress(88), 400);
+      timeoutRef.current = window.setTimeout(() => setProgress(45), 25);
+      const t2 = window.setTimeout(() => setProgress(75), 100);
+      const t3 = window.setTimeout(() => setProgress(88), 200);
 
       // Complete
       const t4 = window.setTimeout(() => {
@@ -26,9 +26,9 @@ const RouteLoadingBar = () => {
         const t5 = window.setTimeout(() => {
           setVisible(false);
           setProgress(0);
-        }, 300);
+        }, 150);
         return () => clearTimeout(t5);
-      }, 500);
+      }, 250);
 
       return () => {
         clearTimeout(t2);
@@ -57,8 +57,8 @@ const RouteLoadingBar = () => {
           transition: progress === 0
             ? "none"
             : progress === 100
-              ? "width 0.2s ease-out"
-              : "width 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
+              ? "width 0.1s ease-out"
+              : "width 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
         }}
       />
     </div>
