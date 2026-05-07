@@ -16,6 +16,7 @@ interface Team {
   id: string;
   name: string;
   logo_url: string | null;
+  sport?: string;
 }
 
 interface League {
@@ -29,7 +30,7 @@ const AdminTeams = () => {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Team | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Team | null>(null);
-  const [form, setForm] = useState({ name: "", logo_url: "" });
+  const [form, setForm] = useState({ name: "", logo_url: "", sport: "football" });
   const [selectedLeagues, setSelectedLeagues] = useState<string[]>([]);
 
   const { data: teams = [], isLoading } = useQuery({
@@ -61,14 +62,14 @@ const AdminTeams = () => {
 
   const openNew = () => {
     setEditing(null);
-    setForm({ name: "", logo_url: "" });
+    setForm({ name: "", logo_url: "", sport: "football" });
     setSelectedLeagues([]);
     setOpen(true);
   };
 
   const openEdit = (t: Team) => {
     setEditing(t);
-    setForm({ name: t.name, logo_url: t.logo_url ?? "" });
+    setForm({ name: t.name, logo_url: t.logo_url ?? "", sport: t.sport ?? "football" });
     setSelectedLeagues(assignments.filter(a => a.team_id === t.id).map(a => a.league_id));
     setOpen(true);
   };
@@ -78,13 +79,13 @@ const AdminTeams = () => {
     let teamId: string;
 
     if (editing) {
-      const { error } = await (supabase as any).from("teams").update({ name: form.name, logo_url: form.logo_url || null }).eq("id", editing.id);
+      const { error } = await (supabase as any).from("teams").update({ name: form.name, logo_url: form.logo_url || null, sport: form.sport }).eq("id", editing.id);
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
       teamId = editing.id;
       // Delete old assignments
       await (supabase as any).from("league_team_assignments").delete().eq("team_id", teamId);
     } else {
-      const { data, error } = await (supabase as any).from("teams").insert({ name: form.name, logo_url: form.logo_url || null }).select("id").single();
+      const { data, error } = await (supabase as any).from("teams").insert({ name: form.name, logo_url: form.logo_url || null, sport: form.sport }).select("id").single();
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
       teamId = data.id;
     }
@@ -171,6 +172,20 @@ const AdminTeams = () => {
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Arsenal" />
             </div>
             <ImageUpload label="Team Logo" value={form.logo_url} onChange={(url) => setForm({ ...form, logo_url: url })} />
+            <div className="space-y-2">
+              <Label>Sport</Label>
+              <select
+                className="w-full border border-border bg-background px-3 py-2 text-sm"
+                value={form.sport}
+                onChange={(e) => setForm({ ...form, sport: e.target.value })}
+              >
+                <option value="football">Football</option>
+                <option value="cricket">Cricket</option>
+                <option value="formula1">Formula 1</option>
+                <option value="basketball">Basketball</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
             <div className="space-y-2">
               <Label>Assign to Leagues</Label>
               <div className="space-y-2 max-h-48 overflow-y-auto border border-border p-3">
