@@ -72,6 +72,48 @@ Deno.serve(async (req) => {
 
     const endpoint = (endpointOverride || s.default_endpoint || "").replace(/^\/+/, "");
     const params = { ...(s.default_params || {}), ...extraParams };
+
+    const apiHeaders = {
+      "x-apisports-key": keyRow.api_key,
+      "x-rapidapi-key": keyRow.api_key,
+      "x-rapidapi-host": s.api_host,
+    };
+
+    // Multi-league fan-out for api-football: if `leagues` is a comma list,
+    // call the endpoint once per league and merge the `response` arrays.
+    const leaguesParam = (params.leagues || "").toString();
+    const leagueIds = leaguesParam.includes(",")
+      ? leaguesParam.split(",").map((x) => x.trim()).filter(Boolean)
+      : [];
+
+    if (s.api_provider === "api-football" && leagueIds.length > 1) {
+      const cacheKey = `${s.api_provider}:multi:${endpoint}:${JSON.stringify(params)}`;
+      const cached = cache.get(cacheKey);
+      if (cached && Date.now() - cached.ts < TTL_MS) {
+        return new Response(JSON.stringify(cached.data), {
+          headers: { ...corsHeaders, "Content-Type": "application/json", "x-cache": "hit" },
+        });
+      }
+      const { leagues: _omit, ...rest } = params;
+      const results = await Promise.all(
+        leagueIds.map(async (id) => {
+          const sub = new URLSearchParams({ ...rest, league: id }).toString();
+          const r = await fetch(`https://${s.api_host}/${endpoint}?${sub}`, { headers: apiHeaders });
+          return r.json().catch(() => ({ response: [] }));
+        }),
+      );
+      const merged = {
+        get: endpoint,
+        parameters: params,
+        errors: results.find((r: any) => r?.errors && Object.keys(r.errors).length)?.errors ?? {},
+        response: results.flatMap((r: any) => Array.isArray(r?.response) ? r.response : []),
+      };
+      cache.set(cacheKey, { ts: Date.now(), data: merged });
+      return new Response(JSON.stringify(merged), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const qs = new URLSearchParams(params).toString();
     const target = `https://${s.api_host}/${endpoint}${qs ? `?${qs}` : ""}`;
 
@@ -83,13 +125,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const apiRes = await fetch(target, {
-      headers: {
-        "x-apisports-key": keyRow.api_key,
-        "x-rapidapi-key": keyRow.api_key,
-        "x-rapidapi-host": s.api_host,
-      },
-    });
+    const apiRes = await fetch(target, { headers: apiHeaders });
     const json = await apiRes.json();
     cache.set(cacheKey, { ts: Date.now(), data: json });
 
