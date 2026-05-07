@@ -84,6 +84,7 @@ const AdminLandingPage = () => {
     customProductSections: true,
     customSections: true,
     heroBoxes: true,
+    matchTimer: true,
   });
 
   const [deleted, setDeleted] = useState<string[]>([]);
@@ -96,7 +97,7 @@ const AdminLandingPage = () => {
 
   // Section ordering — supports granular per-item keys like `cps:<id>`, `cs:<id>`, `hbg:<id>`, `promo:<index>`.
   const [sectionOrder, setSectionOrder] = useState<string[]>([
-    "hero", "marquee", "leagues", "heroBoxes", "promos",
+    "hero", "matchTimer", "marquee", "leagues", "heroBoxes", "promos",
     "customProductSections", "split", "customSections", "features", "newsletter", "cta",
   ]);
 
@@ -305,6 +306,7 @@ const AdminLandingPage = () => {
 
   const blocks = [
     { key: "hero", label: "Hero Banner" },
+    { key: "matchTimer", label: "Match Timer (Upcoming Matches)" },
     { key: "marquee", label: "Brand Marquee" },
     { key: "leagues", label: "League Categories" },
     { key: "heroBoxes", label: "Hero Boxes" },
