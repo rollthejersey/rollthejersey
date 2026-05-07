@@ -171,7 +171,7 @@ const MatchTimer = () => {
   const fixturesText = heading?.fixtures_text ?? "";
 
   return (
-    <section className="w-full bg-background mt-3 md:mt-4">
+    <section className="w-full bg-background">
       {leaguesEnabled && leaguesText && (
         <div className="container mx-auto px-4 pt-6 md:pt-10 pb-3 md:pb-4 text-center">
           <h2 className="text-xl sm:text-2xl md:text-4xl lg:text-5xl uppercase tracking-widest">{leaguesText}</h2>
