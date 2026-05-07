@@ -41,7 +41,7 @@ const RouteLoadingBar = () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [location.pathname + location.search]);
+  }, [location.pathname]);
 
   if (!visible && progress === 0) return null;
 
