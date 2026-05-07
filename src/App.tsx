@@ -30,7 +30,6 @@ const FAQPage = lazy(() => import("./pages/FAQ"));
 const Contact = lazy(() => import("./pages/Contact"));
 const BlogIndex = lazy(() => import("./pages/BlogIndex"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
-const Sports = lazy(() => import("./pages/Sports"));
 
 const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
 const AdminProducts = lazy(() => import("./pages/admin/Products"));
@@ -60,7 +59,7 @@ const AdminEmailsInbox = lazy(() => import("./pages/admin/EmailsInbox"));
 const AdminContactPage = lazy(() => import("./pages/admin/ContactPageAdmin"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminInfo = lazy(() => import("./pages/admin/AdminInfo"));
-const AdminSports = lazy(() => import("./pages/admin/SportsAdmin"));
+const AdminFixtures = lazy(() => import("./pages/admin/FixturesAdmin"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
