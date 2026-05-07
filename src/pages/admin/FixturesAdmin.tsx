@@ -58,16 +58,20 @@ const emptyForm = {
   away_label: "",
   home_logo_url: "",
   away_logo_url: "",
-  starts_at: "",
+  start_date: "",
+  start_time: "",
   is_featured: false,
   is_active: true,
   sort_order: 0,
 };
 
-const toLocalInput = (iso: string) => {
+const toDateParts = (iso: string) => {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return {
+    date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+    time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+  };
 };
 
 const FixturesAdmin = () => {
@@ -106,6 +110,7 @@ const FixturesAdmin = () => {
   };
 
   const openEdit = (f: Fixture) => {
+    const parts = toDateParts(f.starts_at);
     setEditing(f);
     setForm({
       title: f.title,
@@ -119,7 +124,8 @@ const FixturesAdmin = () => {
       away_label: f.away_label ?? "",
       home_logo_url: f.home_logo_url ?? "",
       away_logo_url: f.away_logo_url ?? "",
-      starts_at: toLocalInput(f.starts_at),
+      start_date: parts.date,
+      start_time: parts.time,
       is_featured: f.is_featured,
       is_active: f.is_active,
       sort_order: f.sort_order,
@@ -128,8 +134,13 @@ const FixturesAdmin = () => {
   };
 
   const handleSave = async () => {
-    if (!form.title.trim() || !form.starts_at) {
-      toast({ title: "Title and start time required", variant: "destructive" });
+    if (!form.title.trim() || !form.start_date || !form.start_time) {
+      toast({ title: "Title, date and time are required", variant: "destructive" });
+      return;
+    }
+    const startsAtDate = new Date(`${form.start_date}T${form.start_time}`);
+    if (isNaN(startsAtDate.getTime())) {
+      toast({ title: "Invalid date/time", variant: "destructive" });
       return;
     }
 
@@ -149,7 +160,7 @@ const FixturesAdmin = () => {
       away_label: form.away_label || awayTeam?.name || null,
       home_logo_url: form.home_logo_url || homeTeam?.logo_url || null,
       away_logo_url: form.away_logo_url || awayTeam?.logo_url || null,
-      starts_at: new Date(form.starts_at).toISOString(),
+      starts_at: startsAtDate.toISOString(),
       is_featured: form.is_featured,
       is_active: form.is_active,
       sort_order: form.sort_order,
@@ -255,8 +266,12 @@ const FixturesAdmin = () => {
                 </select>
               </div>
               <div className="space-y-2">
-                <Label>Starts At *</Label>
-                <Input type="datetime-local" value={form.starts_at} onChange={(e) => setForm({ ...form, starts_at: e.target.value })} />
+                <Label>Start Date *</Label>
+                <Input type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} />
+              </div>
+              <div className="space-y-2 col-span-2">
+                <Label>Start Time * (24-hour)</Label>
+                <Input type="time" step={60} value={form.start_time} onChange={(e) => setForm({ ...form, start_time: e.target.value })} />
               </div>
               <div className="space-y-2 col-span-2">
                 <Label>League / Tournament Name</Label>
