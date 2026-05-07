@@ -25,10 +25,19 @@ Deno.serve(async (req) => {
   try {
     const url = new URL(req.url);
     const sportSlug = url.searchParams.get("sport") ?? "";
-    const endpointOverride = url.searchParams.get("endpoint");
+    // SECURITY: Do NOT honor caller-supplied endpoint overrides — that turned
+    // this proxy into an unauthenticated free pass to paid third-party APIs.
+    // Only `sport` (selects a row) and a small allowlist of pass-through
+    // params (date filters, league filter for fan-out) are accepted.
+    const ALLOWED_PARAM_KEYS = new Set([
+      "date", "from", "to", "season", "leagues", "league", "team", "live", "next", "last", "timezone",
+    ]);
     const extraParams: Record<string, string> = {};
     url.searchParams.forEach((v, k) => {
-      if (k !== "sport" && k !== "endpoint") extraParams[k] = v;
+      if (k === "sport" || k === "endpoint") return;
+      if (ALLOWED_PARAM_KEYS.has(k) && v.length <= 100 && /^[A-Za-z0-9,_\-:+. /]*$/.test(v)) {
+        extraParams[k] = v;
+      }
     });
 
     if (!sportSlug) {
@@ -70,7 +79,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const endpoint = (endpointOverride || s.default_endpoint || "").replace(/^\/+/, "");
+    const endpoint = (s.default_endpoint || "").replace(/^\/+/, "");
     const params = { ...(s.default_params || {}), ...extraParams };
 
     const apiHeaders = {
