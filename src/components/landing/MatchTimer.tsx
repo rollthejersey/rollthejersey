@@ -128,7 +128,7 @@ const MatchTimer = () => {
   const others = fixtures.filter((f) => f.id !== featured.id);
 
   return (
-    <section className="w-full">
+    <section className="w-full mt-3 md:mt-4">
       {heading?.enabled && heading.text && (
         <div className="container mx-auto px-4 pt-10 pb-4 text-center">
           <h2 className="text-3xl md:text-5xl uppercase tracking-widest">{heading.text}</h2>
