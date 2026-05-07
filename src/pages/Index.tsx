@@ -57,10 +57,14 @@ const Index = () => {
   const picks = cfg?.products ?? {};
   const deleted = cfg?.deleted ?? [];
   const rawOrder = cfg?.sectionOrder ?? DEFAULT_ORDER;
-  // Ensure "categories" is always in the order (right after hero)
-  const order = rawOrder.includes("categories")
+  // Ensure "categories" and "matchTimer" are always in the order (right after hero)
+  let order = rawOrder.includes("categories")
     ? rawOrder
     : [rawOrder[0] ?? "hero", "categories", ...rawOrder.slice(1)];
+  if (!order.includes("matchTimer")) {
+    const heroIdx = order.indexOf("hero");
+    order = [...order.slice(0, heroIdx + 1), "matchTimer", ...order.slice(heroIdx + 1)];
+  }
 
   const show = (key: string) => !deleted.includes(key) && toggles[key] === true;
 
@@ -133,7 +137,7 @@ const Index = () => {
     switch (key) {
       case "hero": return show("hero") ? <HeroBanner key={key} /> : null;
       case "categories": return <FeaturedCollections key={key} />;
-      case "matchTimer": return show("matchTimer") ? <MatchTimer key={key} /> : null;
+      case "matchTimer": return (!deleted.includes("matchTimer") && toggles.matchTimer !== false) ? <MatchTimer key={key} /> : null;
       case "marquee": return show("marquee") ? <BrandMarquee key={key} logos={cfg?.brandLogos} /> : null;
       case "leagues": return show("leagues") ? <LeagueCategories key={key} /> : null;
       // Legacy group keys are now expanded into individual entries above and
