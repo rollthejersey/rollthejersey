@@ -36,29 +36,23 @@ const Unit = ({ value, label, large }: { value: number; label: string; large?: b
 const FeaturedCountdown = ({ f }: { f: Fixture }) => {
   const c = useCountdown(f.starts_at);
   return (
-    <div
-      className="relative w-full text-white px-5 md:px-10 py-5 md:py-6"
-      style={{
-        background:
-          "linear-gradient(90deg, hsl(0 75% 50%) 0%, hsl(330 70% 45%) 50%, hsl(280 65% 40%) 100%)",
-      }}
-    >
-      <div className="flex items-center gap-4 md:gap-8">
+    <div className="relative w-full bg-secondary text-secondary-foreground px-5 md:px-10 py-3 md:py-4">
+      <div className="flex items-center gap-3 md:gap-6">
         {f.league_logo_url && (
           <img
             src={f.league_logo_url}
             alt=""
-            className="h-16 w-16 md:h-24 md:w-24 object-contain shrink-0"
+            className="h-12 w-12 md:h-16 md:w-16 object-contain shrink-0"
           />
         )}
         <div className="flex-1 min-w-0">
-          <h3 className="text-xl md:text-3xl font-bold leading-tight truncate">{f.title}</h3>
+          <h3 className="text-lg md:text-2xl font-bold leading-tight truncate">{f.title}</h3>
           {f.subtitle && (
             <p className="text-xs md:text-sm opacity-90 mt-1 truncate">{f.subtitle}</p>
           )}
         </div>
         {!c.none && (
-          <div className="flex items-center gap-4 md:gap-8 shrink-0">
+          <div className="flex items-center gap-3 md:gap-6 shrink-0">
             {[
               { v: c.days, l: "Days" },
               { v: c.hours, l: "Hours" },
@@ -66,10 +60,10 @@ const FeaturedCountdown = ({ f }: { f: Fixture }) => {
               { v: c.seconds, l: "Secs" },
             ].map((u) => (
               <div key={u.l} className="flex flex-col items-center">
-                <div className="tabular-nums font-bold leading-none text-3xl md:text-5xl">
+                <div className="tabular-nums font-bold leading-none text-2xl md:text-4xl">
                   {String(u.v).padStart(2, "0")}
                 </div>
-                <div className="uppercase tracking-widest text-[9px] md:text-[10px] mt-1 opacity-80">
+                <div className="uppercase tracking-widest text-[8px] md:text-[10px] mt-1 opacity-70">
                   {u.l}
                 </div>
               </div>
