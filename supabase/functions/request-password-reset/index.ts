@@ -5,6 +5,25 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Allow-list of redirect targets. We never trust caller-supplied redirectTo
+// verbatim — only matching values are accepted, otherwise we use the default.
+const ALLOWED_REDIRECTS = new Set([
+  "https://rollthejersey.com/reset-password",
+  "https://rollthejersey.lovable.app/reset-password",
+]);
+const DEFAULT_REDIRECT = "https://rollthejersey.com/reset-password";
+
+// Naive in-memory rate limiter (per cold-start). 5 requests / 10 min per IP
+// or per email. Prevents trivial email-bombing abuse. For stronger guarantees
+// move this to a DB table.
+const rl = new Map<string, number[]>();
+function rateLimit(key: string, limit = 5, windowMs = 10 * 60_000): boolean {
+  const now = Date.now();
+  const arr = (rl.get(key) || []).filter((t) => now - t < windowMs);
+  if (arr.length >= limit) { rl.set(key, arr); return false; }
+  arr.push(now); rl.set(key, arr); return true;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -16,6 +35,18 @@ Deno.serve(async (req) => {
       });
     }
 
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    if (!rateLimit(`ip:${ip}`) || !rateLimit(`email:${email.toLowerCase()}`, 3)) {
+      // Always return success to avoid leaking enumeration info, but skip work.
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const safeRedirect = (typeof redirectTo === "string" && ALLOWED_REDIRECTS.has(redirectTo))
+      ? redirectTo
+      : DEFAULT_REDIRECT;
+
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -25,7 +56,7 @@ Deno.serve(async (req) => {
     const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({
       type: "recovery",
       email,
-      options: { redirectTo: redirectTo || "https://rollthejersey.com/reset-password" },
+      options: { redirectTo: safeRedirect },
     });
 
     // Don't leak whether the email exists. Always return success.
@@ -55,6 +86,7 @@ Deno.serve(async (req) => {
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${Deno.env.get("SUPABASE_ANON_KEY")}`,
+        "x-internal-secret": Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
       },
       body: JSON.stringify({
         template: "password-reset",
