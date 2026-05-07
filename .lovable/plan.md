@@ -1,52 +1,44 @@
-# Plan
+## Plan: Sports Updates + Floating Widget + Account Nav Scroll + Security
 
-Five distinct improvements. Confirm before I implement.
+### 1. Sports Updates feature (api-football.com / API-Sports)
 
-## 1. Section Order — individual entries with parent label
+**Database (new migration):**
+- `sports` table — id, slug, name, label, api_provider (`api-football`, `api-formula-1`, `api-cricket`), api_host (e.g. `v3.football.api-sports.io`), enabled (bool), widget_enabled (bool), sort_order, icon, default_endpoint (JSON: e.g. fixtures with league/season), created_at/updated_at
+- `sports_api_keys` table (admin-only RLS) — id, sport_id, api_key, created_at. Or store key as Supabase secret per provider — see "Technical notes".
+- Seed: Football (enabled, widget_enabled=true), Formula 1 (enabled), Cricket (disabled placeholder).
+- RLS: public SELECT on `sports` (only enabled rows via policy), admin-only on api keys.
 
-Currently "Section Order" lists each top-level block once (Custom Product Sections, Custom Sections, Promo Banners, Hero Boxes). User wants every individual sub-item listed separately with its parent in brackets, so each can be reordered independently.
+**Edge function `sports-updates`:**
+- Takes `{ sport: slug, endpoint?: string, params?: object }`.
+- Looks up sport row + key, calls `https://{api_host}/{endpoint}` with `x-rapidapi-key` / `x-apisports-key` header.
+- 60s in-memory cache to avoid burning quota.
+- Returns normalized JSON.
 
-- In `src/pages/admin/LandingPage.tsx`, expand the `sectionOrder` source so:
-  - Each entry in `landing_custom_product_sections` becomes its own row: `"<Title> (Custom Product Section)"`.
-  - Each entry in `landing_custom_sections` becomes `"<Title> (Custom Section)"`.
-  - Each `landing_promos` slot → `"<Slot Name> (Promo Banner)"`.
-  - Each `landing_hero_boxes` entry → `"<Box Title> (Hero Box)"`.
-- Persist new shape in `site_config.landing_section_order` as an array of stable IDs (e.g. `custom_product:<id>`, `hero_box:<id>`).
-- Update `src/pages/Index.tsx` renderer to honor the granular order, rendering each individual section in the configured slot instead of grouped blocks.
-- Backwards compat: when old grouped IDs exist, auto-migrate on first load.
+**Admin UI:**
+- New page `src/pages/admin/SportsAdmin.tsx` — list/CRUD sports rows: enable/disable, toggle widget, set provider/host/default endpoint, edit API key (write-only field).
+- Add nav link in `AdminLayout` "Sports Updates".
 
-## 2. Sticky admin sidebar while scrolling tables
+**Public Sports page `/sports`:**
+- New `src/pages/Sports.tsx` with shadcn Tabs — one tab per enabled sport. Each tab fetches via the edge function and renders fixtures/standings/race schedule based on provider.
+- Lazy route added in `App.tsx`. Add nav entry (if `nav_items` is admin-managed, surface via `NavigationAdmin`; otherwise just link in footer).
 
-In `src/components/layout/AdminLayout.tsx`, make the desktop sidebar `sticky top-0 h-screen overflow-y-auto` so it stays visible when scrolling long tables (Products, Customers, etc).
+**Floating widget:**
+- New `src/components/SportsFloatingWidget.tsx` — bottom-right card showing latest scores for sports where `widget_enabled=true`. Tabs inside if multiple. Close button hides for the session via `sessionStorage`.
+- Mounted in `MainLayout` so it shows on all public pages but not in `AdminLayout`. Hidden on `/checkout` for cleanliness (configurable).
 
-## 3. Mobile admin nav: show 3, horizontal scroll for the rest
+### 2. Account nav: 3 visible + horizontal scroll
 
-On mobile (admin), replace the full-width vertical menu with a horizontal scroll bar showing 3 visible icons + label at a time, swipe sideways for the rest. Implemented in `AdminLayout.tsx` mobile branch with `overflow-x-auto snap-x` and `basis-1/3 snap-start` items.
+In `src/pages/account/AccountLayout.tsx`, replace `grid grid-cols-3` mobile layout with a horizontal `overflow-x-auto snap-x` strip where each item is `basis-1/3 snap-start shrink-0`, mirroring the admin sidebar pattern from `.lovable/plan.md` item 3. Desktop layout unchanged.
 
-## 4. Fingerprint (WebAuthn) login for admin & customers
+### 3. Security fixes
 
-Use the WebAuthn browser API (Touch ID / Android fingerprint / Windows Hello) — no native app needed.
+Re-run `security--get_scan_results`, fix every actionable finding (RLS gaps, function search_paths, etc.). Update `security--update_memory` for any intentional exceptions.
 
-- DB migration: new table `user_passkeys` { user_id, credential_id, public_key, counter, transports, device_label, created_at } with RLS so users only manage their own.
-- New edge functions: `webauthn-register-options`, `webauthn-register-verify`, `webauthn-login-options`, `webauthn-login-verify` (using `@simplewebauthn/server`).
-- Customer dashboard: new tab in `src/pages/account/` → "Security / Passkeys" where user can register fingerprint and see registered devices.
-- Login pages (`Auth.tsx` and `AdminLogin.tsx`): add "Sign in with fingerprint" button that calls `navigator.credentials.get()` and exchanges the assertion with the verify edge function, which then issues a Supabase session via `signInWithIdToken` / magic admin sign-in flow.
-- Admins use the same passkey flow — if the signed-in user has the admin role, AdminRoute lets them in.
+### Technical notes
 
-Note: Supabase Auth doesn't natively issue sessions from WebAuthn assertions. I'll implement it by having the verify function call the Supabase Admin API to create a one-time magic link / `generateLink`, then complete sign-in client side. This is the standard pattern.
+- Both keys are the same string; that's the API-Sports unified key. Stored encrypted in `sports_api_keys` (admin-only RLS, RPC reads it inside edge function via service role) — never sent to the client.
+- Endpoints: football → `/fixtures?live=all` (host `v3.football.api-sports.io`), F1 → `/races?season=2026` (host `v1.formula-1.api-sports.io`), cricket later (host `v1.cricket.api-sports.io`).
+- Widget poll interval: 60s while visible.
+- Page transition shouldn't fire when switching tabs (already implemented in `RouteLoadingBar.tsx`).
 
-## 5. Logo upload → auto base64 everywhere
-
-- In `src/pages/admin/SettingsAdmin.tsx` (or wherever logo upload lives), after upload:
-  1. Read the uploaded image, convert to base64 data URI.
-  2. Save both `logo_url` (CDN URL, for SEO/OG) and `logo_base64` (data URI, for instant render) into `site_config`.
-- Update every consumer (`Navbar`, `Footer`, `MobileMenu`, `AdminLayout`, email function, favicon link if applicable) to prefer `logo_base64` for instant paint, falling back to `logo_url`.
-- The `send-email` function already uses CID-embedded base64 — switch it to read `logo_base64` from `site_config` so admin updates propagate to emails too.
-
-## Technical notes
-
-- WebAuthn requires HTTPS — works on the published domain, not on `localhost` IPs.
-- I'll add `@simplewebauthn/browser` and `@simplewebauthn/server` deps.
-- Section order migration runs once client-side on first admin visit; no destructive DB change.
-
-Reply "go" and I'll start with the migration for `user_passkeys` and the section-order refactor in parallel.
+Reply "go" and I'll start with the migration.
