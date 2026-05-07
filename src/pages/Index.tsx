@@ -11,13 +11,14 @@ import NewsletterSection from "@/components/landing/NewsletterSection";
 import CtaBanner from "@/components/landing/CtaBanner";
 import CustomSection from "@/components/landing/CustomSection";
 import HeroBoxes from "@/components/landing/HeroBoxes";
+import MatchTimer from "@/components/landing/MatchTimer";
 import { useProducts } from "@/hooks/useProducts";
 import { useLandingConfig } from "@/hooks/useLandingConfig";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
 import { useSEOConfig } from "@/hooks/useSEO";
 
 const DEFAULT_ORDER = [
-  "hero", "categories", "marquee", "leagues", "heroBoxes", "promos", "customProductSections", "split", "customSections", "features", "newsletter", "cta",
+  "hero", "categories", "matchTimer", "marquee", "leagues", "heroBoxes", "promos", "customProductSections", "split", "customSections", "features", "newsletter", "cta",
 ];
 
 const Index = () => {
@@ -132,6 +133,7 @@ const Index = () => {
     switch (key) {
       case "hero": return show("hero") ? <HeroBanner key={key} /> : null;
       case "categories": return <FeaturedCollections key={key} />;
+      case "matchTimer": return show("matchTimer") ? <MatchTimer key={key} /> : null;
       case "marquee": return show("marquee") ? <BrandMarquee key={key} logos={cfg?.brandLogos} /> : null;
       case "leagues": return show("leagues") ? <LeagueCategories key={key} /> : null;
       // Legacy group keys are now expanded into individual entries above and
