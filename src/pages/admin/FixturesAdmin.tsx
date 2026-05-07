@@ -81,23 +81,32 @@ const FixturesAdmin = () => {
   const [editing, setEditing] = useState<Fixture | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Fixture | null>(null);
   const [form, setForm] = useState({ ...emptyForm });
-  const [headingEnabled, setHeadingEnabled] = useState(false);
-  const [headingText, setHeadingText] = useState("Upcoming Matches");
+  const [leaguesEnabled, setLeaguesEnabled] = useState(false);
+  const [leaguesText, setLeaguesText] = useState("Upcoming Matches");
+  const [fixturesEnabled, setFixturesEnabled] = useState(false);
+  const [fixturesText, setFixturesText] = useState("Scores & Fixtures");
 
   useQuery({
     queryKey: ["match_timer_heading_admin"],
     queryFn: async () => {
       const { data } = await (supabase as any)
         .from("site_config").select("value").eq("key", "match_timer_heading").maybeSingle();
-      const v = data?.value ?? { enabled: false, text: "Upcoming Matches" };
-      setHeadingEnabled(!!v.enabled);
-      setHeadingText(v.text ?? "Upcoming Matches");
+      const v = data?.value ?? {};
+      setLeaguesEnabled(!!(v.leagues_enabled ?? v.enabled));
+      setLeaguesText(v.leagues_text ?? v.text ?? "Upcoming Matches");
+      setFixturesEnabled(!!v.fixtures_enabled);
+      setFixturesText(v.fixtures_text ?? "Scores & Fixtures");
       return v;
     },
   });
 
   const saveHeading = async () => {
-    const value = { enabled: headingEnabled, text: headingText };
+    const value = {
+      leagues_enabled: leaguesEnabled,
+      leagues_text: leaguesText,
+      fixtures_enabled: fixturesEnabled,
+      fixtures_text: fixturesText,
+    };
     const { error } = await (supabase as any)
       .from("site_config")
       .upsert({ key: "match_timer_heading", value }, { onConflict: "key" });
@@ -237,15 +246,22 @@ const FixturesAdmin = () => {
         <Button onClick={openNew}><Plus className="h-4 w-4 mr-2" />Add Fixture</Button>
       </div>
 
-      <div className="border border-border p-4 mb-6 space-y-3">
-        <div className="flex items-center gap-3">
-          <Switch checked={headingEnabled} onCheckedChange={setHeadingEnabled} />
-          <span className="text-sm">Show section heading above the fixture banner</span>
+      <div className="border border-border p-4 mb-6 space-y-4">
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <Switch checked={leaguesEnabled} onCheckedChange={setLeaguesEnabled} />
+            <span className="text-sm">Show section heading above the Leagues tab</span>
+          </div>
+          <Input value={leaguesText} onChange={(e) => setLeaguesText(e.target.value)} placeholder="Leagues heading text" />
         </div>
-        <div className="flex gap-2">
-          <Input value={headingText} onChange={(e) => setHeadingText(e.target.value)} placeholder="Heading text (optional)" />
-          <Button variant="outline" onClick={saveHeading}>Save Heading</Button>
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <Switch checked={fixturesEnabled} onCheckedChange={setFixturesEnabled} />
+            <span className="text-sm">Show section heading above the Matches tab</span>
+          </div>
+          <Input value={fixturesText} onChange={(e) => setFixturesText(e.target.value)} placeholder="Matches heading text" />
         </div>
+        <Button variant="outline" onClick={saveHeading}>Save Headings</Button>
       </div>
 
       <div className="border border-border">
