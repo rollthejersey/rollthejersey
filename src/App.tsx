@@ -102,7 +102,6 @@ const App = () => (
               <Route path="/pages/contact" element={<Contact />} />
               <Route path="/blog" element={<MainLayout><BlogIndex /></MainLayout>} />
               <Route path="/blog/:slug" element={<MainLayout><BlogPost /></MainLayout>} />
-              <Route path="/sports" element={<MainLayout><Sports /></MainLayout>} />
 
               <Route path="/account/profile" element={<MainLayout><ProtectedRoute><Profile /></ProtectedRoute></MainLayout>} />
               <Route path="/account/orders" element={<MainLayout><ProtectedRoute><Orders /></ProtectedRoute></MainLayout>} />
@@ -138,7 +137,7 @@ const App = () => (
               <Route path="/rtj-admin/faqs" element={<AdminRoute><AdminFAQ /></AdminRoute>} />
               <Route path="/rtj-admin/emails" element={<AdminRoute><AdminEmailsInbox /></AdminRoute>} />
               <Route path="/rtj-admin/emails/contact-page" element={<AdminRoute><AdminContactPage /></AdminRoute>} />
-              <Route path="/rtj-admin/sports" element={<AdminRoute><AdminSports /></AdminRoute>} />
+              <Route path="/rtj-admin/fixtures" element={<AdminRoute><AdminFixtures /></AdminRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
