@@ -81,6 +81,30 @@ const FixturesAdmin = () => {
   const [editing, setEditing] = useState<Fixture | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Fixture | null>(null);
   const [form, setForm] = useState({ ...emptyForm });
+  const [headingEnabled, setHeadingEnabled] = useState(false);
+  const [headingText, setHeadingText] = useState("Upcoming Matches");
+
+  useQuery({
+    queryKey: ["match_timer_heading_admin"],
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from("site_config").select("value").eq("key", "match_timer_heading").maybeSingle();
+      const v = data?.value ?? { enabled: false, text: "Upcoming Matches" };
+      setHeadingEnabled(!!v.enabled);
+      setHeadingText(v.text ?? "Upcoming Matches");
+      return v;
+    },
+  });
+
+  const saveHeading = async () => {
+    const value = { enabled: headingEnabled, text: headingText };
+    const { error } = await (supabase as any)
+      .from("site_config")
+      .upsert({ key: "match_timer_heading", value }, { onConflict: "key" });
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Heading saved" });
+    qc.invalidateQueries({ queryKey: ["site-config", "match_timer_heading"] });
+  };
 
   const { data: fixtures = [] } = useQuery({
     queryKey: ["admin-fixtures"],
@@ -213,6 +237,17 @@ const FixturesAdmin = () => {
           </p>
         </div>
         <Button onClick={openNew}><Plus className="h-4 w-4 mr-2" />Add Fixture</Button>
+      </div>
+
+      <div className="border border-border p-4 mb-6 space-y-3">
+        <div className="flex items-center gap-3">
+          <Switch checked={headingEnabled} onCheckedChange={setHeadingEnabled} />
+          <span className="text-sm">Show section heading above the fixture banner</span>
+        </div>
+        <div className="flex gap-2">
+          <Input value={headingText} onChange={(e) => setHeadingText(e.target.value)} placeholder="Heading text (optional)" />
+          <Button variant="outline" onClick={saveHeading}>Save Heading</Button>
+        </div>
       </div>
 
       <div className="border border-border">
