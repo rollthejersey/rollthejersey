@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
@@ -32,6 +32,28 @@ const AdminLeagues = () => {
   const [editing, setEditing] = useState<League | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<League | null>(null);
   const [form, setForm] = useState({ name: "", slug: "", logo_url: "" });
+  const [autoScrollSec, setAutoScrollSec] = useState<number>(0);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await (supabase as any)
+        .from("site_config")
+        .select("value")
+        .eq("key", "leagues_autoscroll")
+        .maybeSingle();
+      const v = (data as any)?.value?.intervalSec;
+      if (typeof v === "number") setAutoScrollSec(v);
+    })();
+  }, []);
+
+  const saveAutoScroll = async () => {
+    const { error } = await (supabase as any)
+      .from("site_config")
+      .upsert({ key: "leagues_autoscroll", value: { intervalSec: Number(autoScrollSec) || 0 } }, { onConflict: "key" });
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Auto-scroll saved" });
+    qc.invalidateQueries({ queryKey: ["site-config", "leagues_autoscroll"] });
+  };
 
   const { data: leagues = [], isLoading } = useQuery({
     queryKey: ["admin-leagues"],
@@ -115,6 +137,22 @@ const AdminLeagues = () => {
           <p className="text-sm text-muted-foreground font-normal">Manage leagues for products and landing page</p>
         </div>
         <Button onClick={openNew}><Plus className="h-4 w-4 mr-2" />Add League</Button>
+      </div>
+
+      <div className="border border-border p-4 mb-6 flex flex-col sm:flex-row sm:items-end gap-3">
+        <div className="flex-1">
+          <Label className="text-xs uppercase tracking-wide">Auto-scroll interval (seconds)</Label>
+          <p className="text-xs text-muted-foreground mt-1">League buttons on the landing page auto-advance every N seconds. Set to 0 to disable.</p>
+        </div>
+        <Input
+          type="number"
+          min={0}
+          step={0.5}
+          value={autoScrollSec}
+          onChange={(e) => setAutoScrollSec(Number(e.target.value))}
+          className="sm:w-32"
+        />
+        <Button onClick={saveAutoScroll}>Save</Button>
       </div>
 
       <div className="border border-border">

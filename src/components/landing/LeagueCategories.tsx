@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -45,6 +45,36 @@ const LeagueCategories = () => {
   });
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const { data: autoScrollSec = 0 } = useQuery({
+    queryKey: ["site-config", "leagues_autoscroll"],
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from("site_config")
+        .select("value")
+        .eq("key", "leagues_autoscroll")
+        .maybeSingle();
+      const v = (data as any)?.value?.intervalSec;
+      return typeof v === "number" ? v : 0;
+    },
+  });
+
+  useEffect(() => {
+    if (!autoScrollSec || autoScrollSec <= 0) return;
+    if (isPaused) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    const id = setInterval(() => {
+      if (!el) return;
+      const itemWidth = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 100;
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 0) return;
+      const next = el.scrollLeft + itemWidth >= maxScroll - 2 ? 0 : el.scrollLeft + itemWidth;
+      el.scrollTo({ left: next, behavior: "smooth" });
+    }, autoScrollSec * 1000);
+    return () => clearInterval(id);
+  }, [autoScrollSec, isPaused, leagues.length]);
 
   if (leagues.length === 0) return null;
 
@@ -69,6 +99,10 @@ const LeagueCategories = () => {
           ref={scrollRef}
           className="flex gap-0 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-2 md:justify-center"
           style={{ WebkitOverflowScrolling: "touch" }}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={() => setIsPaused(true)}
+          onTouchEnd={() => setIsPaused(false)}
         >
           {leagues.map((league) => (
             <button
