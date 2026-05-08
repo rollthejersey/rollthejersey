@@ -111,8 +111,8 @@ const MobileMenu = ({
                 <Link to="/account/profile" onClick={onClose} className={menuItemBase}>
                   My Account
                 </Link>
-                <Link to="/account/orders" onClick={onClose} className={menuItemBase}>
-                  Orders
+                <Link to="/account/addresses" onClick={onClose} className={menuItemBase}>
+                  Address
                 </Link>
                 <Link to="/account/wishlist" onClick={onClose} className={menuItemBase}>
                   Wishlist
