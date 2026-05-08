@@ -13,6 +13,9 @@ import { useSEOConfig } from "@/hooks/useSEO";
 import { useSwipe } from "@/hooks/useSwipe";
 import RelatedProducts from "@/components/RelatedProducts";
 import { useProductPresence } from "@/hooks/useProductPresence";
+import ProductReviews from "@/components/ProductReviews";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -28,6 +31,22 @@ const ProductDetail = () => {
   const viewerCount = useProductPresence(product?.id);
 
   const images = (product?.images as string[]) ?? [];
+
+  // Reviews aggregate (for SEO JSON-LD). Component below renders the full UI.
+  const { data: reviewStats } = useQuery({
+    queryKey: ["review-stats", product?.id],
+    enabled: !!product?.id,
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from("public_reviews")
+        .select("rating, body, title, reviewer_name, created_at")
+        .eq("product_id", product!.id);
+      const list = (data ?? []) as Array<{ rating: number; body: string | null; title: string | null; reviewer_name: string | null; created_at: string }>;
+      const count = list.length;
+      const avg = count > 0 ? list.reduce((a, r) => a + (r.rating || 0), 0) / count : 0;
+      return { count, avg, list };
+    },
+  });
 
   const nextImg = useCallback(() => {
     if (images.length > 1) {
@@ -177,6 +196,24 @@ const ProductDetail = () => {
       },
     },
   ];
+
+  if (reviewStats && reviewStats.count > 0) {
+    (productLd[1] as any).aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: Number(reviewStats.avg.toFixed(2)),
+      reviewCount: reviewStats.count,
+      bestRating: 5,
+      worstRating: 1,
+    };
+    (productLd[1] as any).review = reviewStats.list.slice(0, 20).map((r) => ({
+      "@type": "Review",
+      reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+      author: { "@type": "Person", name: r.reviewer_name || "Customer" },
+      datePublished: r.created_at,
+      name: r.title || undefined,
+      reviewBody: r.body || undefined,
+    }));
+  }
 
   const handleVariantSelect = (variantId: string) => {
     const newId = variantId === selectedVariantId ? null : variantId;
@@ -395,6 +432,8 @@ const ProductDetail = () => {
         excludeId={product.id}
         categoryName={product.category?.name}
       />
+
+      <ProductReviews productId={product.id} productName={product.name} />
     </div>
   );
 };
