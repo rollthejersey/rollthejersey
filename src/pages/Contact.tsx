@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { Mail, Phone, MapPin, Send, CheckCircle2, Loader2 } from "lucide-react";
@@ -25,7 +26,26 @@ type FormState = z.infer<typeof contactSchema>;
 const initialForm: FormState = { name: "", email: "", phone: "", subject: "", message: "" };
 
 const Contact = () => {
-  const [form, setForm] = useState<FormState>(initialForm);
+  const [searchParams] = useSearchParams();
+  const productRef = searchParams.get("product") || "";
+  const subjectParam = searchParams.get("subject") || "";
+  const [form, setForm] = useState<FormState>(() => ({
+    ...initialForm,
+    subject: subjectParam,
+    message: productRef ? `Regarding product: ${productRef}\n\n` : "",
+  }));
+  useEffect(() => {
+    if (subjectParam || productRef) {
+      setForm((f) => ({
+        ...f,
+        subject: subjectParam || f.subject,
+        message: productRef && !f.message.includes(productRef)
+          ? `Regarding product: ${productRef}\n\n${f.message}`
+          : f.message,
+      }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subjectParam, productRef]);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
