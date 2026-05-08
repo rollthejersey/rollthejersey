@@ -274,6 +274,59 @@ const Checkout = () => {
               <Input value={form.country} disabled />
             </div>
           </div>
+
+          {/* Delivery method */}
+          <div className="space-y-3 pt-2">
+            <div>
+              <Label className="text-base font-semibold">Delivery method</Label>
+              <p className="text-xs text-muted-foreground mt-1">
+                Cash on Delivery is free — you only pay when you receive your order.
+              </p>
+            </div>
+            <div className="space-y-2">
+              {paymentMethods.map((m) => {
+                const disabled = !m.is_enabled;
+                const selected = paymentMethod === m.key;
+                return (
+                  <button
+                    type="button"
+                    key={m.id}
+                    disabled={disabled}
+                    onClick={() => !disabled && setPaymentMethod(m.key)}
+                    className={cn(
+                      "w-full text-left border rounded-lg p-3 transition-colors",
+                      selected && !disabled
+                        ? "border-foreground bg-secondary/40"
+                        : "border-border hover:bg-secondary/20",
+                      disabled && "opacity-50 cursor-not-allowed hover:bg-transparent"
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={cn(
+                            "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
+                            selected && !disabled ? "border-foreground" : "border-muted-foreground"
+                          )}
+                        >
+                          {selected && !disabled && <span className="w-2 h-2 rounded-full bg-foreground" />}
+                        </span>
+                        <span className="text-sm font-medium">{m.label}</span>
+                      </div>
+                      {disabled && (
+                        <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                          Coming soon
+                        </span>
+                      )}
+                    </div>
+                    {m.description && (
+                      <p className="text-xs text-muted-foreground mt-2 ml-7">{m.description}</p>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Right — Order Summary */}
