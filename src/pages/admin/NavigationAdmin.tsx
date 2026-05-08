@@ -26,6 +26,8 @@ const AdminNavigation = () => {
   const [builtinEnabled, setBuiltinEnabled] = useState<Record<string, boolean>>({
     search: true, support: true, account: true, cart: true, wishlist: true,
   });
+  const defaultBuiltinOrder = ["search", "support", "account", "cart", "wishlist"];
+  const [builtinOrder, setBuiltinOrder] = useState<string[]>(defaultBuiltinOrder);
 
   const { data: config } = useQuery({
     queryKey: ["site-config", "nav_links"],
@@ -96,6 +98,11 @@ const AdminNavigation = () => {
     if (builtinConfig && typeof builtinConfig === "object") {
       if (builtinConfig.urls) setBuiltinUrls((u) => ({ ...u, ...builtinConfig.urls }));
       if (builtinConfig.enabled) setBuiltinEnabled((e) => ({ ...e, ...builtinConfig.enabled }));
+      if (Array.isArray(builtinConfig.order) && builtinConfig.order.length) {
+        const saved = builtinConfig.order.filter((k: string) => defaultBuiltinOrder.includes(k));
+        const missing = defaultBuiltinOrder.filter((k) => !saved.includes(k));
+        setBuiltinOrder([...saved, ...missing]);
+      }
     }
   }, [builtinConfig]);
 
@@ -188,7 +195,7 @@ const AdminNavigation = () => {
       { onConflict: "key" }
     );
     const { error: e4 } = await (supabase as any).from("site_config").upsert(
-      { key: "nav_builtin", value: { urls: builtinUrls, enabled: builtinEnabled }, updated_at: now },
+      { key: "nav_builtin", value: { urls: builtinUrls, enabled: builtinEnabled, order: builtinOrder }, updated_at: now },
       { onConflict: "key" }
     );
 
