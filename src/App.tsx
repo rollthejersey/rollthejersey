@@ -60,6 +60,7 @@ const AdminContactPage = lazy(() => import("./pages/admin/ContactPageAdmin"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminInfo = lazy(() => import("./pages/admin/AdminInfo"));
 const AdminFixtures = lazy(() => import("./pages/admin/FixturesAdmin"));
+const AdminPaymentMethods = lazy(() => import("./pages/admin/PaymentMethodsAdmin"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
