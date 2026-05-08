@@ -28,7 +28,16 @@ Deno.serve(async (req) => {
     // is configured, signature is mandatory; if not, we still accept but log.
     const svixSecret = Deno.env.get("RESEND_WEBHOOK_SECRET") || Deno.env.get("SVIX_WEBHOOK_SECRET");
     const rawBody = await req.text();
-    if (svixSecret) {
+    if (!svixSecret) {
+      // Refuse to operate without a configured signing secret. Without this
+      // guard, anyone on the internet could POST fake inbound emails into the
+      // admin inbox.
+      console.error("inbound-email: RESEND_WEBHOOK_SECRET / SVIX_WEBHOOK_SECRET is not configured");
+      return new Response(JSON.stringify({ error: "Webhook signing secret not configured" }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    {
       const svixId = req.headers.get("svix-id");
       const svixTs = req.headers.get("svix-timestamp");
       const svixSig = req.headers.get("svix-signature");
