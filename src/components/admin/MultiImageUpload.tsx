@@ -4,15 +4,21 @@ import { Button } from "@/components/ui/button";
 import ImageUpload from "./ImageUpload";
 import { Plus, Trash2, GripVertical } from "lucide-react";
 
+type AspectMode = "free" | "square" | "rectangle" | "portrait";
+
 interface MultiImageUploadProps {
   value: string[];
   onChange: (urls: string[]) => void;
   bucket?: string;
   folder?: string;
+  /** Suggested initial aspect ratio applied to all images (unified cropper). */
+  suggestedAspect?: AspectMode;
 }
 
-const MultiImageUpload = ({ value, onChange, bucket = "media", folder = "products" }: MultiImageUploadProps) => {
+const MultiImageUpload = ({ value, onChange, bucket = "media", folder = "products", suggestedAspect = "free" }: MultiImageUploadProps) => {
   const [dragIdx, setDragIdx] = useState<number | null>(null);
+  // Unified cropper: a single aspect mode shared by every image slot.
+  const [aspectMode, setAspectMode] = useState<AspectMode>(suggestedAspect);
 
   const addImage = () => onChange([...value, ""]);
 
@@ -57,7 +63,16 @@ const MultiImageUpload = ({ value, onChange, bucket = "media", folder = "product
             <GripVertical className="h-4 w-4 text-muted-foreground" />
           </div>
           <div className="flex-1">
-            <ImageUpload value={img} onChange={(val) => updateImage(i, val)} label={`Image ${i + 1}`} bucket={bucket} folder={folder} />
+            <ImageUpload
+              value={img}
+              onChange={(val) => updateImage(i, val)}
+              label={`Image ${i + 1}`}
+              bucket={bucket}
+              folder={folder}
+              suggestedAspect={suggestedAspect}
+              aspectMode={aspectMode}
+              onAspectModeChange={setAspectMode}
+            />
           </div>
           <Button variant="ghost" size="icon" onClick={() => removeImage(i)} className="mt-8" aria-label={`Remove image ${i + 1}`}>
             <Trash2 className="h-4 w-4" />
