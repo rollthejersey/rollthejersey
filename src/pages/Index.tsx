@@ -185,7 +185,19 @@ const Index = () => {
           </div>
         </>
       ) : (
-        expandedOrder.map((key: string) => renderSection(key))
+        expandedOrder.map((key: string, idx: number) => {
+          const node = renderSection(key);
+          if (!node) return null;
+          // First 2 visible sections paint normally; everything below the
+          // fold gets content-visibility:auto so the browser can skip
+          // layout/paint until it scrolls into view. Massive mobile win.
+          if (idx < 2) return node;
+          return (
+            <div key={key} className="lazy-paint">
+              {node}
+            </div>
+          );
+        })
       )}
     </div>
   );

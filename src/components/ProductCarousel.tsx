@@ -54,6 +54,16 @@ const ProductCarousel = ({ title, products }: { title: string; products: Product
   useEffect(() => {
     const section = sectionRef.current;
     if (!section || maxScroll <= 0) return;
+    // Skip the wheel-hijack scroll behaviour on touch/small screens —
+    // wheel events don't fire on touch and the rAF + listener wastes
+    // main-thread time. Touch users get native horizontal swipe instead.
+    const isTouch = typeof window !== "undefined" &&
+      (window.matchMedia?.("(pointer: coarse)").matches || window.innerWidth < 1024);
+    if (isTouch) {
+      const track = trackRef.current;
+      if (track) track.style.overflowX = "auto";
+      return;
+    }
 
     const handleWheel = (e: WheelEvent) => {
       const rect = section.getBoundingClientRect();
