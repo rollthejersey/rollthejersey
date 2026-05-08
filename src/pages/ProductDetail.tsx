@@ -71,7 +71,7 @@ const ProductDetail = () => {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="aspect-square bg-secondary animate-pulse" />
+          <div className="aspect-[3/4] bg-secondary animate-pulse" />
           <div className="space-y-4">
             <div className="h-6 w-32 bg-secondary animate-pulse" />
             <div className="h-10 w-64 bg-secondary animate-pulse" />
@@ -274,7 +274,7 @@ const ProductDetail = () => {
         {/* Image Gallery — swipeable on touch */}
         <div className="space-y-4">
           <div
-            className="relative aspect-square bg-secondary overflow-hidden touch-pan-y"
+            className="relative aspect-[3/4] bg-secondary overflow-hidden touch-pan-y"
             {...swipeHandlers}
           >
             <ImageMagnifier src={displayImageSrc} alt={product.name} />
