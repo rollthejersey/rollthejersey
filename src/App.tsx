@@ -9,6 +9,7 @@ import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import AdminRoute from "@/components/auth/AdminRoute";
 import MainLayout from "@/components/layout/MainLayout";
 import PageLoadingOverlay from "@/components/layout/PageLoadingOverlay";
+import ScrollToTop from "@/components/ScrollToTop";
 
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -81,6 +82,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <ScrollToTop />
           <Suspense fallback={<PageLoadingOverlay />}>
             <Routes>
               <Route path="/auth" element={<Auth />} />
