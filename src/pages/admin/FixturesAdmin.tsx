@@ -352,6 +352,14 @@ const FixturesAdmin = () => {
                 <Label>League / Tournament Name</Label>
                 <Input value={form.league_name} onChange={(e) => setForm({ ...form, league_name: e.target.value })} placeholder="e.g. FIFA World Cup 2026" />
               </div>
+              <div className="space-y-2">
+                <Label>Group Stage</Label>
+                <Input value={form.group_name} onChange={(e) => setForm({ ...form, group_name: e.target.value })} placeholder="e.g. Group A" />
+              </div>
+              <div className="space-y-2">
+                <Label>Stadium</Label>
+                <Input value={form.stadium} onChange={(e) => setForm({ ...form, stadium: e.target.value })} placeholder="e.g. Estadio Azteca" />
+              </div>
               <div className="space-y-2 col-span-2">
                 <ImageUpload label="League Logo" value={form.league_logo_url} onChange={(url) => setForm({ ...form, league_logo_url: url })} />
               </div>
