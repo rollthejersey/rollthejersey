@@ -15,6 +15,8 @@ export interface Fixture {
   home_logo_url: string | null;
   away_logo_url: string | null;
   starts_at: string | null;
+  stadium: string | null;
+  group_name: string | null;
   is_featured: boolean;
   is_active: boolean;
   sort_order: number;
