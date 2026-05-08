@@ -116,9 +116,9 @@ const Row = ({ f }: { f: Fixture }) => {
           <span className="truncate text-xs sm:text-sm md:text-lg lg:text-xl">{f.away_label}</span>
         </div>
       </div>
-      {(f.subtitle || f.league_name) && (
+      {(f.subtitle || f.league_name || f.group_name || f.stadium) && (
         <div className="mt-2 md:mt-3 text-center text-[9px] sm:text-[10px] md:text-xs lg:text-sm uppercase tracking-wider opacity-70">
-          {[f.subtitle, f.league_name].filter(Boolean).join("  -  ")}
+          {[f.group_name, f.stadium, f.subtitle, f.league_name].filter(Boolean).join("  -  ")}
         </div>
       )}
     </div>
