@@ -12,9 +12,14 @@ interface ImageUploadProps {
   label?: string;
   bucket?: string;
   folder?: string;
+  /** Initial / suggested aspect ratio. Defaults to "free". */
+  suggestedAspect?: AspectMode;
+  /** Optional controlled aspect mode (lift state to parent for unified cropping). */
+  aspectMode?: AspectMode;
+  onAspectModeChange?: (m: AspectMode) => void;
 }
 
-type AspectMode = "free" | "square" | "rectangle";
+type AspectMode = "free" | "square" | "rectangle" | "portrait";
 
 const SUPABASE_URL = "https://efubffrsnjeiqttqxlfd.supabase.co";
 
@@ -72,19 +77,37 @@ async function uploadToSupabase(file: Blob | File, bucket: string, folder: strin
   return `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${fileName}`;
 }
 
-const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploads" }: ImageUploadProps) => {
+const ImageUpload = ({
+  value,
+  onChange,
+  label,
+  bucket = "media",
+  folder = "uploads",
+  suggestedAspect = "free",
+  aspectMode: aspectModeProp,
+  onAspectModeChange,
+}: ImageUploadProps) => {
   const [cropOpen, setCropOpen] = useState(false);
   const [cropSrc, setCropSrc] = useState("");
   const [cropFile, setCropFile] = useState<File | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<any>(null);
-  const [aspectMode, setAspectMode] = useState<AspectMode>("free");
+  const [aspectModeInternal, setAspectModeInternal] = useState<AspectMode>(suggestedAspect);
+  const aspectMode = aspectModeProp ?? aspectModeInternal;
+  const setAspectMode = (m: AspectMode) => {
+    if (onAspectModeChange) onAspectModeChange(m);
+    else setAspectModeInternal(m);
+  };
   const [isDragOver, setIsDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const aspect = aspectMode === "square" ? 1 : aspectMode === "rectangle" ? 16 / 9 : undefined;
+  const aspect =
+    aspectMode === "square" ? 1
+    : aspectMode === "rectangle" ? 16 / 9
+    : aspectMode === "portrait" ? 3 / 4
+    : undefined;
 
   const onCropComplete = useCallback((_: any, croppedPixels: any) => {
     setCroppedAreaPixels(croppedPixels);
@@ -251,6 +274,12 @@ const ImageUpload = ({ value, onChange, label, bucket = "media", folder = "uploa
             </Button>
             <Button type="button" variant={aspectMode === "rectangle" ? "default" : "outline"} size="sm" onClick={() => setAspectMode("rectangle")} aria-pressed={aspectMode === "rectangle"}>
               <RectangleHorizontal className="h-3 w-3 mr-1" />Rectangle
+            </Button>
+            <Button type="button" variant={aspectMode === "portrait" ? "default" : "outline"} size="sm" onClick={() => setAspectMode("portrait")} aria-pressed={aspectMode === "portrait"} title="3:4 — recommended for product photos">
+              <RectangleHorizontal className="h-3 w-3 mr-1 rotate-90" />Portrait 3:4
+              {suggestedAspect === "portrait" && aspectMode !== "portrait" && (
+                <span className="ml-1 text-[10px] opacity-70">(suggested)</span>
+              )}
             </Button>
           </div>
 
