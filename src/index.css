@@ -426,3 +426,24 @@
   }
 }
 
+/* GPU-composited brand logo marquee — replaces JS rAF loop. */
+@keyframes brand-marquee-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+.brand-marquee-track {
+  animation-name: brand-marquee-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-marquee-track { animation: none; }
+}
+
+/* Skip painting/layout for offscreen landing sections on mobile.
+   Browser still measures intrinsic size so scrollbar stays accurate. */
+.lazy-paint {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 600px;
+}
+
