@@ -131,7 +131,7 @@ const ProductEdit = () => {
   }, [productCountries]);
 
   const handleNameChange = (name: string) => {
-    setForm(prev => ({ ...prev, name, slug: isNew ? slugify(name) : prev.slug }));
+    setForm(prev => ({ ...prev, name, slug: slugify(name) }));
   };
 
   const addVariant = () => setVariants([...variants, { name: "", sku: "", price: "", stock: "0", image_url: "" }]);

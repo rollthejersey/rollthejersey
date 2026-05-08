@@ -122,7 +122,7 @@ const AdminCategories = () => {
           <DialogContent>
             <DialogHeader><DialogTitle>{editing ? "Edit Category" : "New Category"}</DialogTitle></DialogHeader>
             <form onSubmit={handleSave} className="space-y-4">
-              <div className="space-y-2"><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value, slug: editing ? form.slug : slugify(e.target.value) })} required /></div>
+              <div className="space-y-2"><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value, slug: slugify(e.target.value) })} required /></div>
               <div className="space-y-2"><Label>Slug</Label><Input value={`/categories/${form.slug}`} readOnly className="bg-muted" /></div>
               <div className="space-y-2">
                 <Label>Parent Category</Label>

@@ -179,8 +179,12 @@ const AdminPages = () => {
             <section className="border border-border rounded-md p-4 space-y-4">
               <h3 className="text-sm font-medium uppercase tracking-widest text-muted-foreground">Basic Info</h3>
               <div className="grid grid-cols-2 gap-4">
-                <div><Label>Page Title</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required /></div>
-                <div><Label>Slug / URL</Label><Input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} required placeholder="e.g. about" /></div>
+                <div><Label>Page Title</Label><Input value={form.title} onChange={(e) => {
+                  const title = e.target.value;
+                  const slug = title.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_]+/g, "-").replace(/-+/g, "-");
+                  setForm({ ...form, title, slug });
+                }} required /></div>
+                <div><Label>Slug / URL</Label><Input value={form.slug} readOnly className="bg-muted/30" required placeholder="e.g. about" /></div>
               </div>
               <div className="grid grid-cols-3 gap-4">
                 <div>
