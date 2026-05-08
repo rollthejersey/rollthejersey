@@ -332,16 +332,32 @@ const AdminNavigation = () => {
         </div>
       </div>
       <div className="border border-border divide-y divide-border mb-8">
-        {[
-          { key: "search", label: "Search", icon: "Search", editableUrl: false },
-          { key: "support", label: "Support", icon: "Headphones", editableUrl: true },
-          { key: "account", label: "Account / Login", icon: "User", editableUrl: true },
-          { key: "cart", label: "Cart / Bag", icon: "ShoppingBag", editableUrl: true },
-          { key: "wishlist", label: "Wishlist", icon: "Heart", editableUrl: true },
-        ].map((b) => {
+        {(() => {
+          const meta: Record<string, { label: string; icon: string; editableUrl: boolean }> = {
+            search: { label: "Search", icon: "Search", editableUrl: false },
+            support: { label: "Support", icon: "Headphones", editableUrl: true },
+            account: { label: "Account / Login", icon: "User", editableUrl: true },
+            cart: { label: "Cart / Bag", icon: "ShoppingBag", editableUrl: true },
+            wishlist: { label: "Wishlist", icon: "Heart", editableUrl: true },
+          };
+          return builtinOrder.map((key, i) => {
+            const b = { key, ...meta[key] };
           const Icon = navIconMap[b.icon] ?? navIconMap.Star;
           return (
             <div key={b.key} className="p-4 flex items-center gap-4">
+              <div className="flex flex-col items-center gap-1 shrink-0">
+                <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === 0} onClick={() => moveBuiltin(i, -1)}><ArrowUp className="h-3 w-3" /></Button>
+                <Input
+                  type="number"
+                  min={1}
+                  max={builtinOrder.length}
+                  value={i + 1}
+                  onChange={(e) => setBuiltinPriority(i, e.target.value)}
+                  className="h-7 w-12 text-center text-xs px-1"
+                  title="Priority (1 = first)"
+                />
+                <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === builtinOrder.length - 1} onClick={() => moveBuiltin(i, 1)}><ArrowDown className="h-3 w-3" /></Button>
+              </div>
               <div className="flex items-center justify-center w-10 shrink-0 text-muted-foreground">
                 <Icon className="h-5 w-5" />
               </div>
@@ -400,7 +416,8 @@ const AdminNavigation = () => {
               </label>
             </div>
           );
-        })}
+          });
+        })()}
       </div>
 
       {/* Custom Action Buttons */}
