@@ -71,7 +71,7 @@ const ProductSection = ({ label, title, products, viewAllLink, labelAnimation, a
           labelAnimation={labelAnimation}
           animationSpeed={animationSpeed}
         />
-        <div className="relative group">
+        <div className="relative">
           <div
             ref={trackRef}
             className="flex gap-4 md:gap-6 overflow-x-auto scrollbar-hide snap-x snap-mandatory"

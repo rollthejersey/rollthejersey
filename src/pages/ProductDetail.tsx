@@ -3,7 +3,7 @@ import { useProduct } from "@/hooks/useProducts";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, Eye } from "lucide-react";
+import { Minus, Plus, Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useCallback } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
@@ -237,10 +237,30 @@ const ProductDetail = () => {
         {/* Image Gallery — swipeable on touch */}
         <div className="space-y-4">
           <div
-            className="aspect-square bg-secondary overflow-hidden touch-pan-y"
+            className="relative aspect-square bg-secondary overflow-hidden touch-pan-y"
             {...swipeHandlers}
           >
             <ImageMagnifier src={displayImageSrc} alt={product.name} />
+            {images.length > 1 && (
+              <>
+                <button
+                  onClick={prevImg}
+                  aria-label="Previous image"
+                  className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 items-center justify-center w-10 h-10 rounded-full border-2 border-muted bg-secondary text-secondary-foreground overflow-hidden transition-all duration-300 hover:scale-110 group/btn"
+                >
+                  <span className="absolute inset-0 rounded-full bg-background scale-0 group-hover/btn:scale-100 transition-transform duration-500 ease-out" />
+                  <ChevronLeft className="h-5 w-5 relative z-10 transition-transform duration-300 group-hover/btn:-translate-x-0.5 group-hover/btn:text-foreground" />
+                </button>
+                <button
+                  onClick={nextImg}
+                  aria-label="Next image"
+                  className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 items-center justify-center w-10 h-10 rounded-full border-2 border-muted bg-secondary text-secondary-foreground overflow-hidden transition-all duration-300 hover:scale-110 group/btn"
+                >
+                  <span className="absolute inset-0 rounded-full bg-background scale-0 group-hover/btn:scale-100 transition-transform duration-500 ease-out" />
+                  <ChevronRight className="h-5 w-5 relative z-10 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:text-foreground" />
+                </button>
+              </>
+            )}
           </div>
           {images.length > 1 && (
             <>
