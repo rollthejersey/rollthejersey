@@ -37,7 +37,7 @@ const FeaturedCountdown = ({ f }: { f: Fixture }) => {
   const c = useCountdown(f.starts_at);
   return (
     <div className="relative w-full bg-secondary text-secondary-foreground px-3 sm:px-5 md:px-10 lg:px-14 py-2.5 sm:py-3 md:py-5 lg:py-6">
-      <div className="flex items-center gap-2 sm:gap-3 md:gap-6 lg:gap-8">
+      <div className="md:container md:mx-auto md:px-4 flex items-center gap-2 sm:gap-3 md:gap-6 lg:gap-8">
         {f.league_logo_url && (
           <img
             src={f.league_logo_url}
