@@ -16,7 +16,7 @@ const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
 
   return (
     <Sheet open={open} onOpenChange={onClose}>
-      <SheetContent side="right" className="w-[380px] flex flex-col p-0">
+      <SheetContent side="right" className="w-[300px] flex flex-col p-0">
         <SheetHeader className="p-0 border-b border-border">
           <SheetTitle className="uppercase tracking-widest text-sm bg-secondary text-secondary-foreground px-6 py-4 m-0">
             Your Bag ({cartItems.length})
