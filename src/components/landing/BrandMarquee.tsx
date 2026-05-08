@@ -1,41 +1,25 @@
-import { useEffect, useRef } from "react";
-
 interface Props {
   logos?: string[] | null;
 }
 
 const BrandMarquee = ({ logos }: Props) => {
-  const trackRef = useRef<HTMLDivElement>(null);
   const validLogos = (logos ?? []).filter((l) => l);
   const hasLogos = validLogos.length > 0;
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track || !hasLogos) return;
-    let raf: number;
-    let pos = 0;
-    const speed = 0.5;
-
-    const animate = () => {
-      pos -= speed;
-      if (Math.abs(pos) >= track.scrollWidth / 2) pos = 0;
-      track.style.transform = `translateX(${pos}px)`;
-      raf = requestAnimationFrame(animate);
-    };
-    raf = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(raf);
-  }, [hasLogos, validLogos.length]);
 
   if (!hasLogos) return null;
 
   const doubled = [...validLogos, ...validLogos];
+  // Duration scales with logo count so speed stays constant regardless of set size.
+  const durationSec = Math.max(20, validLogos.length * 4);
 
   return (
-    <section className="py-6 border-y border-border overflow-hidden bg-background">
+    <section
+      className="py-6 border-y border-border overflow-hidden bg-background"
+      style={{ contentVisibility: "auto", containIntrinsicSize: "120px" } as React.CSSProperties}
+    >
       <div
-        ref={trackRef}
-        className="flex items-center gap-12 whitespace-nowrap will-change-transform"
-        style={{ width: "max-content" }}
+        className="flex items-center gap-12 whitespace-nowrap will-change-transform brand-marquee-track"
+        style={{ width: "max-content", animationDuration: `${durationSec}s` }}
       >
         {doubled.map((logo, i) => (
           <img
@@ -44,6 +28,7 @@ const BrandMarquee = ({ logos }: Props) => {
             alt="Brand"
             className="h-8 sm:h-10 md:h-12 w-auto object-contain select-none"
             loading="lazy"
+            decoding="async"
           />
         ))}
       </div>
