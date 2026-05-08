@@ -40,6 +40,19 @@ const ProductReviews = ({ productId, productName }: Props) => {
   const [body, setBody] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const profanityCheck = useMemo(() => {
+    const t = containsProfanity(title);
+    if (t.flagged) return t;
+    return containsProfanity(body);
+  }, [title, body]);
+
+  const tooShort = body.trim().length > 0 && body.trim().length < 5;
+  const canSubmit =
+    rating > 0 &&
+    body.trim().length >= 5 &&
+    !profanityCheck.flagged &&
+    !submitting;
+
   const { data: reviews = [] } = useQuery({
     queryKey: ["public-reviews", productId],
     queryFn: async (): Promise<PublicReview[]> => {
@@ -91,11 +104,14 @@ const ProductReviews = ({ productId, productName }: Props) => {
       toast({ title: "Too long", description: "Please shorten your review.", variant: "destructive" });
       return;
     }
-
-    const titleCheck = containsProfanity(title);
-    const bodyCheck = containsProfanity(body);
-    const flagged = titleCheck.flagged || bodyCheck.flagged;
-    const flagReason = titleCheck.reason || bodyCheck.reason || null;
+    if (profanityCheck.flagged) {
+      toast({
+        title: "Offensive words detected",
+        description: "Please be humble and rewrite your review without inappropriate language.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setSubmitting(true);
     const { error } = await (supabase as any).from("reviews").insert({
@@ -104,9 +120,9 @@ const ProductReviews = ({ productId, productName }: Props) => {
       rating,
       title: title.trim() || null,
       body: body.trim(),
-      status: flagged ? "pending" : "approved",
-      flagged,
-      flag_reason: flagReason,
+      status: "approved",
+      flagged: false,
+      flag_reason: null,
     });
     setSubmitting(false);
 
@@ -115,12 +131,7 @@ const ProductReviews = ({ productId, productName }: Props) => {
       return;
     }
 
-    toast({
-      title: flagged ? "Submitted for review" : "Thanks for your review!",
-      description: flagged
-        ? "Your review will appear after moderation."
-        : "Your review is now live.",
-    });
+    toast({ title: "Thanks for your review!", description: "Your review is now live." });
     setOpen(false);
     setRating(0);
     setTitle("");
@@ -270,10 +281,35 @@ const ProductReviews = ({ productId, productName }: Props) => {
                 maxLength={2000}
                 placeholder="What did you love? What could be better?"
               />
-              <p className="text-xs text-muted-foreground text-right">{body.length}/2000</p>
+              <div className="flex justify-between items-start gap-3">
+                {profanityCheck.flagged ? (
+                  <p className="text-xs text-destructive">
+                    Offensive words detected — please be humble and rewrite kindly.
+                  </p>
+                ) : tooShort ? (
+                  <p className="text-xs text-muted-foreground">Min. 5 characters.</p>
+                ) : (
+                  <span />
+                )}
+                <p className="text-xs text-muted-foreground text-right shrink-0">
+                  {body.length}/2000
+                </p>
+              </div>
             </div>
-            <Button onClick={handleSubmit} disabled={submitting} className="w-full" size="lg" arrow>
-              {submitting ? "Submitting..." : "Submit review"}
+            <Button
+              onClick={handleSubmit}
+              disabled={!canSubmit}
+              className={`w-full transition-opacity duration-300 ${
+                profanityCheck.flagged ? "opacity-40" : ""
+              }`}
+              size="lg"
+              arrow
+            >
+              {submitting
+                ? "Submitting..."
+                : profanityCheck.flagged
+                ? "Offensive words detected"
+                : "Submit review"}
             </Button>
           </div>
         </DialogContent>
