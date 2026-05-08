@@ -83,11 +83,11 @@
   }
   h1 {
     font-size: clamp(1.75rem, 4vw, 3rem);
-    @apply font-semibold leading-tight;
+    @apply font-medium leading-tight;
   }
   h2 {
     font-size: clamp(1.25rem, 3vw, 2.25rem);
-    @apply font-semibold leading-tight;
+    @apply font-medium leading-tight;
   }
   h3 {
     font-size: clamp(1.1rem, 2.5vw, 1.75rem);

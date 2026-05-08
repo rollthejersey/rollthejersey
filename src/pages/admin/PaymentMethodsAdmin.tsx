@@ -36,7 +36,7 @@ const AdminPaymentMethods = () => {
 
   return (
     <AdminLayout>
-      <h1 className="text-2xl font-semibold mb-2">Payment Methods</h1>
+      <h1 className="text-2xl font-medium mb-2">Payment Methods</h1>
       <p className="text-sm text-muted-foreground mb-6">
         Activate, deactivate, or rename the payment options shown to customers at checkout.
       </p>

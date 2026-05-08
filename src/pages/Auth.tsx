@@ -127,7 +127,7 @@ const Auth = () => {
         </div>
       </div>
       <div className="text-center lg:text-left">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-2xl font-medium tracking-tight">
           {isForgot ? "Reset Password" : isLogin ? "Sign In" : "Create Account"}
         </h1>
         <p className="text-muted-foreground mt-2 text-base font-normal">

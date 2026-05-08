@@ -46,7 +46,7 @@ const FeaturedCountdown = ({ f }: { f: Fixture }) => {
           />
         )}
         <div className="flex-1 min-w-0">
-          <h3 className="text-base sm:text-lg md:text-2xl lg:text-3xl font-semibold leading-tight truncate">{f.title}</h3>
+          <h3 className="text-base sm:text-lg md:text-2xl lg:text-3xl font-medium leading-tight truncate">{f.title}</h3>
           {f.subtitle && (
             <p className="text-[10px] sm:text-xs md:text-sm opacity-90 mt-0.5 md:mt-1 truncate">{f.subtitle}</p>
           )}
@@ -106,7 +106,7 @@ const Row = ({ f }: { f: Fixture }) => {
             <img src={f.home_logo_url} alt="" className="h-5 w-7 sm:h-6 sm:w-9 md:h-10 md:w-14 lg:h-12 lg:w-16 object-contain shrink-0" />
           )}
         </div>
-        <div className="text-sm sm:text-base md:text-2xl lg:text-3xl font-semibold tabular-nums shrink-0 whitespace-nowrap">
+        <div className="text-sm sm:text-base md:text-2xl lg:text-3xl font-medium tabular-nums shrink-0 whitespace-nowrap">
           {formatTime(f.starts_at)}
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 flex-1 min-w-0">
@@ -174,7 +174,7 @@ const MatchTimer = () => {
     <section className="w-full bg-background">
       {leaguesEnabled && leaguesText && (
         <div className="container mx-auto px-4 pt-6 md:pt-10 pb-3 md:pb-4 text-center">
-          <h2 className="text-2xl md:text-3xl font-semibold">{leaguesText}</h2>
+          <h2 className="text-2xl md:text-3xl font-medium">{leaguesText}</h2>
         </div>
       )}
       <FeaturedCountdown f={featured} />
@@ -182,11 +182,11 @@ const MatchTimer = () => {
         <div className="bg-background py-6 md:py-12">
           <div className="container mx-auto px-4">
             {fixturesEnabled && fixturesText ? (
-              <h3 className="text-2xl md:text-3xl text-center mb-5 md:mb-8 font-semibold">
+              <h3 className="text-2xl md:text-3xl text-center mb-5 md:mb-8 font-medium">
                 {fixturesText}
               </h3>
             ) : (
-              <h3 className="text-2xl md:text-3xl text-center mb-5 md:mb-8 font-semibold">
+              <h3 className="text-2xl md:text-3xl text-center mb-5 md:mb-8 font-medium">
                 Scores &amp; Fixtures
               </h3>
             )}

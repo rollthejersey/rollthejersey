@@ -184,7 +184,7 @@ const Checkout = () => {
         {/* Left — Billing Details */}
         <div className="lg:col-span-2 border border-border rounded-lg p-6 space-y-6">
           <div>
-            <h1 className="text-2xl font-semibold">Billing details</h1>
+            <h1 className="text-2xl font-medium">Billing details</h1>
             <p className="text-sm text-muted-foreground mt-1">Enter your information once and review the live order summary on the right.</p>
           </div>
 
@@ -278,7 +278,7 @@ const Checkout = () => {
           {/* Delivery method */}
           <div className="space-y-3 pt-2">
             <div>
-              <Label className="text-base font-semibold">Delivery method</Label>
+              <Label className="text-base font-medium">Delivery method</Label>
               <p className="text-xs text-muted-foreground mt-1">
                 Cash on Delivery is free — you only pay when you receive your order.
               </p>
@@ -331,7 +331,7 @@ const Checkout = () => {
 
         {/* Right — Order Summary */}
         <div className="border border-border rounded-lg p-6 h-fit space-y-5 lg:sticky lg:top-24">
-          <h2 className="text-lg font-semibold">Order summary</h2>
+          <h2 className="text-lg font-medium">Order summary</h2>
 
           <div className="space-y-4">
             {cartItems.map((item) => (
@@ -377,7 +377,7 @@ const Checkout = () => {
               </span>
               <span>{shipping === 0 ? "Free" : `৳${shipping}`}</span>
             </div>
-            <div className="flex justify-between font-semibold text-base border-t border-border pt-3">
+            <div className="flex justify-between font-medium text-base border-t border-border pt-3">
               <span>Total</span>
               <span>৳{total.toLocaleString()}</span>
             </div>
