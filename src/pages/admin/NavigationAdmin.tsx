@@ -14,7 +14,7 @@ const AdminNavigation = () => {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [links, setLinks] = useState<{ label: string; url: string }[]>([]);
-  const [buttons, setButtons] = useState<{ icon: string; label: string; url: string }[]>([]);
+  const [buttons, setButtons] = useState<{ id: string; icon: string; label: string; url: string }[]>([]);
   const [headerTitle, setHeaderTitle] = useState("");
   const [headerSubtitle, setHeaderSubtitle] = useState("");
   const [builtinUrls, setBuiltinUrls] = useState<Record<string, string>>({
@@ -26,8 +26,9 @@ const AdminNavigation = () => {
   const [builtinEnabled, setBuiltinEnabled] = useState<Record<string, boolean>>({
     search: true, support: true, account: true, cart: true, wishlist: true,
   });
-  const defaultBuiltinOrder = ["search", "support", "account", "cart", "wishlist"];
-  const [builtinOrder, setBuiltinOrder] = useState<string[]>(defaultBuiltinOrder);
+  const builtinKeys = ["search", "support", "account", "cart", "wishlist"];
+  // Unified order ids: "b:<key>" for built-ins, "c:<id>" for custom buttons.
+  const [combinedOrder, setCombinedOrder] = useState<string[]>(builtinKeys.map((k) => `b:${k}`));
 
   const { data: config } = useQuery({
     queryKey: ["site-config", "nav_links"],
@@ -91,7 +92,16 @@ const AdminNavigation = () => {
   }, [config]);
 
   useEffect(() => {
-    if (buttonsConfig && Array.isArray(buttonsConfig)) setButtons(buttonsConfig);
+    if (buttonsConfig && Array.isArray(buttonsConfig)) {
+      setButtons(
+        buttonsConfig.map((b: any) => ({
+          id: b.id || (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
+          icon: b.icon ?? "Star",
+          label: b.label ?? "",
+          url: b.url ?? "",
+        }))
+      );
+    }
   }, [buttonsConfig]);
 
   useEffect(() => {
@@ -99,12 +109,32 @@ const AdminNavigation = () => {
       if (builtinConfig.urls) setBuiltinUrls((u) => ({ ...u, ...builtinConfig.urls }));
       if (builtinConfig.enabled) setBuiltinEnabled((e) => ({ ...e, ...builtinConfig.enabled }));
       if (Array.isArray(builtinConfig.order) && builtinConfig.order.length) {
-        const saved = builtinConfig.order.filter((k: string) => defaultBuiltinOrder.includes(k));
-        const missing = defaultBuiltinOrder.filter((k) => !saved.includes(k));
-        setBuiltinOrder([...saved, ...missing]);
+        // Migrate legacy entries (bare keys → "b:<key>")
+        const normalized = builtinConfig.order.map((s: string) =>
+          s.includes(":") ? s : builtinKeys.includes(s) ? `b:${s}` : s
+        );
+        setCombinedOrder(normalized);
       }
     }
   }, [builtinConfig]);
+
+  // Reconcile combinedOrder whenever builtins or custom button ids change:
+  // append new ids, drop stale ones.
+  useEffect(() => {
+    const validIds = new Set<string>([
+      ...builtinKeys.map((k) => `b:${k}`),
+      ...buttons.map((b) => `c:${b.id}`),
+    ]);
+    setCombinedOrder((prev) => {
+      const filtered = prev.filter((id) => validIds.has(id));
+      const missing = [...validIds].filter((id) => !filtered.includes(id));
+      const next = [...filtered, ...missing];
+      // Avoid render loops if unchanged
+      if (next.length === prev.length && next.every((v, i) => v === prev[i])) return prev;
+      return next;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buttons]);
 
   useEffect(() => {
     if (headerConfig) {
@@ -145,53 +175,41 @@ const AdminNavigation = () => {
     setLinks(updated);
   };
 
-  const addButton = () => setButtons([...buttons, { icon: "Star", label: "", url: "" }]);
-  const removeButton = (i: number) => setButtons(buttons.filter((_, idx) => idx !== i));
-  const moveButton = (i: number, dir: -1 | 1) => {
-    const j = i + dir;
-    if (j < 0 || j >= buttons.length) return;
-    const updated = [...buttons];
-    [updated[i], updated[j]] = [updated[j], updated[i]];
-    setButtons(updated);
+  const newId = () =>
+    typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const addButton = () => {
+    const id = newId();
+    setButtons([...buttons, { id, icon: "Star", label: "", url: "" }]);
+    setCombinedOrder((p) => [...p, `c:${id}`]);
   };
-  const setButtonPriority = (i: number, val: string) => {
-    const n = parseInt(val, 10);
-    if (isNaN(n)) return;
-    const target = Math.max(1, Math.min(buttons.length, n)) - 1;
-    if (target === i) return;
-    const updated = [...buttons];
-    const [moved] = updated.splice(i, 1);
-    updated.splice(target, 0, moved);
-    setButtons(updated);
+  const removeButtonById = (id: string) => {
+    setButtons(buttons.filter((b) => b.id !== id));
+    setCombinedOrder((p) => p.filter((x) => x !== `c:${id}`));
   };
-  const moveBuiltin = (i: number, dir: -1 | 1) => {
-    const j = i + dir;
-    if (j < 0 || j >= builtinOrder.length) return;
-    const updated = [...builtinOrder];
-    [updated[i], updated[j]] = [updated[j], updated[i]];
-    setBuiltinOrder(updated);
+  const updateButtonById = (id: string, field: string, val: string) => {
+    setButtons(buttons.map((b) => (b.id === id ? { ...b, [field]: val } : b)));
   };
-  const setBuiltinPriority = (i: number, val: string) => {
-    const n = parseInt(val, 10);
-    if (isNaN(n)) return;
-    const target = Math.max(1, Math.min(builtinOrder.length, n)) - 1;
-    if (target === i) return;
-    const updated = [...builtinOrder];
-    const [moved] = updated.splice(i, 1);
-    updated.splice(target, 0, moved);
-    setBuiltinOrder(updated);
-  };
-  const updateButton = (i: number, field: string, val: string) => {
-    const updated = [...buttons];
-    (updated[i] as any)[field] = val;
-    setButtons(updated);
-  };
-  const handleSelectButtonSource = (i: number, val: string) => {
+  const handleSelectButtonSourceById = (id: string, val: string) => {
     if (!val) return;
     const [label, url] = val.split("|||");
-    const updated = [...buttons];
-    updated[i] = { ...updated[i], label, url };
-    setButtons(updated);
+    setButtons(buttons.map((b) => (b.id === id ? { ...b, label, url } : b)));
+  };
+  const moveCombined = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= combinedOrder.length) return;
+    const updated = [...combinedOrder];
+    [updated[i], updated[j]] = [updated[j], updated[i]];
+    setCombinedOrder(updated);
+  };
+  const setCombinedPriority = (i: number, val: string) => {
+    const n = parseInt(val, 10);
+    if (isNaN(n)) return;
+    const target = Math.max(1, Math.min(combinedOrder.length, n)) - 1;
+    if (target === i) return;
+    const updated = [...combinedOrder];
+    const [moved] = updated.splice(i, 1);
+    updated.splice(target, 0, moved);
+    setCombinedOrder(updated);
   };
 
   const handleSave = async () => {
@@ -212,7 +230,7 @@ const AdminNavigation = () => {
       { onConflict: "key" }
     );
     const { error: e4 } = await (supabase as any).from("site_config").upsert(
-      { key: "nav_builtin", value: { urls: builtinUrls, enabled: builtinEnabled, order: builtinOrder }, updated_at: now },
+      { key: "nav_builtin", value: { urls: builtinUrls, enabled: builtinEnabled, order: combinedOrder }, updated_at: now },
       { onConflict: "key" }
     );
 
