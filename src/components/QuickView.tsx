@@ -85,17 +85,23 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl p-0 gap-0 overflow-hidden rounded-none border-border">
-        <div className="grid grid-cols-1 md:grid-cols-2">
+      <DialogContent
+        className="p-0 gap-0 overflow-hidden rounded-none border-border
+          max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:translate-x-0 max-md:translate-y-0
+          max-md:w-full max-md:max-w-full max-md:h-[55vh] max-md:rounded-t-2xl
+          md:max-w-3xl
+          data-[state=open]:duration-300 data-[state=closed]:duration-200"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 h-full">
           {/* Image gallery — swipeable on touch, arrows only on desktop */}
           <div
-            className="relative bg-secondary aspect-square touch-pan-y"
+            className="relative bg-secondary md:aspect-square max-md:h-[55%] touch-pan-y shrink-0"
             {...swipeHandlers}
           >
             <img
               src={displayImageSrc}
               alt={product.name}
-              className="w-full h-full object-cover transition-opacity duration-300"
+              className="w-full h-full object-cover transition-opacity duration-500 ease-out"
             />
             {images.length > 1 && (
               <>
@@ -130,39 +136,39 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
           </div>
 
           {/* Product info */}
-          <div className="p-5 md:p-6 flex flex-col justify-between max-h-[80vh] overflow-y-auto">
-            <div className="space-y-4">
+          <div className="p-3 md:p-6 flex flex-col justify-between max-md:flex-1 max-md:min-h-0 md:max-h-[80vh] overflow-y-auto">
+            <div className="space-y-2.5 md:space-y-4">
               {product.brand && (
-                <p className="text-[clamp(0.6rem,1vw,0.75rem)] text-muted-foreground uppercase tracking-widest font-normal">{product.brand}</p>
+                <p className="text-[10px] md:text-xs text-muted-foreground uppercase tracking-widest font-normal">{product.brand}</p>
               )}
-              <h2 className="text-[clamp(1rem,2vw,1.5rem)] font-medium leading-snug">{product.name}</h2>
+              <h2 className="text-sm md:text-2xl font-medium leading-snug line-clamp-2">{product.name}</h2>
 
               <div className="flex items-center gap-2">
-                <span className="text-[clamp(0.9rem,1.5vw,1.25rem)] font-medium">৳{displayPrice.toLocaleString()}</span>
+                <span className="text-sm md:text-xl font-medium">৳{displayPrice.toLocaleString()}</span>
                 {product.compare_price && product.compare_price > displayPrice && (
-                  <span className="text-muted-foreground line-through text-[clamp(0.8rem,1.3vw,1rem)]">
+                  <span className="text-muted-foreground line-through text-xs md:text-base">
                     ৳{product.compare_price.toLocaleString()}
                   </span>
                 )}
               </div>
 
               {product.description && (
-                <p className="text-muted-foreground text-[clamp(0.7rem,1.1vw,0.875rem)] leading-relaxed line-clamp-3 font-normal">
+                <p className="text-muted-foreground text-xs md:text-sm leading-relaxed line-clamp-2 md:line-clamp-3 font-normal hidden md:block">
                   {product.description}
                 </p>
               )}
 
               {/* Variants */}
               {variants.length > 0 && (
-                <div className="space-y-2">
-                  <span className="text-[clamp(0.65rem,1vw,0.8rem)] uppercase tracking-wide font-normal">Size / Variant</span>
+                <div className="space-y-1.5 md:space-y-2">
+                  <span className="text-[10px] md:text-xs uppercase tracking-wide font-normal">Size / Variant</span>
                   <div className="flex flex-wrap gap-1.5">
                     {variants.map((v: any) => (
                       <button
                         key={v.id}
                         onClick={() => setSelectedVariantId(v.id === selectedVariantId ? null : v.id)}
                         disabled={v.stock <= 0}
-                        className={`px-3 py-1.5 border text-[clamp(0.65rem,1vw,0.8rem)] transition-all duration-300 ${
+                        className={`px-2.5 py-1 md:px-3 md:py-1.5 border text-[11px] md:text-xs transition-all duration-300 ease-out ${
                           v.id === selectedVariantId
                             ? "border-foreground bg-foreground text-background"
                             : v.stock <= 0
@@ -179,31 +185,31 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
 
               {/* Quantity */}
               <div className="flex items-center gap-3">
-                <span className="text-[clamp(0.65rem,1vw,0.8rem)] uppercase tracking-wide font-normal">Qty</span>
+                <span className="text-[10px] md:text-xs uppercase tracking-wide font-normal">Qty</span>
                 <div className="flex items-center border border-border">
-                  <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-2.5 py-1.5 transition-colors duration-200 hover:bg-secondary">
-                    <Minus className="h-3.5 w-3.5" />
+                  <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-2 py-1 md:px-2.5 md:py-1.5 transition-colors duration-200 hover:bg-secondary">
+                    <Minus className="h-3 w-3 md:h-3.5 md:w-3.5" />
                   </button>
-                  <span className="px-3 py-1.5 text-sm min-w-[32px] text-center">{quantity}</span>
-                  <button onClick={() => setQuantity(quantity + 1)} className="px-2.5 py-1.5 transition-colors duration-200 hover:bg-secondary">
-                    <Plus className="h-3.5 w-3.5" />
+                  <span className="px-2.5 py-1 md:px-3 md:py-1.5 text-xs md:text-sm min-w-[28px] text-center">{quantity}</span>
+                  <button onClick={() => setQuantity(quantity + 1)} className="px-2 py-1 md:px-2.5 md:py-1.5 transition-colors duration-200 hover:bg-secondary">
+                    <Plus className="h-3 w-3 md:h-3.5 md:w-3.5" />
                   </button>
                 </div>
               </div>
 
               {displayStock > 0 && displayStock <= 5 && (
-                <p className="text-[clamp(0.6rem,1vw,0.75rem)] text-destructive">Only {displayStock} left in stock</p>
+                <p className="text-[10px] md:text-xs text-destructive">Only {displayStock} left in stock</p>
               )}
             </div>
 
-            <div className="space-y-2.5 mt-5">
-              <Button onClick={handleAddToCart} className="w-full" arrow disabled={displayStock <= 0}>
+            <div className="space-y-2 mt-3 md:mt-5">
+              <Button onClick={handleAddToCart} className="w-full h-9 md:h-10 text-xs md:text-sm" arrow disabled={displayStock <= 0}>
                 {displayStock <= 0 ? "Out of Stock" : "Add to Bag"}
               </Button>
               <Link to={`/product/${productSlug}`} onClick={() => onOpenChange(false)}>
-                <Button variant="outline" className="w-full gap-2">
+                <Button variant="outline" className="w-full gap-2 h-8 md:h-10 text-[11px] md:text-sm">
                   View Full Details
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <ExternalLink className="h-3 w-3 md:h-3.5 md:w-3.5" />
                 </Button>
               </Link>
             </div>
