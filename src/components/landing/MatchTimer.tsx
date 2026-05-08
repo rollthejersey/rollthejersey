@@ -193,7 +193,7 @@ const MatchTimer = () => {
             <div className="space-y-4 md:space-y-6">
               {groups.map((g) => (
                 <div key={g.date}>
-                  <div className="text-sm sm:text-base md:text-lg lg:text-xl font-semibold mb-2 md:mb-3 px-1">{g.date}</div>
+                  <div className="text-sm sm:text-base md:text-lg lg:text-xl mb-2 md:mb-3 px-1 font-medium">{g.date}</div>
                   <div className="space-y-2 md:space-y-3">
                     {g.items.map((f) => (
                       <Row key={f.id} f={f} />

@@ -28,7 +28,7 @@ const HeroBoxes = ({ groups }: Props) => {
       {visible.map((group) => (
         <section key={group.id} className="container mx-auto px-4 py-8 md:py-12">
           {group.title && (
-            <h2 className="text-2xl md:text-3xl uppercase tracking-widest mb-6 md:mb-8 border-b border-border pb-3 text-primary">
+            <h2 className="text-2xl md:text-3xl uppercase tracking-widest mb-6 md:mb-8 border-b border-border pb-3 text-primary font-medium">
               {group.title}
             </h2>
           )}
