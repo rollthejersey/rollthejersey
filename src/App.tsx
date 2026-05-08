@@ -60,6 +60,7 @@ const AdminContactPage = lazy(() => import("./pages/admin/ContactPageAdmin"));
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminInfo = lazy(() => import("./pages/admin/AdminInfo"));
 const AdminFixtures = lazy(() => import("./pages/admin/FixturesAdmin"));
+const AdminPaymentMethods = lazy(() => import("./pages/admin/PaymentMethodsAdmin"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -138,6 +139,7 @@ const App = () => (
               <Route path="/rtj-admin/emails" element={<AdminRoute><AdminEmailsInbox /></AdminRoute>} />
               <Route path="/rtj-admin/emails/contact-page" element={<AdminRoute><AdminContactPage /></AdminRoute>} />
               <Route path="/rtj-admin/fixtures" element={<AdminRoute><AdminFixtures /></AdminRoute>} />
+              <Route path="/rtj-admin/payment-methods" element={<AdminRoute><AdminPaymentMethods /></AdminRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

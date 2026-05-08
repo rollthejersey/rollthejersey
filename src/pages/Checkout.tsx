@@ -14,6 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Minus, Plus, Trash2, Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useQuery } from "@tanstack/react-query";
 
 const BD_DIVISIONS = [
   "Barishal", "Chattogram", "Dhaka", "Khulna", "Mymensingh", "Rajshahi", "Rangpur", "Sylhet"
@@ -39,6 +40,19 @@ const Checkout = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [cityOpen, setCityOpen] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<string>("cod");
+
+  const { data: paymentMethods = [] } = useQuery({
+    queryKey: ["payment-methods"],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("payment_methods")
+        .select("*")
+        .order("sort_order", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as { id: string; key: string; label: string; description: string | null; is_enabled: boolean }[];
+    },
+  });
 
   const [form, setForm] = useState({
     fullName: "",
@@ -64,7 +78,7 @@ const Checkout = () => {
   const isDhaka =
     form.city.trim().toLowerCase() === "dhaka" ||
     form.division.trim().toLowerCase() === "dhaka";
-  const shipping = cartItems.length === 0 ? 0 : isDhaka ? 80 : 110;
+  const shipping = cartItems.length === 0 ? 0 : isDhaka ? 80 : 150;
   const total = cartTotal + shipping;
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
@@ -92,6 +106,7 @@ const Checkout = () => {
           variant_id: i.variant_id ?? null,
           quantity: i.quantity,
         })),
+        paymentMethod,
       });
       supabase.functions.invoke("notify-order", { body: { order_id: result.order_id } }).catch(console.error);
       // Resolve variant info (size + options) so the receipt email can show full detail
@@ -257,6 +272,59 @@ const Checkout = () => {
             <div className="space-y-2">
               <Label>Country *</Label>
               <Input value={form.country} disabled />
+            </div>
+          </div>
+
+          {/* Delivery method */}
+          <div className="space-y-3 pt-2">
+            <div>
+              <Label className="text-base font-semibold">Delivery method</Label>
+              <p className="text-xs text-muted-foreground mt-1">
+                Cash on Delivery is free — you only pay when you receive your order.
+              </p>
+            </div>
+            <div className="space-y-2">
+              {paymentMethods.map((m) => {
+                const disabled = !m.is_enabled;
+                const selected = paymentMethod === m.key;
+                return (
+                  <button
+                    type="button"
+                    key={m.id}
+                    disabled={disabled}
+                    onClick={() => !disabled && setPaymentMethod(m.key)}
+                    className={cn(
+                      "w-full text-left border rounded-lg p-3 transition-colors",
+                      selected && !disabled
+                        ? "border-foreground bg-secondary/40"
+                        : "border-border hover:bg-secondary/20",
+                      disabled && "opacity-50 cursor-not-allowed hover:bg-transparent"
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={cn(
+                            "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0",
+                            selected && !disabled ? "border-foreground" : "border-muted-foreground"
+                          )}
+                        >
+                          {selected && !disabled && <span className="w-2 h-2 rounded-full bg-foreground" />}
+                        </span>
+                        <span className="text-sm font-medium">{m.label}</span>
+                      </div>
+                      {disabled && (
+                        <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                          Coming soon
+                        </span>
+                      )}
+                    </div>
+                    {m.description && (
+                      <p className="text-xs text-muted-foreground mt-2 ml-7">{m.description}</p>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
