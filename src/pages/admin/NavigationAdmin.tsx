@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, GripVertical, Save } from "lucide-react";
+import { Trash2, Plus, GripVertical, Save, ArrowUp, ArrowDown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
@@ -120,9 +120,43 @@ const AdminNavigation = () => {
     (updated[i] as any)[field] = val;
     setLinks(updated);
   };
+  const moveLink = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= links.length) return;
+    const updated = [...links];
+    [updated[i], updated[j]] = [updated[j], updated[i]];
+    setLinks(updated);
+  };
+  const setLinkPriority = (i: number, val: string) => {
+    const n = parseInt(val, 10);
+    if (isNaN(n)) return;
+    const target = Math.max(1, Math.min(links.length, n)) - 1;
+    if (target === i) return;
+    const updated = [...links];
+    const [moved] = updated.splice(i, 1);
+    updated.splice(target, 0, moved);
+    setLinks(updated);
+  };
 
   const addButton = () => setButtons([...buttons, { icon: "Star", label: "", url: "" }]);
   const removeButton = (i: number) => setButtons(buttons.filter((_, idx) => idx !== i));
+  const moveButton = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= buttons.length) return;
+    const updated = [...buttons];
+    [updated[i], updated[j]] = [updated[j], updated[i]];
+    setButtons(updated);
+  };
+  const setButtonPriority = (i: number, val: string) => {
+    const n = parseInt(val, 10);
+    if (isNaN(n)) return;
+    const target = Math.max(1, Math.min(buttons.length, n)) - 1;
+    if (target === i) return;
+    const updated = [...buttons];
+    const [moved] = updated.splice(i, 1);
+    updated.splice(target, 0, moved);
+    setButtons(updated);
+  };
   const updateButton = (i: number, field: string, val: string) => {
     const updated = [...buttons];
     (updated[i] as any)[field] = val;
@@ -201,7 +235,19 @@ const AdminNavigation = () => {
       <div className="border border-border divide-y divide-border">
         {links.map((link, i) => (
           <div key={i} className="p-4 flex items-center gap-4">
-            <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
+            <div className="flex flex-col items-center gap-1 shrink-0">
+              <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === 0} onClick={() => moveLink(i, -1)}><ArrowUp className="h-3 w-3" /></Button>
+              <Input
+                type="number"
+                min={1}
+                max={links.length}
+                value={i + 1}
+                onChange={(e) => setLinkPriority(i, e.target.value)}
+                className="h-7 w-12 text-center text-xs px-1"
+                title="Priority (1 = first)"
+              />
+              <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === links.length - 1} onClick={() => moveLink(i, 1)}><ArrowDown className="h-3 w-3" /></Button>
+            </div>
             <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <Label className="text-xs">Pick from store</Label>
@@ -346,7 +392,20 @@ const AdminNavigation = () => {
           const Icon = navIconMap[btn.icon] ?? navIconMap.Star;
           return (
             <div key={i} className="p-4 flex items-center gap-4">
-              <div className="flex flex-col items-center justify-center w-10 shrink-0 text-muted-foreground">
+              <div className="flex flex-col items-center gap-1 shrink-0">
+                <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === 0} onClick={() => moveButton(i, -1)}><ArrowUp className="h-3 w-3" /></Button>
+                <Input
+                  type="number"
+                  min={1}
+                  max={buttons.length}
+                  value={i + 1}
+                  onChange={(e) => setButtonPriority(i, e.target.value)}
+                  className="h-7 w-12 text-center text-xs px-1"
+                  title="Priority (1 = first)"
+                />
+                <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === buttons.length - 1} onClick={() => moveButton(i, 1)}><ArrowDown className="h-3 w-3" /></Button>
+              </div>
+              <div className="flex items-center justify-center w-10 shrink-0 text-muted-foreground">
                 <Icon className="h-5 w-5" />
               </div>
               <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-3">
