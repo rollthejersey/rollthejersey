@@ -29,14 +29,20 @@ const Navbar = () => {
   const { data: navBuiltin } = useSiteConfig("nav_builtin");
   const { data: dbCategories = [] } = useCategories();
   const links = (navLinks as any[]) ?? fallbackLinks;
-  const customButtons = (navButtons as { icon: string; label: string; url: string }[]) ?? [];
+  const customButtons = (navButtons as { id?: string; icon: string; label: string; url: string }[]) ?? [];
   const builtinUrls = ((navBuiltin as any)?.urls ?? {}) as Record<string, string>;
   const builtinEnabled = ((navBuiltin as any)?.enabled ?? {}) as Record<string, boolean>;
-  const defaultBuiltinOrder = ["search", "support", "account", "cart", "wishlist"];
-  const savedOrder = ((navBuiltin as any)?.order as string[] | undefined) ?? [];
-  const builtinOrder = [
-    ...savedOrder.filter((k) => defaultBuiltinOrder.includes(k)),
-    ...defaultBuiltinOrder.filter((k) => !savedOrder.includes(k)),
+  const builtinKeys = ["search", "support", "account", "cart", "wishlist"];
+  const savedOrderRaw = ((navBuiltin as any)?.order as string[] | undefined) ?? [];
+  // Migrate legacy bare-key entries to "b:<key>".
+  const savedOrder = savedOrderRaw.map((s) => (s.includes(":") ? s : builtinKeys.includes(s) ? `b:${s}` : s));
+  const allIds = [
+    ...builtinKeys.map((k) => `b:${k}`),
+    ...customButtons.map((b, i) => `c:${b.id ?? i}`),
+  ];
+  const combinedOrder = [
+    ...savedOrder.filter((id) => allIds.includes(id)),
+    ...allIds.filter((id) => !savedOrder.includes(id)),
   ];
   const showBuiltin = (key: string) => builtinEnabled[key] !== false;
   const supportUrl = builtinUrls.support || "/pages/support";
@@ -116,7 +122,20 @@ const Navbar = () => {
           </div>
 
           <div className="flex items-center gap-2 xl:gap-4 shrink-0">
-            {builtinOrder.map((key) => {
+            {combinedOrder.map((entryId) => {
+              if (entryId.startsWith("c:")) {
+                const cid = entryId.slice(2);
+                const b = customButtons.find((cb, i) => (cb.id ?? String(i)) === cid);
+                if (!b) return null;
+                const Icon = navIconMap[b.icon] ?? navIconMap.Star;
+                return (
+                  <Link key={entryId} to={b.url || "/"} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2" aria-label={b.label || b.icon}>
+                    <Icon className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
+                    {b.label && <span className="tracking-wide text-xs xl:text-sm relative z-10">{b.label}</span>}
+                  </Link>
+                );
+              }
+              const key = entryId.slice(2);
               if (!showBuiltin(key)) return null;
               if (key === "search") {
                 return (
@@ -176,15 +195,6 @@ const Navbar = () => {
                 );
               }
               return null;
-            })}
-            {customButtons.map((b, i) => {
-              const Icon = navIconMap[b.icon] ?? navIconMap.Star;
-              return (
-                <Link key={`cb-${i}`} to={b.url || "/"} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2" aria-label={b.label || b.icon}>
-                  <Icon className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
-                  {b.label && <span className="tracking-wide text-xs xl:text-sm relative z-10">{b.label}</span>}
-                </Link>
-              );
             })}
           </div>
         </div>
