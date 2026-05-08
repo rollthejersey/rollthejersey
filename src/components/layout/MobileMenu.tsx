@@ -2,8 +2,7 @@ import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
-import { Search, Heart, ShoppingBag, User as UserIcon, Headphones } from "lucide-react";
-import { navIconMap } from "@/lib/navIcons";
+import { cn as _cn } from "@/lib/utils";
 
 interface MobileMenuProps {
   open: boolean;
@@ -21,7 +20,7 @@ const menuItemBase =
   "block w-full text-left uppercase tracking-widest text-xs font-normal px-4 py-3 text-foreground hover:bg-secondary hover:text-secondary-foreground transition-colors";
 
 const iconRowBase =
-  "flex items-center gap-3 w-full text-left uppercase tracking-widest text-xs font-normal px-4 py-3 text-foreground hover:bg-secondary hover:text-secondary-foreground transition-colors";
+  "block w-full text-left uppercase tracking-widest text-xs font-normal px-4 py-3 text-foreground hover:bg-secondary hover:text-secondary-foreground transition-colors";
 
 const MobileMenu = ({
   open,
@@ -56,28 +55,23 @@ const MobileMenu = ({
                 onClick={() => { onOpenSearch(); onClose(); }}
                 className={iconRowBase}
               >
-                <Search className="h-4 w-4" />
                 <span>Search</span>
               </button>
             )}
             {showBuiltin("support") && (
               <Link to={supportUrl} onClick={onClose} className={iconRowBase}>
-                <Headphones className="h-4 w-4" />
                 <span>Support</span>
               </Link>
             )}
             {customButtons.map((b, i) => {
-              const Icon = navIconMap[b.icon] ?? navIconMap.Star;
               return (
                 <Link key={`mcb-${i}`} to={b.url || "/"} onClick={onClose} className={iconRowBase}>
-                  <Icon className="h-4 w-4" />
                   <span>{b.label || b.icon}</span>
                 </Link>
               );
             })}
             {showBuiltin("account") && (
               <Link to={user ? accountUrl : "/auth"} onClick={onClose} className={iconRowBase}>
-                <UserIcon className="h-4 w-4" />
                 <span>{user ? "Account" : "Login"}</span>
               </Link>
             )}
@@ -86,7 +80,6 @@ const MobileMenu = ({
                 onClick={() => { onOpenCart(); onClose(); }}
                 className={cn(iconRowBase, "relative")}
               >
-                <ShoppingBag className="h-4 w-4" />
                 <span>Bag</span>
                 {cartCount > 0 && (
                   <span className="ml-auto flex h-4 min-w-4 items-center justify-center bg-foreground text-background text-[10px] font-medium px-1">
@@ -97,7 +90,6 @@ const MobileMenu = ({
             )}
             {showBuiltin("wishlist") && (
               <Link to={user ? wishlistUrl : "/auth"} onClick={onClose} className={iconRowBase}>
-                <Heart className="h-4 w-4" />
                 <span>Wishlist</span>
               </Link>
             )}
