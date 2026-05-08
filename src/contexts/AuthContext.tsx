@@ -45,7 +45,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           setTimeout(() => {
             toast({
               title: `Welcome back${name ? `, ${name}` : ""}!`,
-              description: "Welcome back BROO.....",
             });
           }, 800);
         }
