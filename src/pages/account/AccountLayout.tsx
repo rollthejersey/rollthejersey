@@ -7,7 +7,7 @@ const links = [
   { to: "/account/orders", label: "ORDERS" },
   { to: "/account/wishlist", label: "WISHLIST" },
   { to: "/account/addresses", label: "ADRESSES" },
-  { to: "/account/profile", label: "PROFILE" },
+  { to: "/account/profile", label: "Profile" },
 ];
 
 const AccountLayout = ({ children }: { children: React.ReactNode }) => {
@@ -46,14 +46,14 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
               to="/rtj-admin"
               className="shrink-0 basis-1/3 md:basis-auto snap-start whitespace-nowrap text-sm py-3 border-b-2 border-transparent font-medium text-primary hover:text-primary/80 text-center"
             >
-              ADMIN DASHBOARD
+              Admin Dashboard
             </Link>
           )}
           <button
             onClick={signOut}
             className="shrink-0 basis-1/3 md:basis-auto snap-start whitespace-nowrap text-sm py-3 border-b-2 border-transparent text-destructive hover:text-destructive/80 font-normal text-center"
           >
-            SIGN OUT
+            Sign Out
           </button>
         </div>
       </nav>
