@@ -342,14 +342,15 @@ const AdminNavigation = () => {
         )}
       </div>
 
-      {/* Action Buttons (Right side of navbar) */}
+      {/* Action Buttons (Right side of navbar) — built-in + custom unified */}
       <div className="flex items-center justify-between mt-10 mb-3">
         <div>
-           <h2 className="text-lg font-medium">Built-in Buttons</h2>
-          <p className="text-xs text-muted-foreground">Edit links for the default navbar icons (Support, Account, Cart, Wishlist). Toggle to show/hide.</p>
+          <h2 className="text-lg font-medium">Action Buttons</h2>
+          <p className="text-xs text-muted-foreground">Built-in (Search, Support, Account, Cart, Wishlist) and custom buttons together. Set priority to control order on the navbar.</p>
         </div>
+        <Button variant="outline" onClick={addButton} className="active:bg-primary active:text-primary-foreground"><Plus className="h-4 w-4 mr-2" />Add Custom Button</Button>
       </div>
-      <div className="border border-border divide-y divide-border mb-8">
+      <div className="border border-border divide-y divide-border">
         {(() => {
           const meta: Record<string, { label: string; icon: string; editableUrl: boolean }> = {
             search: { label: "Search", icon: "Search", editableUrl: false },
@@ -358,180 +359,165 @@ const AdminNavigation = () => {
             cart: { label: "Cart / Bag", icon: "ShoppingBag", editableUrl: true },
             wishlist: { label: "Wishlist", icon: "Heart", editableUrl: true },
           };
-          return builtinOrder.map((key, i) => {
-            const b = { key, ...meta[key] };
-          const Icon = navIconMap[b.icon] ?? navIconMap.Star;
-          return (
-            <div key={b.key} className="p-4 flex items-center gap-4">
+          return combinedOrder.map((entryId, i) => {
+            const priorityCol = (
               <div className="flex flex-col items-center gap-1 shrink-0">
-                <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === 0} onClick={() => moveBuiltin(i, -1)}><ArrowUp className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === 0} onClick={() => moveCombined(i, -1)}><ArrowUp className="h-3 w-3" /></Button>
                 <Input
                   type="number"
                   min={1}
-                  max={builtinOrder.length}
+                  max={combinedOrder.length}
                   value={i + 1}
-                  onChange={(e) => setBuiltinPriority(i, e.target.value)}
+                  onChange={(e) => setCombinedPriority(i, e.target.value)}
                   className="h-7 w-12 text-center text-xs px-1"
                   title="Priority (1 = first)"
                 />
-                <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === builtinOrder.length - 1} onClick={() => moveBuiltin(i, 1)}><ArrowDown className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === combinedOrder.length - 1} onClick={() => moveCombined(i, 1)}><ArrowDown className="h-3 w-3" /></Button>
               </div>
-              <div className="flex items-center justify-center w-10 shrink-0 text-muted-foreground">
-                <Icon className="h-5 w-5" />
-              </div>
-              <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-                <div>
-                  <Label className="text-xs">Button</Label>
-                  <div className="text-sm font-medium py-2">{b.label}</div>
+            );
+
+            if (entryId.startsWith("b:")) {
+              const key = entryId.slice(2);
+              const b = { key, ...meta[key] };
+              if (!b.label) return null;
+              const Icon = navIconMap[b.icon] ?? navIconMap.Star;
+              return (
+                <div key={entryId} className="p-4 flex items-center gap-4">
+                  {priorityCol}
+                  <div className="flex items-center justify-center w-10 shrink-0 text-muted-foreground">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                    <div>
+                      <Label className="text-xs">Built-in Button</Label>
+                      <div className="text-sm font-medium py-2">{b.label}</div>
+                    </div>
+                    {b.editableUrl ? (
+                      <>
+                        <div>
+                          <Label className="text-xs">Pick Link</Label>
+                          <Select onValueChange={(v) => {
+                            if (!v) return;
+                            const [, url] = v.split("|||");
+                            setBuiltinUrls((u) => ({ ...u, [b.key]: url }));
+                          }}>
+                            <SelectTrigger><SelectValue placeholder="Select existing..." /></SelectTrigger>
+                            <SelectContent className="max-h-80">
+                              {linkSources?.builtin?.length ? (
+                                <SelectGroup>
+                                  <SelectLabel>Built-in</SelectLabel>
+                                  {linkSources.builtin.map((o) => (
+                                    <SelectItem key={`bi-${b.key}-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                                  ))}
+                                </SelectGroup>
+                              ) : null}
+                              {linkSources?.pages?.length ? (
+                                <SelectGroup>
+                                  <SelectLabel>Pages</SelectLabel>
+                                  {linkSources.pages.map((o) => (
+                                    <SelectItem key={`pi-${b.key}-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                                  ))}
+                                </SelectGroup>
+                              ) : null}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-xs">URL</Label>
+                          <Input value={builtinUrls[b.key] ?? ""} onChange={(e) => setBuiltinUrls((u) => ({ ...u, [b.key]: e.target.value }))} />
+                        </div>
+                      </>
+                    ) : (
+                      <div className="md:col-span-2 text-xs text-muted-foreground">Opens search popup (no link).</div>
+                    )}
+                  </div>
+                  <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer shrink-0">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 accent-secondary cursor-pointer"
+                      checked={builtinEnabled[b.key] !== false}
+                      onChange={(e) => setBuiltinEnabled((s) => ({ ...s, [b.key]: e.target.checked }))}
+                    />
+                    Show
+                  </label>
                 </div>
-                {b.editableUrl ? (
-                  <>
-                    <div>
-                      <Label className="text-xs">Pick Link</Label>
-                      <Select onValueChange={(v) => {
-                        if (!v) return;
-                        const [, url] = v.split("|||");
-                        setBuiltinUrls((u) => ({ ...u, [b.key]: url }));
-                      }}>
-                        <SelectTrigger><SelectValue placeholder="Select existing..." /></SelectTrigger>
-                        <SelectContent className="max-h-80">
-                          {linkSources?.builtin?.length ? (
-                            <SelectGroup>
-                              <SelectLabel>Built-in</SelectLabel>
-                              {linkSources.builtin.map((o) => (
-                                <SelectItem key={`bi-${b.key}-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
-                              ))}
-                            </SelectGroup>
-                          ) : null}
-                          {linkSources?.pages?.length ? (
-                            <SelectGroup>
-                              <SelectLabel>Pages</SelectLabel>
-                              {linkSources.pages.map((o) => (
-                                <SelectItem key={`pi-${b.key}-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
-                              ))}
-                            </SelectGroup>
-                          ) : null}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label className="text-xs">URL</Label>
-                      <Input value={builtinUrls[b.key] ?? ""} onChange={(e) => setBuiltinUrls((u) => ({ ...u, [b.key]: e.target.value }))} />
-                    </div>
-                  </>
-                ) : (
-                  <div className="md:col-span-2 text-xs text-muted-foreground">Opens search popup (no link).</div>
-                )}
+              );
+            }
+
+            // Custom button
+            const id = entryId.slice(2);
+            const btn = buttons.find((b) => b.id === id);
+            if (!btn) return null;
+            const Icon = navIconMap[btn.icon] ?? navIconMap.Star;
+            return (
+              <div key={entryId} className="p-4 flex items-center gap-4">
+                {priorityCol}
+                <div className="flex items-center justify-center w-10 shrink-0 text-muted-foreground">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-3">
+                  <div>
+                    <Label className="text-xs">Icon</Label>
+                    <Select value={btn.icon} onValueChange={(v) => updateButtonById(id, "icon", v)}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent className="max-h-80">
+                        {navIconNames.map((name) => {
+                          const I = navIconMap[name];
+                          return (
+                            <SelectItem key={name} value={name}>
+                              <span className="flex items-center gap-2"><I className="h-4 w-4" />{name}</span>
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label className="text-xs">Pick Link</Label>
+                    <Select onValueChange={(v) => handleSelectButtonSourceById(id, v)}>
+                      <SelectTrigger><SelectValue placeholder="Select existing..." /></SelectTrigger>
+                      <SelectContent className="max-h-80">
+                        {linkSources?.builtin?.length ? (
+                          <SelectGroup>
+                            <SelectLabel>Built-in</SelectLabel>
+                            {linkSources.builtin.map((o) => (
+                              <SelectItem key={`bb-${id}-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                            ))}
+                          </SelectGroup>
+                        ) : null}
+                        {linkSources?.pages?.length ? (
+                          <SelectGroup>
+                            <SelectLabel>Pages</SelectLabel>
+                            {linkSources.pages.map((o) => (
+                              <SelectItem key={`bp-${id}-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                            ))}
+                          </SelectGroup>
+                        ) : null}
+                        {linkSources?.categories?.length ? (
+                          <SelectGroup>
+                            <SelectLabel>Categories</SelectLabel>
+                            {linkSources.categories.map((o) => (
+                              <SelectItem key={`bc-${id}-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
+                            ))}
+                          </SelectGroup>
+                        ) : null}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label className="text-xs">Label (under icon)</Label>
+                    <Input value={btn.label} onChange={(e) => updateButtonById(id, "label", e.target.value)} placeholder="e.g. Help" />
+                  </div>
+                  <div>
+                    <Label className="text-xs">URL</Label>
+                    <Input value={btn.url} onChange={(e) => updateButtonById(id, "url", e.target.value)} placeholder="e.g. /pages/contact" />
+                  </div>
+                </div>
+                <Button variant="ghost" size="icon" onClick={() => removeButtonById(id)}><Trash2 className="h-4 w-4" /></Button>
               </div>
-              <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 accent-secondary cursor-pointer"
-                  checked={builtinEnabled[b.key] !== false}
-                  onChange={(e) => setBuiltinEnabled((s) => ({ ...s, [b.key]: e.target.checked }))}
-                />
-                Show
-              </label>
-            </div>
-          );
+            );
           });
         })()}
-      </div>
-
-      {/* Custom Action Buttons */}
-      <div className="flex items-center justify-between mt-10 mb-3">
-        <div>
-           <h2 className="text-lg font-medium">Custom Action Buttons</h2>
-          <p className="text-xs text-muted-foreground">Add extra icon buttons to the right side of the desktop navbar.</p>
-        </div>
-        <Button variant="outline" onClick={addButton} className="active:bg-primary active:text-primary-foreground"><Plus className="h-4 w-4 mr-2" />Add Button</Button>
-      </div>
-      <div className="border border-border divide-y divide-border">
-        {buttons.map((btn, i) => {
-          const Icon = navIconMap[btn.icon] ?? navIconMap.Star;
-          return (
-            <div key={i} className="p-4 flex items-center gap-4">
-              <div className="flex flex-col items-center gap-1 shrink-0">
-                <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === 0} onClick={() => moveButton(i, -1)}><ArrowUp className="h-3 w-3" /></Button>
-                <Input
-                  type="number"
-                  min={1}
-                  max={buttons.length}
-                  value={i + 1}
-                  onChange={(e) => setButtonPriority(i, e.target.value)}
-                  className="h-7 w-12 text-center text-xs px-1"
-                  title="Priority (1 = first)"
-                />
-                <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === buttons.length - 1} onClick={() => moveButton(i, 1)}><ArrowDown className="h-3 w-3" /></Button>
-              </div>
-              <div className="flex items-center justify-center w-10 shrink-0 text-muted-foreground">
-                <Icon className="h-5 w-5" />
-              </div>
-              <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-3">
-                <div>
-                  <Label className="text-xs">Icon</Label>
-                  <Select value={btn.icon} onValueChange={(v) => updateButton(i, "icon", v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent className="max-h-80">
-                      {navIconNames.map((name) => {
-                        const I = navIconMap[name];
-                        return (
-                          <SelectItem key={name} value={name}>
-                            <span className="flex items-center gap-2"><I className="h-4 w-4" />{name}</span>
-                          </SelectItem>
-                        );
-                      })}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label className="text-xs">Pick Link</Label>
-                  <Select onValueChange={(v) => handleSelectButtonSource(i, v)}>
-                    <SelectTrigger><SelectValue placeholder="Select existing..." /></SelectTrigger>
-                    <SelectContent className="max-h-80">
-                      {linkSources?.builtin?.length ? (
-                        <SelectGroup>
-                          <SelectLabel>Built-in</SelectLabel>
-                          {linkSources.builtin.map((o) => (
-                            <SelectItem key={`bb-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
-                          ))}
-                        </SelectGroup>
-                      ) : null}
-                      {linkSources?.pages?.length ? (
-                        <SelectGroup>
-                          <SelectLabel>Pages</SelectLabel>
-                          {linkSources.pages.map((o) => (
-                            <SelectItem key={`bp-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
-                          ))}
-                        </SelectGroup>
-                      ) : null}
-                      {linkSources?.categories?.length ? (
-                        <SelectGroup>
-                          <SelectLabel>Categories</SelectLabel>
-                          {linkSources.categories.map((o) => (
-                            <SelectItem key={`bc-${o.url}`} value={`${o.label}|||${o.url}`}>{o.label}</SelectItem>
-                          ))}
-                        </SelectGroup>
-                      ) : null}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label className="text-xs">Label (under icon)</Label>
-                  <Input value={btn.label} onChange={(e) => updateButton(i, "label", e.target.value)} placeholder="e.g. Help" />
-                </div>
-                <div>
-                  <Label className="text-xs">URL</Label>
-                  <Input value={btn.url} onChange={(e) => updateButton(i, "url", e.target.value)} placeholder="e.g. /pages/contact" />
-                </div>
-              </div>
-              <Button variant="ghost" size="icon" onClick={() => removeButton(i)}><Trash2 className="h-4 w-4" /></Button>
-            </div>
-          );
-        })}
-        {buttons.length === 0 && (
-          <div className="p-6 text-center text-muted-foreground text-sm">No custom buttons. Click "Add Button" to add one.</div>
-        )}
       </div>
     </AdminLayout>
   );
