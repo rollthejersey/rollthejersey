@@ -26,6 +26,8 @@ const AdminNavigation = () => {
   const [builtinEnabled, setBuiltinEnabled] = useState<Record<string, boolean>>({
     search: true, support: true, account: true, cart: true, wishlist: true,
   });
+  const defaultBuiltinOrder = ["search", "support", "account", "cart", "wishlist"];
+  const [builtinOrder, setBuiltinOrder] = useState<string[]>(defaultBuiltinOrder);
 
   const { data: config } = useQuery({
     queryKey: ["site-config", "nav_links"],
@@ -96,6 +98,11 @@ const AdminNavigation = () => {
     if (builtinConfig && typeof builtinConfig === "object") {
       if (builtinConfig.urls) setBuiltinUrls((u) => ({ ...u, ...builtinConfig.urls }));
       if (builtinConfig.enabled) setBuiltinEnabled((e) => ({ ...e, ...builtinConfig.enabled }));
+      if (Array.isArray(builtinConfig.order) && builtinConfig.order.length) {
+        const saved = builtinConfig.order.filter((k: string) => defaultBuiltinOrder.includes(k));
+        const missing = defaultBuiltinOrder.filter((k) => !saved.includes(k));
+        setBuiltinOrder([...saved, ...missing]);
+      }
     }
   }, [builtinConfig]);
 
@@ -157,6 +164,23 @@ const AdminNavigation = () => {
     updated.splice(target, 0, moved);
     setButtons(updated);
   };
+  const moveBuiltin = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= builtinOrder.length) return;
+    const updated = [...builtinOrder];
+    [updated[i], updated[j]] = [updated[j], updated[i]];
+    setBuiltinOrder(updated);
+  };
+  const setBuiltinPriority = (i: number, val: string) => {
+    const n = parseInt(val, 10);
+    if (isNaN(n)) return;
+    const target = Math.max(1, Math.min(builtinOrder.length, n)) - 1;
+    if (target === i) return;
+    const updated = [...builtinOrder];
+    const [moved] = updated.splice(i, 1);
+    updated.splice(target, 0, moved);
+    setBuiltinOrder(updated);
+  };
   const updateButton = (i: number, field: string, val: string) => {
     const updated = [...buttons];
     (updated[i] as any)[field] = val;
@@ -188,7 +212,7 @@ const AdminNavigation = () => {
       { onConflict: "key" }
     );
     const { error: e4 } = await (supabase as any).from("site_config").upsert(
-      { key: "nav_builtin", value: { urls: builtinUrls, enabled: builtinEnabled }, updated_at: now },
+      { key: "nav_builtin", value: { urls: builtinUrls, enabled: builtinEnabled, order: builtinOrder }, updated_at: now },
       { onConflict: "key" }
     );
 
@@ -308,16 +332,32 @@ const AdminNavigation = () => {
         </div>
       </div>
       <div className="border border-border divide-y divide-border mb-8">
-        {[
-          { key: "search", label: "Search", icon: "Search", editableUrl: false },
-          { key: "support", label: "Support", icon: "Headphones", editableUrl: true },
-          { key: "account", label: "Account / Login", icon: "User", editableUrl: true },
-          { key: "cart", label: "Cart / Bag", icon: "ShoppingBag", editableUrl: true },
-          { key: "wishlist", label: "Wishlist", icon: "Heart", editableUrl: true },
-        ].map((b) => {
+        {(() => {
+          const meta: Record<string, { label: string; icon: string; editableUrl: boolean }> = {
+            search: { label: "Search", icon: "Search", editableUrl: false },
+            support: { label: "Support", icon: "Headphones", editableUrl: true },
+            account: { label: "Account / Login", icon: "User", editableUrl: true },
+            cart: { label: "Cart / Bag", icon: "ShoppingBag", editableUrl: true },
+            wishlist: { label: "Wishlist", icon: "Heart", editableUrl: true },
+          };
+          return builtinOrder.map((key, i) => {
+            const b = { key, ...meta[key] };
           const Icon = navIconMap[b.icon] ?? navIconMap.Star;
           return (
             <div key={b.key} className="p-4 flex items-center gap-4">
+              <div className="flex flex-col items-center gap-1 shrink-0">
+                <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === 0} onClick={() => moveBuiltin(i, -1)}><ArrowUp className="h-3 w-3" /></Button>
+                <Input
+                  type="number"
+                  min={1}
+                  max={builtinOrder.length}
+                  value={i + 1}
+                  onChange={(e) => setBuiltinPriority(i, e.target.value)}
+                  className="h-7 w-12 text-center text-xs px-1"
+                  title="Priority (1 = first)"
+                />
+                <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === builtinOrder.length - 1} onClick={() => moveBuiltin(i, 1)}><ArrowDown className="h-3 w-3" /></Button>
+              </div>
               <div className="flex items-center justify-center w-10 shrink-0 text-muted-foreground">
                 <Icon className="h-5 w-5" />
               </div>
@@ -376,7 +416,8 @@ const AdminNavigation = () => {
               </label>
             </div>
           );
-        })}
+          });
+        })()}
       </div>
 
       {/* Custom Action Buttons */}

@@ -32,6 +32,12 @@ const Navbar = () => {
   const customButtons = (navButtons as { icon: string; label: string; url: string }[]) ?? [];
   const builtinUrls = ((navBuiltin as any)?.urls ?? {}) as Record<string, string>;
   const builtinEnabled = ((navBuiltin as any)?.enabled ?? {}) as Record<string, boolean>;
+  const defaultBuiltinOrder = ["search", "support", "account", "cart", "wishlist"];
+  const savedOrder = ((navBuiltin as any)?.order as string[] | undefined) ?? [];
+  const builtinOrder = [
+    ...savedOrder.filter((k) => defaultBuiltinOrder.includes(k)),
+    ...defaultBuiltinOrder.filter((k) => !savedOrder.includes(k)),
+  ];
   const showBuiltin = (key: string) => builtinEnabled[key] !== false;
   const supportUrl = builtinUrls.support || "/pages/support";
   const wishlistUrl = builtinUrls.wishlist || "/account/wishlist";
@@ -110,18 +116,67 @@ const Navbar = () => {
           </div>
 
           <div className="flex items-center gap-2 xl:gap-4 shrink-0">
-            {showBuiltin("search") && (
-              <button onClick={() => setSearchOpen(true)} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2" aria-label="Search">
-                <Search className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
-                <span className="tracking-wide text-xs xl:text-sm relative z-10">Search</span>
-              </button>
-            )}
-            {showBuiltin("support") && (
-              <Link to={supportUrl} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2">
-                <Headphones className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
-                <span className="tracking-wide text-xs xl:text-sm relative z-10">Support</span>
-              </Link>
-            )}
+            {builtinOrder.map((key) => {
+              if (!showBuiltin(key)) return null;
+              if (key === "search") {
+                return (
+                  <button key="search" onClick={() => setSearchOpen(true)} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2" aria-label="Search">
+                    <Search className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
+                    <span className="tracking-wide text-xs xl:text-sm relative z-10">Search</span>
+                  </button>
+                );
+              }
+              if (key === "support") {
+                return (
+                  <Link key="support" to={supportUrl} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2">
+                    <Headphones className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
+                    <span className="tracking-wide text-xs xl:text-sm relative z-10">Support</span>
+                  </Link>
+                );
+              }
+              if (key === "account") {
+                return (
+                  <Link key="account" to={user ? accountUrl : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2" aria-label="Account">
+                    {user && avatarUrl ? (
+                      <>
+                        <Avatar className="h-5 w-5 xl:h-6 xl:w-6 relative z-10">
+                          <AvatarImage src={avatarUrl} alt="Profile" />
+                          <AvatarFallback className="text-[9px]">{initials}</AvatarFallback>
+                        </Avatar>
+                        <span className="tracking-wide text-xs xl:text-sm relative z-10">Account</span>
+                      </>
+                    ) : (
+                      <>
+                        <User className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
+                        <span className="tracking-wide text-xs xl:text-sm relative z-10">Login</span>
+                      </>
+                    )}
+                  </Link>
+                );
+              }
+              if (key === "cart") {
+                return (
+                  <button key="cart" className="nav-circle-reveal relative flex flex-col items-center gap-1 px-2 xl:px-3 py-2" onClick={() => setCartOpen(true)} aria-label="Cart">
+                    <ShoppingBag className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
+                    {cartCount > 0 && (
+                      <span className="absolute -top-1.5 right-0 flex h-4 w-4 items-center justify-center bg-foreground text-background text-[10px] font-medium rounded-full z-20">
+                        {cartCount}
+                      </span>
+                    )}
+                    <span className="tracking-wide text-xs xl:text-sm relative z-10">Bag</span>
+                  </button>
+                );
+              }
+              if (key === "wishlist") {
+                return (
+                  <Link key="wishlist" to={user ? wishlistUrl : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2" aria-label="Wishlist">
+                    <Heart className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
+                    <span className="tracking-wide text-xs xl:text-sm relative z-10">Wishlist</span>
+                  </Link>
+                );
+              }
+              return null;
+            })}
             {customButtons.map((b, i) => {
               const Icon = navIconMap[b.icon] ?? navIconMap.Star;
               return (
@@ -131,41 +186,6 @@ const Navbar = () => {
                 </Link>
               );
             })}
-            {showBuiltin("account") && (
-            <Link to={user ? accountUrl : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2" aria-label="Account">
-              {user && avatarUrl ? (
-                <>
-                  <Avatar className="h-5 w-5 xl:h-6 xl:w-6 relative z-10">
-                    <AvatarImage src={avatarUrl} alt="Profile" />
-                    <AvatarFallback className="text-[9px]">{initials}</AvatarFallback>
-                  </Avatar>
-                  <span className="tracking-wide text-xs xl:text-sm relative z-10">Account</span>
-                </>
-              ) : (
-                <>
-                  <User className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
-                  <span className="tracking-wide text-xs xl:text-sm relative z-10">Login</span>
-                </>
-              )}
-            </Link>
-            )}
-            {showBuiltin("cart") && (
-            <button className="nav-circle-reveal relative flex flex-col items-center gap-1 px-2 xl:px-3 py-2" onClick={() => setCartOpen(true)} aria-label="Cart">
-              <ShoppingBag className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
-              {cartCount > 0 && (
-                <span className="absolute -top-1.5 right-0 flex h-4 w-4 items-center justify-center bg-foreground text-background text-[10px] font-medium rounded-full z-20">
-                  {cartCount}
-                </span>
-              )}
-              <span className="tracking-wide text-xs xl:text-sm relative z-10">Bag</span>
-            </button>
-            )}
-            {showBuiltin("wishlist") && (
-            <Link to={user ? wishlistUrl : "/auth"} className="nav-circle-reveal flex flex-col items-center gap-1 px-2 xl:px-3 py-2" aria-label="Wishlist">
-              <Heart className="h-5 w-5 xl:h-6 xl:w-6 relative z-10" />
-              <span className="tracking-wide text-xs xl:text-sm relative z-10">Wishlist</span>
-            </Link>
-            )}
           </div>
         </div>
 
