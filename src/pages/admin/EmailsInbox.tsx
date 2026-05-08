@@ -367,7 +367,7 @@ const EmailsInbox = () => {
             <>
               <div className="p-4 border-b border-border flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-base font-semibold truncate">{activeMeta.subject}</div>
+                  <div className="text-base font-medium truncate">{activeMeta.subject}</div>
                   <div className="text-xs text-muted-foreground mt-0.5">
                     with <span className="text-foreground">{activeMeta.contactName || activeMeta.contactEmail}</span>
                     {activeMeta.contactName && <span className="ml-1">&lt;{activeMeta.contactEmail}&gt;</span>}
