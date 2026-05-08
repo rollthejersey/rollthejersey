@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
-import { cn as _cn } from "@/lib/utils";
 
 interface MobileMenuProps {
   open: boolean;
