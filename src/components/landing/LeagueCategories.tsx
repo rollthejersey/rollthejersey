@@ -93,7 +93,7 @@ const LeagueCategories = () => {
       <Dialog open={!!selectedLeague} onOpenChange={(open) => !open && setSelectedLeague(null)}>
         <DialogContent className="max-w-xl">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold uppercase tracking-wide">Shop Your Team</h3>
+            <h3 className="text-lg font-medium uppercase tracking-wide">Shop Your Team</h3>
           </div>
 
           {/* League tabs */}

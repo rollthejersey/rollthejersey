@@ -44,7 +44,7 @@ const ResetPassword = () => {
           </Link>
           </div>
         </div>
-        <h1 className="text-2xl font-semibold text-center">Set New Password</h1>
+        <h1 className="text-2xl font-medium text-center">Set New Password</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="password">New Password</Label>

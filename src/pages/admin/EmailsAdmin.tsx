@@ -222,7 +222,7 @@ const EmailsAdmin = () => {
 
       {/* Settings */}
       <div className="border border-border p-5 mb-8 rounded-lg">
-        <h2 className="text-base font-semibold mb-4 flex items-center gap-2"><Mail className="h-4 w-4" /> Settings</h2>
+        <h2 className="text-base font-medium mb-4 flex items-center gap-2"><Mail className="h-4 w-4" /> Settings</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label className="text-xs">Sender name</Label>
@@ -247,7 +247,7 @@ const EmailsAdmin = () => {
       </div>
 
       {/* Templates */}
-      <h2 className="text-base font-semibold mb-3">Templates</h2>
+      <h2 className="text-base font-medium mb-3">Templates</h2>
       <div className="grid lg:grid-cols-[280px,1fr] gap-6">
         {/* Sidebar */}
         <div className="space-y-2">
