@@ -235,7 +235,19 @@ const AdminNavigation = () => {
       <div className="border border-border divide-y divide-border">
         {links.map((link, i) => (
           <div key={i} className="p-4 flex items-center gap-4">
-            <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
+            <div className="flex flex-col items-center gap-1 shrink-0">
+              <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === 0} onClick={() => moveLink(i, -1)}><ArrowUp className="h-3 w-3" /></Button>
+              <Input
+                type="number"
+                min={1}
+                max={links.length}
+                value={i + 1}
+                onChange={(e) => setLinkPriority(i, e.target.value)}
+                className="h-7 w-12 text-center text-xs px-1"
+                title="Priority (1 = first)"
+              />
+              <Button variant="ghost" size="icon" className="h-6 w-6" disabled={i === links.length - 1} onClick={() => moveLink(i, 1)}><ArrowDown className="h-3 w-3" /></Button>
+            </div>
             <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <Label className="text-xs">Pick from store</Label>
