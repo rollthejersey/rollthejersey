@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 // Disable the browser's automatic scroll restoration so it doesn't
@@ -15,14 +15,19 @@ if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
  */
 const ScrollToTop = () => {
   const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0 });
-    // Re-assert top after async content (images, lazy sections) hydrates
-    // so layout-growth doesn't shift the viewport down.
-    const t1 = window.setTimeout(() => window.scrollTo(0, 0), 100);
-    const t2 = window.setTimeout(() => window.scrollTo(0, 0), 400);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.scrollBehavior;
+
+    root.style.scrollBehavior = "auto";
+    root.scrollTop = 0;
+    document.body.scrollTop = 0;
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+
+    root.style.scrollBehavior = previousScrollBehavior;
   }, [pathname]);
+
   return null;
 };
 
