@@ -140,13 +140,13 @@ const ProductReviews = ({ productId, productName }: Props) => {
   };
 
   return (
-    <section className="border-t border-border mt-16 pt-12" aria-labelledby="reviews-heading">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-10">
-        <h2 id="reviews-heading" className="text-2xl uppercase tracking-widest">
+    <section className="border-t border-border mt-10 md:mt-16 pt-6 md:pt-12" aria-labelledby="reviews-heading">
+      <div className="flex flex-row items-center justify-between gap-3 md:gap-4 mb-5 md:mb-10">
+        <h2 id="reviews-heading" className="text-base md:text-2xl uppercase tracking-widest">
           Customer Reviews
         </h2>
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Button asChild variant="outline" size="lg" arrow className="md:w-auto">
+        <div className="flex flex-col sm:flex-row gap-2 md:gap-3 shrink-0">
+          <Button asChild variant="outline" arrow className="hidden md:inline-flex md:w-auto" size="lg">
             <Link
               to={`/contact?product=${encodeURIComponent(productName)}&subject=${encodeURIComponent(
                 `Question about ${productName}`
@@ -155,23 +155,23 @@ const ProductReviews = ({ productId, productName }: Props) => {
               Ask a question
             </Link>
           </Button>
-          <Button onClick={handleOpen} size="lg" arrow className="md:w-auto">
+          <Button onClick={handleOpen} arrow className="md:w-auto h-9 px-4 text-xs md:h-11 md:px-8 md:text-sm">
             Write a review
           </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-[auto,1fr] gap-10 md:gap-16 items-center max-w-4xl border border-border p-8 md:p-12">
+      <div className="grid grid-cols-[auto,1fr] gap-6 md:gap-16 items-center max-w-4xl md:border md:border-border p-0 md:p-12">
         {/* Average + stars */}
-        <div className="text-center md:text-left">
-          <div className="text-7xl md:text-8xl font-normal mb-3 leading-none">
+        <div className="text-left">
+          <div className="text-4xl md:text-8xl font-normal mb-2 md:mb-3 leading-none">
             {count > 0 ? average.toFixed(1) : "0"}
           </div>
-          <div className="flex justify-center md:justify-start gap-1 mb-2">
+          <div className="flex justify-start gap-0.5 md:gap-1 mb-1 md:mb-2">
             {Array.from({ length: 5 }).map((_, i) => (
               <Star
                 key={i}
-                className={`h-7 w-7 ${
+                className={`h-4 w-4 md:h-7 md:w-7 ${
                   i < Math.round(average)
                     ? "fill-foreground text-foreground"
                     : "text-muted-foreground/30"
@@ -179,26 +179,26 @@ const ProductReviews = ({ productId, productName }: Props) => {
               />
             ))}
           </div>
-          <div className="text-sm text-muted-foreground tracking-wide">
+          <div className="text-xs md:text-sm text-muted-foreground tracking-wide">
             {count} review{count === 1 ? "" : "s"}
           </div>
         </div>
 
         {/* Distribution bars */}
-        <div className="space-y-3 w-full">
+        <div className="space-y-1.5 md:space-y-3 w-full">
           {[5, 4, 3, 2, 1].map((star) => {
             const c = distribution[star - 1];
             const pct = count > 0 ? (c / count) * 100 : 0;
             return (
-              <div key={star} className="flex items-center gap-4 text-sm">
-                <span className="w-4 text-muted-foreground font-medium">{star}</span>
-                <div className="flex-1 h-4 bg-secondary overflow-hidden">
+              <div key={star} className="flex items-center gap-2 md:gap-4 text-xs md:text-sm">
+                <span className="w-3 md:w-4 text-muted-foreground font-medium">{star}</span>
+                <div className="flex-1 h-1.5 md:h-4 bg-secondary overflow-hidden">
                   <div
                     className="h-full bg-foreground transition-all duration-500"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                <span className="w-8 text-right text-muted-foreground text-sm">{c}</span>
+                <span className="w-6 md:w-8 text-right text-muted-foreground text-xs md:text-sm">{c}</span>
               </div>
             );
           })}
