@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, GripVertical, Save } from "lucide-react";
+import { Trash2, Plus, GripVertical, Save, ArrowUp, ArrowDown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
@@ -120,9 +120,43 @@ const AdminNavigation = () => {
     (updated[i] as any)[field] = val;
     setLinks(updated);
   };
+  const moveLink = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= links.length) return;
+    const updated = [...links];
+    [updated[i], updated[j]] = [updated[j], updated[i]];
+    setLinks(updated);
+  };
+  const setLinkPriority = (i: number, val: string) => {
+    const n = parseInt(val, 10);
+    if (isNaN(n)) return;
+    const target = Math.max(1, Math.min(links.length, n)) - 1;
+    if (target === i) return;
+    const updated = [...links];
+    const [moved] = updated.splice(i, 1);
+    updated.splice(target, 0, moved);
+    setLinks(updated);
+  };
 
   const addButton = () => setButtons([...buttons, { icon: "Star", label: "", url: "" }]);
   const removeButton = (i: number) => setButtons(buttons.filter((_, idx) => idx !== i));
+  const moveButton = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= buttons.length) return;
+    const updated = [...buttons];
+    [updated[i], updated[j]] = [updated[j], updated[i]];
+    setButtons(updated);
+  };
+  const setButtonPriority = (i: number, val: string) => {
+    const n = parseInt(val, 10);
+    if (isNaN(n)) return;
+    const target = Math.max(1, Math.min(buttons.length, n)) - 1;
+    if (target === i) return;
+    const updated = [...buttons];
+    const [moved] = updated.splice(i, 1);
+    updated.splice(target, 0, moved);
+    setButtons(updated);
+  };
   const updateButton = (i: number, field: string, val: string) => {
     const updated = [...buttons];
     (updated[i] as any)[field] = val;
