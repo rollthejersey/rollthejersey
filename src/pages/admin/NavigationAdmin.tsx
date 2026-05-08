@@ -164,6 +164,23 @@ const AdminNavigation = () => {
     updated.splice(target, 0, moved);
     setButtons(updated);
   };
+  const moveBuiltin = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= builtinOrder.length) return;
+    const updated = [...builtinOrder];
+    [updated[i], updated[j]] = [updated[j], updated[i]];
+    setBuiltinOrder(updated);
+  };
+  const setBuiltinPriority = (i: number, val: string) => {
+    const n = parseInt(val, 10);
+    if (isNaN(n)) return;
+    const target = Math.max(1, Math.min(builtinOrder.length, n)) - 1;
+    if (target === i) return;
+    const updated = [...builtinOrder];
+    const [moved] = updated.splice(i, 1);
+    updated.splice(target, 0, moved);
+    setBuiltinOrder(updated);
+  };
   const updateButton = (i: number, field: string, val: string) => {
     const updated = [...buttons];
     (updated[i] as any)[field] = val;
