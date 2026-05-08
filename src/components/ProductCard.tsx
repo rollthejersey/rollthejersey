@@ -98,7 +98,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
                 sizes={sizes}
                 alt={name}
                 className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ease-in-out ${
-                  hovered && secondImage ? "opacity-0" : "opacity-100"
+                  hovered && secondImage ? "md:opacity-0" : "opacity-100"
                 } ${outOfStock ? "opacity-50" : ""}`}
                 loading={priority ? "eager" : "lazy"}
                 fetchPriority={priority ? "high" : "auto"}
@@ -119,8 +119,8 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
                 srcSet={secondarySrcSet || undefined}
                 sizes={sizes}
                 alt={`${name} alternate`}
-                className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ease-in-out ${
-                  hovered ? "opacity-100" : "opacity-0"
+                className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ease-in-out opacity-0 ${
+                  hovered ? "md:opacity-100" : ""
                 } ${outOfStock ? "opacity-50" : ""}`}
                 loading="lazy"
                 decoding="async"
@@ -145,7 +145,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
             )}
 
             {/* Quick action icons - top right */}
-            <div className="absolute top-2 right-2 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+            <div className="absolute top-2 right-2 hidden md:flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
               <button
                 onClick={handleQuickView}
                 className="p-1.5 md:p-2 bg-background/80 backdrop-blur-sm active:scale-95 transition-transform"
