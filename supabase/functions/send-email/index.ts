@@ -626,6 +626,27 @@ Deno.serve(async (req) => {
           status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
+      // Only admins may invoke send-email directly. Non-admin callers (regular
+      // signed-in customers) must NOT be able to send branded emails to
+      // arbitrary recipients with caller-controlled URLs — that's a phishing
+      // vector. Internal flows (password reset, order confirmation, etc.) call
+      // this function with the x-internal-secret header instead.
+      const callerId = claims.claims.sub as string;
+      const adminClient = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      );
+      const { data: roleRow } = await adminClient
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", callerId)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (!roleRow) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     const body = await req.json();
