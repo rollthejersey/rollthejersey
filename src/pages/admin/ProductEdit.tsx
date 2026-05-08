@@ -355,7 +355,7 @@ const ProductEdit = () => {
           {/* Images */}
           <div className="space-y-3">
             <Label>Product Images</Label>
-            <MultiImageUpload value={form.images} onChange={(imgs) => setForm({ ...form, images: imgs })} folder="products" />
+            <MultiImageUpload value={form.images} onChange={(imgs) => setForm({ ...form, images: imgs })} folder="products" suggestedAspect="portrait" />
           </div>
 
           <div className="flex items-center gap-3">
