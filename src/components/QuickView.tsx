@@ -24,6 +24,7 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
+  const [descExpanded, setDescExpanded] = useState(false);
 
   const { data: product } = useQuery({
     queryKey: ["product-quick", productId],
@@ -153,9 +154,17 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
               </div>
 
               {product.description && (
-                <p className="text-muted-foreground text-xs md:text-sm leading-relaxed line-clamp-2 md:line-clamp-3 font-normal hidden md:block">
-                  {product.description}
-                </p>
+                <div className="hidden md:block">
+                  <p className={`text-muted-foreground text-xs md:text-sm leading-relaxed font-normal ${descExpanded ? "" : "line-clamp-5"}`}>
+                    {product.description}
+                  </p>
+                  <button
+                    onClick={() => setDescExpanded((v) => !v)}
+                    className="mt-1 text-[11px] md:text-xs uppercase tracking-widest font-normal underline underline-offset-2 hover:opacity-70 transition-opacity"
+                  >
+                    {descExpanded ? "See less" : "See more"}
+                  </button>
+                </div>
               )}
 
               {/* Variants */}
