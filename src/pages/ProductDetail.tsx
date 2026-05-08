@@ -270,7 +270,7 @@ const ProductDetail = () => {
         {" / "}{product.name}
       </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,440px)_1fr] gap-8 lg:gap-12">
         {/* Image Gallery — swipeable on touch */}
         <div className="space-y-4">
           <div
