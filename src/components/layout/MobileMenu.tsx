@@ -81,7 +81,7 @@ const MobileMenu = ({
               >
                 <span>Bag</span>
                 {cartCount > 0 && (
-                  <span className="ml-auto flex h-4 min-w-4 items-center justify-center bg-foreground text-background text-[10px] font-medium px-1">
+                  <span className="absolute top-1/2 -translate-y-1/2 left-[4.5rem] flex h-4 w-4 items-center justify-center bg-foreground text-background text-[10px] font-medium rounded-full">
                     {cartCount}
                   </span>
                 )}
