@@ -13,6 +13,19 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { DEFAULT_CONTACT_PAGE, type ContactPageConfig } from "@/pages/admin/ContactPageAdmin";
 
+const platformIcons: Record<string, string> = {
+  facebook: "https://cdn.simpleicons.org/facebook/1877F2",
+  instagram: "https://cdn.simpleicons.org/instagram/E4405F",
+  whatsapp: "https://cdn.simpleicons.org/whatsapp/25D366",
+  telegram: "https://cdn.simpleicons.org/telegram/26A5E4",
+  messenger: "https://cdn.simpleicons.org/messenger/00B2FF",
+  discord: "https://cdn.simpleicons.org/discord/5865F2",
+  twitter: "https://cdn.simpleicons.org/x/000000",
+  youtube: "https://cdn.simpleicons.org/youtube/FF0000",
+  tiktok: "https://cdn.simpleicons.org/tiktok/000000",
+  linkedin: "https://cdn.simpleicons.org/linkedin/0A66C2",
+};
+
 const contactSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
   email: z.string().trim().email("Please enter a valid email").max(255),
@@ -72,7 +85,7 @@ const Contact = () => {
         .select("*")
         .eq("is_active", true)
         .order("sort_order");
-      return (data ?? []) as Array<{ id: string; name: string; url: string; icon?: string }>;
+      return (data ?? []) as Array<{ id: string; platform: string; url: string }>;
     },
   });
 
@@ -225,9 +238,15 @@ const Contact = () => {
                     href={s.url}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="px-4 py-2 border border-border text-xs uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors"
+                    aria-label={s.platform}
+                    title={s.platform}
+                    className="w-11 h-11 border border-border flex items-center justify-center hover:bg-secondary transition-colors"
                   >
-                    {s.name}
+                    {platformIcons[s.platform] ? (
+                      <img src={platformIcons[s.platform]} alt={s.platform} className="h-5 w-5" />
+                    ) : (
+                      <span className="text-xs uppercase tracking-widest capitalize">{s.platform}</span>
+                    )}
                   </a>
                 ))}
               </div>
