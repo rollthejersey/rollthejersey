@@ -32,7 +32,7 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
             <Link
               key={link.to}
               to={link.to}
-              className={`shrink-0 basis-1/3 snap-start md:basis-auto whitespace-nowrap text-sm py-3 border-b-2 transition-colors text-center ${
+              className={`shrink-0 basis-1/4 snap-start md:basis-auto whitespace-nowrap text-sm py-3 border-b-2 transition-colors text-center ${
                 pathname === link.to
                   ? "border-foreground font-medium"
                   : "border-transparent font-normal text-muted-foreground hover:text-foreground"
@@ -44,14 +44,14 @@ const AccountLayout = ({ children }: { children: React.ReactNode }) => {
           {isAdmin && (
             <Link
               to="/rtj-admin"
-              className="shrink-0 basis-1/3 md:basis-auto snap-start whitespace-nowrap text-sm py-3 border-b-2 border-transparent font-medium text-primary hover:text-primary/80 text-center"
+              className="shrink-0 basis-1/4 md:basis-auto snap-start whitespace-nowrap text-sm py-3 border-b-2 border-transparent font-medium text-primary hover:text-primary/80 text-center"
             >
               Admin Dashboard
             </Link>
           )}
           <button
             onClick={signOut}
-            className="shrink-0 basis-1/3 md:basis-auto snap-start whitespace-nowrap text-sm py-3 border-b-2 border-transparent text-destructive hover:text-destructive/80 font-normal text-center"
+            className="shrink-0 basis-1/4 md:basis-auto snap-start whitespace-nowrap text-sm py-3 border-b-2 border-transparent text-destructive hover:text-destructive/80 font-normal text-center"
           >
             Sign Out
           </button>
