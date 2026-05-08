@@ -4,6 +4,14 @@ const corsHeaders = {
 };
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+// Escape user-controlled strings so Telegram's HTML parse_mode cannot be
+// abused to inject clickable phishing links via customer name/address fields.
+function escHtml(s: unknown): string {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!
+  ));
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -117,9 +125,9 @@ Deno.serve(async (req) => {
       ?.map((i: any) => {
         const variant = i.variant_id ? variantMap[i.variant_id] : null;
         const variantInfo = variant
-          ? ` (${variant.name}${variant.options ? ", " + Object.entries(variant.options).map(([k, v]) => `${k}: ${v}`).join(", ") : ""})`
+          ? ` (${escHtml(variant.name)}${variant.options ? ", " + Object.entries(variant.options).map(([k, v]) => `${escHtml(k)}: ${escHtml(v)}`).join(", ") : ""})`
           : "";
-        return `• ${i.product?.name || "Product"}${variantInfo} × ${i.quantity} — ৳${i.unit_price}`;
+        return `• ${escHtml(i.product?.name || "Product")}${variantInfo} × ${i.quantity} — ৳${i.unit_price}`;
       })
       .join("\n") || "No items";
 
@@ -128,10 +136,10 @@ Deno.serve(async (req) => {
     const message =
       `🟡 Order RTJ-${shortId} — ${order.status.charAt(0).toUpperCase() + order.status.slice(1)}\n\n` +
       `👤 Customer\n` +
-      `Name: ${customerName}\n` +
-      `Email: ${customerEmail}\n` +
-      `Phone: ${customerPhone}\n` +
-      `Address: ${addressStr}\n\n` +
+      `Name: ${escHtml(customerName)}\n` +
+      `Email: ${escHtml(customerEmail)}\n` +
+      `Phone: ${escHtml(customerPhone)}\n` +
+      `Address: ${escHtml(addressStr)}\n\n` +
       `🛍 Items\n${items}\n\n` +
       `💰 Summary\n` +
       `Subtotal: ৳${subtotal.toLocaleString()}\n` +
