@@ -14,6 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Minus, Plus, Trash2, Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useQuery } from "@tanstack/react-query";
 
 const BD_DIVISIONS = [
   "Barishal", "Chattogram", "Dhaka", "Khulna", "Mymensingh", "Rajshahi", "Rangpur", "Sylhet"
@@ -39,6 +40,19 @@ const Checkout = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [cityOpen, setCityOpen] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<string>("cod");
+
+  const { data: paymentMethods = [] } = useQuery({
+    queryKey: ["payment-methods"],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("payment_methods")
+        .select("*")
+        .order("sort_order", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as { id: string; key: string; label: string; description: string | null; is_enabled: boolean }[];
+    },
+  });
 
   const [form, setForm] = useState({
     fullName: "",
@@ -64,7 +78,7 @@ const Checkout = () => {
   const isDhaka =
     form.city.trim().toLowerCase() === "dhaka" ||
     form.division.trim().toLowerCase() === "dhaka";
-  const shipping = cartItems.length === 0 ? 0 : isDhaka ? 80 : 110;
+  const shipping = cartItems.length === 0 ? 0 : isDhaka ? 80 : 150;
   const total = cartTotal + shipping;
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
@@ -92,6 +106,7 @@ const Checkout = () => {
           variant_id: i.variant_id ?? null,
           quantity: i.quantity,
         })),
+        paymentMethod,
       });
       supabase.functions.invoke("notify-order", { body: { order_id: result.order_id } }).catch(console.error);
       // Resolve variant info (size + options) so the receipt email can show full detail
