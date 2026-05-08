@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Star } from "lucide-react";
 import { format } from "date-fns";
 import { containsProfanity } from "@/lib/profanityFilter";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 interface PublicReview {
   id: string;
@@ -141,24 +141,37 @@ const ProductReviews = ({ productId, productName }: Props) => {
 
   return (
     <section className="border-t border-border mt-16 pt-12" aria-labelledby="reviews-heading">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-10">
         <h2 id="reviews-heading" className="text-2xl uppercase tracking-widest">
           Customer Reviews
         </h2>
-        <Button onClick={handleOpen} size="lg" arrow className="md:w-auto">
-          Write a review
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button asChild variant="outline" size="lg" arrow className="md:w-auto">
+            <Link
+              to={`/contact?product=${encodeURIComponent(productName)}&subject=${encodeURIComponent(
+                `Question about ${productName}`
+              )}`}
+            >
+              Ask a question
+            </Link>
+          </Button>
+          <Button onClick={handleOpen} size="lg" arrow className="md:w-auto">
+            Write a review
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-[auto,1fr] gap-8 md:gap-12 items-center max-w-2xl">
+      <div className="grid grid-cols-1 md:grid-cols-[auto,1fr] gap-10 md:gap-16 items-center max-w-4xl border border-border p-8 md:p-12">
         {/* Average + stars */}
         <div className="text-center md:text-left">
-          <div className="text-5xl font-normal mb-2">{count > 0 ? average.toFixed(1) : "0"}</div>
-          <div className="flex justify-center md:justify-start gap-0.5 mb-1">
+          <div className="text-7xl md:text-8xl font-normal mb-3 leading-none">
+            {count > 0 ? average.toFixed(1) : "0"}
+          </div>
+          <div className="flex justify-center md:justify-start gap-1 mb-2">
             {Array.from({ length: 5 }).map((_, i) => (
               <Star
                 key={i}
-                className={`h-5 w-5 ${
+                className={`h-7 w-7 ${
                   i < Math.round(average)
                     ? "fill-foreground text-foreground"
                     : "text-muted-foreground/30"
@@ -172,20 +185,20 @@ const ProductReviews = ({ productId, productName }: Props) => {
         </div>
 
         {/* Distribution bars */}
-        <div className="space-y-1.5">
+        <div className="space-y-3 w-full">
           {[5, 4, 3, 2, 1].map((star) => {
             const c = distribution[star - 1];
             const pct = count > 0 ? (c / count) * 100 : 0;
             return (
-              <div key={star} className="flex items-center gap-3 text-sm">
-                <span className="w-3 text-muted-foreground">{star}</span>
-                <div className="flex-1 h-2 bg-secondary overflow-hidden">
+              <div key={star} className="flex items-center gap-4 text-sm">
+                <span className="w-4 text-muted-foreground font-medium">{star}</span>
+                <div className="flex-1 h-4 bg-secondary overflow-hidden">
                   <div
                     className="h-full bg-foreground transition-all duration-500"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                <span className="w-6 text-right text-muted-foreground text-xs">{c}</span>
+                <span className="w-8 text-right text-muted-foreground text-sm">{c}</span>
               </div>
             );
           })}
