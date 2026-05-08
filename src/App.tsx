@@ -139,6 +139,7 @@ const App = () => (
               <Route path="/rtj-admin/emails" element={<AdminRoute><AdminEmailsInbox /></AdminRoute>} />
               <Route path="/rtj-admin/emails/contact-page" element={<AdminRoute><AdminContactPage /></AdminRoute>} />
               <Route path="/rtj-admin/fixtures" element={<AdminRoute><AdminFixtures /></AdminRoute>} />
+              <Route path="/rtj-admin/payment-methods" element={<AdminRoute><AdminPaymentMethods /></AdminRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
