@@ -517,6 +517,7 @@ export type Database = {
           away_logo_url: string | null
           away_team_id: string | null
           created_at: string
+          group_name: string | null
           home_label: string | null
           home_logo_url: string | null
           home_team_id: string | null
@@ -527,6 +528,7 @@ export type Database = {
           league_name: string | null
           sort_order: number
           sport: string
+          stadium: string | null
           starts_at: string | null
           subtitle: string | null
           title: string | null
@@ -537,6 +539,7 @@ export type Database = {
           away_logo_url?: string | null
           away_team_id?: string | null
           created_at?: string
+          group_name?: string | null
           home_label?: string | null
           home_logo_url?: string | null
           home_team_id?: string | null
@@ -547,6 +550,7 @@ export type Database = {
           league_name?: string | null
           sort_order?: number
           sport?: string
+          stadium?: string | null
           starts_at?: string | null
           subtitle?: string | null
           title?: string | null
@@ -557,6 +561,7 @@ export type Database = {
           away_logo_url?: string | null
           away_team_id?: string | null
           created_at?: string
+          group_name?: string | null
           home_label?: string | null
           home_logo_url?: string | null
           home_team_id?: string | null
@@ -567,6 +572,7 @@ export type Database = {
           league_name?: string | null
           sort_order?: number
           sport?: string
+          stadium?: string | null
           starts_at?: string | null
           subtitle?: string | null
           title?: string | null
