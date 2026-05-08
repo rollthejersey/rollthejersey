@@ -183,7 +183,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
         </Link>
 
         {/* CTA Buttons */}
-        <div className="mt-2.5 flex gap-1.5 md:gap-2">
+        <div className="mt-2.5 flex gap-[clamp(0.25rem,2vw,0.75rem)] md:gap-2">
           <button
             onClick={handleAddToCart}
             disabled={outOfStock}
