@@ -272,7 +272,7 @@ const ProductDetail = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-[minmax(0,440px)_1fr] gap-8 lg:gap-12">
         {/* Image Gallery — swipeable on touch */}
-        <div className="space-y-4 max-w-[260px] sm:max-w-[320px] md:max-w-none mx-auto md:mx-0">
+        <div className="space-y-4">
           <div
             className="relative aspect-[3/4] bg-secondary overflow-hidden touch-pan-y"
             {...swipeHandlers}
