@@ -37,9 +37,23 @@ const AdminReviews = () => {
     },
   });
 
-  const filtered = filter === "all" ? reviews : reviews.filter((r: any) =>
-    filter === "flagged" ? r.flagged : r.status === filter
-  );
+  const filtered = (() => {
+    let list = reviews;
+    if (filter === "flagged") {
+      list = reviews.filter((r: any) => r.flagged);
+    } else if (filter === "clean") {
+      list = reviews.filter((r: any) => !r.flagged);
+    } else if (filter !== "all") {
+      list = reviews.filter((r: any) => r.status === filter);
+    }
+    // Always surface flagged/profanity reviews first for fast moderation
+    return [...list].sort((a: any, b: any) => {
+      if (!!b.flagged !== !!a.flagged) return b.flagged ? 1 : -1;
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
+  })();
+
+  const flaggedCount = reviews.filter((r: any) => r.flagged).length;
 
   const updateReview = async (id: string, updates: any) => {
     const { error } = await (supabase as any).from("reviews").update(updates).eq("id", id);
@@ -75,16 +89,28 @@ const AdminReviews = () => {
           <h1 className="text-2xl mb-1">Reviews</h1>
           <p className="text-sm text-muted-foreground font-normal">Manage and moderate product reviews</p>
         </div>
-        <Select value={filter} onValueChange={setFilter}>
-          <SelectTrigger className="w-[150px]"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Reviews</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="approved">Approved</SelectItem>
-            <SelectItem value="rejected">Rejected</SelectItem>
-            <SelectItem value="flagged">Flagged</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-3">
+          {flaggedCount > 0 && (
+            <button
+              onClick={() => setFilter("flagged")}
+              className="flex items-center gap-2 px-3 py-2 text-xs uppercase tracking-widest border border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground transition-colors"
+            >
+              <Flag className="h-3.5 w-3.5" />
+              {flaggedCount} Flagged
+            </button>
+          )}
+          <Select value={filter} onValueChange={setFilter}>
+            <SelectTrigger className="w-[170px]"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Reviews</SelectItem>
+              <SelectItem value="flagged">⚠ Flagged / Profanity</SelectItem>
+              <SelectItem value="clean">Clean Only</SelectItem>
+              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="approved">Approved</SelectItem>
+              <SelectItem value="rejected">Rejected</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <div className="border border-border">
@@ -101,7 +127,7 @@ const AdminReviews = () => {
           </thead>
           <tbody>
             {filtered.map((r: any) => (
-              <tr key={r.id} className="border-b border-border last:border-0">
+              <tr key={r.id} className={`border-b border-border last:border-0 ${r.flagged ? "bg-destructive/5" : ""}`}>
                 <td className="p-3">{r.product?.name ?? "Unknown"}</td>
                 <td className="p-3">
                   <div className="flex gap-0.5">
