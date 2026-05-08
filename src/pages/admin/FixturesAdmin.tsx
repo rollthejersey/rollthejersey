@@ -34,6 +34,8 @@ interface Fixture {
   home_logo_url: string | null;
   away_logo_url: string | null;
   starts_at: string;
+  stadium: string | null;
+  group_name: string | null;
   is_featured: boolean;
   is_active: boolean;
   sort_order: number;
@@ -61,6 +63,8 @@ const emptyForm = {
   away_logo_url: "",
   start_date: "",
   start_time: "",
+  stadium: "",
+  group_name: "",
   is_featured: false,
   is_active: true,
   sort_order: 0,
@@ -159,6 +163,8 @@ const FixturesAdmin = () => {
       away_logo_url: f.away_logo_url ?? "",
       start_date: parts.date,
       start_time: parts.time,
+      stadium: f.stadium ?? "",
+      group_name: f.group_name ?? "",
       is_featured: f.is_featured,
       is_active: f.is_active,
       sort_order: f.sort_order,
@@ -197,6 +203,8 @@ const FixturesAdmin = () => {
       home_logo_url: form.home_logo_url || homeTeam?.logo_url || null,
       away_logo_url: form.away_logo_url || awayTeam?.logo_url || null,
       starts_at: startsAtIso,
+      stadium: form.stadium || null,
+      group_name: form.group_name || null,
       is_featured: form.is_featured,
       is_active: form.is_active,
       sort_order: form.sort_order,
