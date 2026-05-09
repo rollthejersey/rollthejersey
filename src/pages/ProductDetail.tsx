@@ -83,7 +83,22 @@ const ProductDetail = () => {
   }
 
   if (!product) {
-    return <div className="container mx-auto px-4 py-16 text-center text-muted-foreground">Product not found.</div>;
+    return (
+      <div className="container mx-auto px-4 py-24 text-center">
+        <SEOHead
+          title="Product Not Found"
+          description="This product does not exist or has been removed."
+          noindex
+        />
+        <h1 className="text-2xl uppercase tracking-[0.2em] mb-3">Product Not Found</h1>
+        <p className="text-sm text-muted-foreground mb-6">
+          This product is no longer available or has been moved.
+        </p>
+        <a href="/shop" className="text-sm uppercase tracking-widest underline">
+          Browse the Shop
+        </a>
+      </div>
+    );
   }
 
   const variants = product.variants ?? [];
