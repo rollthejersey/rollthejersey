@@ -99,7 +99,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
                 alt={name}
                 className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ease-in-out ${
                   hovered && secondImage ? "md:opacity-0" : "opacity-100"
-                } ${outOfStock ? "opacity-50" : ""}`}
+                } ${outOfStock ? "grayscale" : ""}`}
                 loading={priority ? "eager" : "lazy"}
                 fetchPriority={priority ? "high" : "auto"}
                 decoding="async"
@@ -121,7 +121,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
                 alt={`${name} alternate`}
                 className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ease-in-out opacity-0 ${
                   hovered ? "md:opacity-100" : ""
-                } ${outOfStock ? "opacity-50" : ""}`}
+                } ${outOfStock ? "grayscale" : ""}`}
                 loading="lazy"
                 decoding="async"
               />
@@ -172,11 +172,17 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
             )}
             <p className="font-medium leading-snug line-clamp-2 text-xs md:text-base min-h-[2.5rem] md:min-h-[3rem]">{name}</p>
             <div className="flex items-center gap-1.5 mt-auto">
-              <span className="text-sm md:text-base font-medium">৳{price.toLocaleString()}</span>
-              {comparePrice && comparePrice > price && (
+              {outOfStock ? (
+                <span className="text-sm md:text-base font-medium">N/A</span>
+              ) : (
+                <>
+                  <span className="text-sm md:text-base font-medium">৳{price.toLocaleString()}</span>
+                  {comparePrice && comparePrice > price && (
                 <span className="text-muted-foreground line-through font-normal text-xs md:text-sm">
                   ৳{comparePrice.toLocaleString()}
                 </span>
+                  )}
+                </>
               )}
             </div>
           </div>
