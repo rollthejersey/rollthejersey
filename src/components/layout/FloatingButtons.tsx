@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { ShoppingBag } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/hooks/useCart";
+import CartDrawer from "./CartDrawer";
 
 type Pos = { x: number; y: number };
 
 const STORAGE_KEY = "rtj-floating-pos";
 const BTN = 56;
-const GAP = 12;
+const GAP = 96; // ~1 inch between cart and whatsapp
 const MARGIN = 16;
 
 const defaultPos = (): { wa: Pos; bag: Pos } => {
@@ -38,16 +38,18 @@ interface DraggableProps {
   children: React.ReactNode;
   ariaLabel: string;
   href?: string;
-  to?: string;
   external?: boolean;
   bgClass: string;
   badge?: number;
+  onTap?: () => void;
+  spawnKey?: number;
 }
 
-const Draggable = ({ pos, setPos, onThrow, children, ariaLabel, href, to, external, bgClass, badge }: DraggableProps) => {
+const Draggable = ({ pos, setPos, onThrow, children, ariaLabel, href, external, bgClass, badge, onTap, spawnKey }: DraggableProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef({ active: false, moved: false, startX: 0, startY: 0, offX: 0, offY: 0, lastX: 0, lastY: 0, lastT: 0, vx: 0, vy: 0 });
   const [flying, setFlying] = useState(false);
+  const [hidden, setHidden] = useState(false);
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (flying) return;
@@ -82,10 +84,14 @@ const Draggable = ({ pos, setPos, onThrow, children, ariaLabel, href, to, extern
     const wasMoved = drag.current.moved;
     const speed = Math.hypot(drag.current.vx, drag.current.vy); // px/ms
     drag.current.active = false;
-    if (!wasMoved) return; // treat as click — let link handle
+    if (!wasMoved) {
+      if (onTap) onTap();
+      else if (href) window.open(href, external ? "_blank" : "_self", external ? "noopener,noreferrer" : "");
+      return;
+    }
     e.preventDefault();
     if (speed > 0.9) {
-      // Throw: fly off-screen, trigger celebration, snap back
+      // Throw: fly off-screen, trigger celebration, hide, then respawn
       setFlying(true);
       const fx = pos.x + drag.current.vx * 600;
       const fy = pos.y + drag.current.vy * 600;
@@ -102,29 +108,35 @@ const Draggable = ({ pos, setPos, onThrow, children, ariaLabel, href, to, extern
           el.style.transform = "";
           el.style.opacity = "";
         }
+        setHidden(true);
         setFlying(false);
-      }, 1800);
+      }, 600);
     }
   };
 
-  const handleClick = (e: React.MouseEvent) => {
-    if (drag.current.moved || flying) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  };
+  // Respawn animation: when spawnKey changes, briefly unhide with scale-in
+  useEffect(() => {
+    if (spawnKey === undefined) return;
+    setHidden(false);
+  }, [spawnKey]);
 
-  const inner = (
+  if (hidden) return null;
+
+  return (
     <div
       ref={ref}
-      className={`relative flex items-center justify-center shadow-[0_8px_24px_-8px_hsl(var(--foreground)/0.4)] border-2 border-foreground ${bgClass} touch-none select-none cursor-grab active:cursor-grabbing`}
-      style={{ width: BTN, height: BTN }}
+      role="button"
+      tabIndex={0}
+      aria-label={ariaLabel}
+      className={`fixed z-[60] flex items-center justify-center shadow-[0_8px_24px_-8px_hsl(var(--foreground)/0.4)] border-2 border-foreground ${bgClass} touch-none select-none cursor-grab active:cursor-grabbing`}
+      style={{
+        left: pos.x, top: pos.y, width: BTN, height: BTN,
+        animation: spawnKey ? "rtj-spawn 0.5s cubic-bezier(0.34,1.56,0.64,1)" : undefined,
+      }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
-      onClick={handleClick}
-      aria-label={ariaLabel}
     >
       {children}
       {badge !== undefined && badge > 0 && (
@@ -133,22 +145,6 @@ const Draggable = ({ pos, setPos, onThrow, children, ariaLabel, href, to, extern
         </span>
       )}
     </div>
-  );
-
-  const wrapClass = "fixed z-[60]";
-  const style = { left: pos.x, top: pos.y };
-
-  if (to) {
-    return (
-      <Link to={to} className={wrapClass} style={style} onClick={handleClick} aria-label={ariaLabel}>
-        {inner}
-      </Link>
-    );
-  }
-  return (
-    <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} className={wrapClass} style={style} onClick={handleClick} aria-label={ariaLabel}>
-      {inner}
-    </a>
   );
 };
 
@@ -222,6 +218,8 @@ const FloatingButtons = () => {
     return defaultPos();
   });
   const [celebrate, setCelebrate] = useState(false);
+  const [spawnKey, setSpawnKey] = useState(0);
+  const [cartOpen, setCartOpen] = useState(false);
   const { cartCount } = useCart();
 
   const { data: whatsapp } = useQuery({
@@ -254,6 +252,11 @@ const FloatingButtons = () => {
       setCelebrate(true);
       setTimeout(() => setCelebrate(false), 1700);
     });
+    // After celebration, respawn buttons at default position with animation
+    setTimeout(() => {
+      setPositions(defaultPos());
+      setSpawnKey((k) => k + 1);
+    }, 1700);
   };
 
   return (
@@ -268,6 +271,7 @@ const FloatingButtons = () => {
           href={whatsapp}
           external
           bgClass="bg-secondary text-secondary-foreground"
+          spawnKey={spawnKey}
         >
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true">
             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12.057 21.785h-.005a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.889-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884zm8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.473-8.413z" />
@@ -280,13 +284,22 @@ const FloatingButtons = () => {
         setPos={(p) => setPositions((s) => ({ ...s, bag: p }))}
         onThrow={triggerCelebration}
         ariaLabel="Cart"
-        to="/cart"
+        onTap={() => setCartOpen(true)}
         bgClass="bg-background text-foreground"
         badge={cartCount}
+        spawnKey={spawnKey}
       >
         <ShoppingBag className="h-6 w-6" />
       </Draggable>
       <Celebration show={celebrate} />
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      <style>{`
+        @keyframes rtj-spawn {
+          0% { opacity: 0; transform: scale(0.2) rotate(-180deg); }
+          60% { opacity: 1; transform: scale(1.15) rotate(10deg); }
+          100% { opacity: 1; transform: scale(1) rotate(0); }
+        }
+      `}</style>
     </>
   );
 };
