@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
     xml += `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
     for (const t of types) {
-      xml += `  <sitemap>\n    <loc>${FN_BASE}?type=${t}</loc>\n    <lastmod>${today}</lastmod>\n  </sitemap>\n`;
+      xml += `  <sitemap>\n    <loc>${BASE_URL}/sitemap-${t}.xml</loc>\n    <lastmod>${today}</lastmod>\n  </sitemap>\n`;
     }
     xml += `</sitemapindex>`;
     return new Response(xml, { headers: xmlHeaders });
