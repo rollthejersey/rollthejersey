@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useProducts, useCategories } from "@/hooks/useProducts";
@@ -348,9 +348,16 @@ const Shop = () => {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <p className="text-muted-foreground uppercase tracking-widest mb-1 text-xs font-normal">
-            Home / Shop
-          </p>
+          <nav
+            aria-label="Breadcrumb"
+            className="text-muted-foreground uppercase tracking-widest mb-1 text-xs font-normal"
+          >
+            <ol className="flex flex-wrap items-center gap-1">
+              <li><Link to="/" className="hover:text-foreground transition-colors duration-300">Home</Link></li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="text-foreground">Shop</li>
+            </ol>
+          </nav>
           <h1>Shop All</h1>
         </div>
         <div className="flex items-center gap-3">
