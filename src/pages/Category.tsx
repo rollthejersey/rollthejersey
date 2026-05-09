@@ -1,4 +1,5 @@
 import { useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useProducts } from "@/hooks/useProducts";
@@ -117,7 +118,22 @@ const Category = () => {
       />
       <div className="flex items-center justify-between mb-6 md:mb-8">
         <div>
-          <p className="text-muted-foreground uppercase tracking-wide mb-1 text-[clamp(0.65rem,1.2vw,0.875rem)] font-normal">Home / {title}</p>
+          <nav
+            aria-label="Breadcrumb"
+            className="text-muted-foreground uppercase tracking-wide mb-1 text-[clamp(0.65rem,1.2vw,0.875rem)] font-normal"
+          >
+            <ol className="flex flex-wrap items-center gap-1">
+              <li>
+                <Link to="/" className="hover:text-foreground transition-colors duration-300">Home</Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link to="/shop" className="hover:text-foreground transition-colors duration-300">Shop</Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="text-foreground">{title}</li>
+            </ol>
+          </nav>
           <h1 className="text-[clamp(1.1rem,3vw,2.25rem)]">{title} Jerseys</h1>
         </div>
         <Select value={sort} onValueChange={setSort}>
