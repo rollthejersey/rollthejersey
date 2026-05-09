@@ -326,6 +326,7 @@ const Shop = () => {
         image={seo?.ogImage || undefined}
         url={seo?.canonicalUrl || "/shop"}
         imageAlt="Shop all premium sports jerseys"
+        noindex={!!teamFilter}
         jsonLd={[
           {
             "@context": "https://schema.org",
