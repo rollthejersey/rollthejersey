@@ -89,7 +89,7 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
       <DialogContent
         className="p-0 gap-0 overflow-hidden rounded-none border-border
           max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:translate-x-0 max-md:translate-y-0
-          max-md:w-full max-md:max-w-full max-md:h-[55vh] max-md:rounded-t-2xl
+          max-md:w-full max-md:max-w-full max-md:h-[55vh]
           md:max-w-3xl
           data-[state=open]:duration-300 data-[state=closed]:duration-200"
       >
