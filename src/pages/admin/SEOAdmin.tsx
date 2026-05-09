@@ -30,6 +30,39 @@ const defaultPages: { key: string; label: string }[] = [
   { key: "seo_blog", label: "Blog Index" },
 ];
 
+const SITE_BASE = "https://rollthejersey.com";
+
+/**
+ * Derive the canonical URL automatically from the SEO entry key.
+ * Each key encodes the route, so we can build the full canonical URL
+ * without asking the admin to type it.
+ */
+const deriveCanonical = (key: string): string => {
+  const staticMap: Record<string, string> = {
+    seo_home: "/",
+    seo_shop: "/shop",
+    seo_faq: "/faq",
+    seo_contact: "/contact",
+    seo_blog: "/blog",
+  };
+  if (staticMap[key]) return `${SITE_BASE}${staticMap[key]}`;
+
+  // seo_<type>_<slug...>
+  const m = key.match(/^seo_([a-z]+)_(.+)$/);
+  if (!m) return "";
+  const [, type, slug] = m;
+  const routeMap: Record<string, string> = {
+    product: "/product",
+    category: "/category",
+    league: "/league",
+    page: "/pages",
+    blog: "/blog",
+  };
+  const base = routeMap[type];
+  if (!base) return "";
+  return `${SITE_BASE}${base}/${slug}`;
+};
+
 const SEOAdmin = () => {
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -140,6 +173,7 @@ const SEOAdmin = () => {
 
   const openEdit = (key: string, label: string) => {
     const existing = seoConfigs[key] as any;
+    const autoCanonical = deriveCanonical(key);
     setEditing({
       key,
       label,
@@ -147,7 +181,7 @@ const SEOAdmin = () => {
       description: existing?.description || "",
       keywords: existing?.keywords || "",
       ogImage: existing?.ogImage || "",
-      canonicalUrl: existing?.canonicalUrl || "",
+      canonicalUrl: existing?.canonicalUrl || autoCanonical,
     });
   };
 
@@ -286,15 +320,24 @@ const SEOAdmin = () => {
             <div className="space-y-2">
               <Label>Canonical URL <span className="text-muted-foreground text-xs">(optional)</span></Label>
               <p className="text-xs text-muted-foreground">
-                Override the page's canonical URL. Use a full URL (https://rollthejersey.com/...) or a path (/product/new-slug).
-                Set this if you renamed a product/page slug — search engines will be told the new URL is the source of truth.
-                Leave blank to use the page's current path automatically.
+                Auto-filled from this entry's route. Edit only if you renamed a slug or want to point search engines to a different URL.
               </p>
-              <Input
-                value={editing.canonicalUrl}
-                onChange={(e) => setEditing({ ...editing, canonicalUrl: e.target.value })}
-                placeholder="https://rollthejersey.com/product/your-slug"
-              />
+              <div className="flex gap-2">
+                <Input
+                  value={editing.canonicalUrl}
+                  onChange={(e) => setEditing({ ...editing, canonicalUrl: e.target.value })}
+                  placeholder="https://rollthejersey.com/product/your-slug"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setEditing({ ...editing, canonicalUrl: deriveCanonical(editing.key) })}
+                  title="Reset to auto-generated URL"
+                >
+                  Auto
+                </Button>
+              </div>
             </div>
             <Button onClick={handleSave} disabled={saving} className="gap-2">
               <Save className="h-4 w-4" />
