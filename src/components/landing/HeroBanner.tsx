@@ -100,6 +100,7 @@ const HeroBanner = () => {
                 muted
                 loop
                 playsInline
+                style={{ aspectRatio: isMobile ? "1 / 1" : "16 / 7" }}
                 className={mediaClass}
               />
             );
