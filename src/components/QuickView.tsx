@@ -102,7 +102,7 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
             <img
               src={displayImageSrc}
               alt={product.name}
-              className="w-full h-full object-contain transition-opacity duration-500 ease-out"
+              className="w-full h-full object-cover transition-opacity duration-500 ease-out"
             />
             {images.length > 1 && (
               <>
