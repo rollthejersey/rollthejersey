@@ -343,7 +343,7 @@ const Contact = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="group relative overflow-hidden w-full md:w-auto px-10 py-4 text-xs uppercase tracking-widest bg-secondary text-secondary-foreground border-foreground transition-colors disabled:opacity-60 before:absolute before:inset-0 before:bg-background before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)] border-0"
+                className="group relative overflow-hidden w-full md:w-auto px-10 py-4 text-xs uppercase tracking-widest bg-secondary text-secondary-foreground border-foreground transition-colors disabled:opacity-60 before:absolute before:inset-0 before:bg-background before:origin-left before:scale-x-0 hover:before:scale-x-100 before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.25,0.1,0.25,1)] border border-[#e6e6e6]"
               >
                 <span className="relative z-10 inline-flex items-center justify-center gap-2 text-foreground">
                   {submitting ? (
