@@ -105,6 +105,8 @@ const ProductDetail = () => {
   const selectedVariant = variants.find((v: any) => v.id === selectedVariantId);
   const displayPrice = selectedVariant?.price ?? product.price;
   const displayStock = selectedVariant ? selectedVariant.stock : product.stock;
+  // If the product itself is marked out-of-stock, treat every variant as out-of-stock too.
+  const isOutOfStock = (product.stock ?? 0) <= 0 || displayStock <= 0;
 
   const variantImageUrl = selectedVariant?.image_url;
   const displayImageSrc = variantImageUrl || images[selectedImage] || "/placeholder.svg";
