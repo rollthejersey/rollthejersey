@@ -128,7 +128,7 @@ const Draggable = ({ pos, setPos, onThrow, children, ariaLabel, href, external, 
       role="button"
       tabIndex={0}
       aria-label={ariaLabel}
-      className={`fixed z-[60] flex items-center justify-center shadow-[0_8px_24px_-8px_hsl(var(--foreground)/0.4)] border-2 border-foreground ${bgClass} touch-none select-none cursor-grab active:cursor-grabbing`}
+      className={`fixed z-[60] flex items-center justify-center rounded-none shadow-[0_8px_24px_-8px_hsl(var(--foreground)/0.4)] border-2 border-foreground ${bgClass} touch-none select-none cursor-grab active:cursor-grabbing`}
       style={{
         left: pos.x, top: pos.y, width: BTN, height: BTN,
         animation: spawnKey ? "rtj-spawn 0.5s cubic-bezier(0.34,1.56,0.64,1)" : undefined,
@@ -140,7 +140,7 @@ const Draggable = ({ pos, setPos, onThrow, children, ariaLabel, href, external, 
     >
       {children}
       {badge !== undefined && badge > 0 && (
-        <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 bg-foreground text-background text-[10px] font-medium flex items-center justify-center">
+        <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-none bg-foreground text-background text-[10px] font-medium flex items-center justify-center">
           {badge}
         </span>
       )}
