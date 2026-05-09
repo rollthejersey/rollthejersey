@@ -100,7 +100,6 @@ const HeroBanner = () => {
                 muted
                 loop
                 playsInline
-                style={{ aspectRatio: isMobile ? "1 / 1" : "16 / 7" }}
                 className={mediaClass}
               />
             );
@@ -116,11 +115,6 @@ const HeroBanner = () => {
               loading={i === 0 ? "eager" : "lazy"}
               fetchPriority={i === 0 ? "high" : "auto"}
               decoding={i === 0 ? "sync" : "async"}
-              // Intrinsic dimensions reserve layout space and keep CLS near 0.
-              // Ratio matches the 16:7 admin upload guideline.
-              width={isMobile ? 800 : 1920}
-              height={isMobile ? 800 : 840}
-              style={{ aspectRatio: isMobile ? "1 / 1" : "16 / 7" }}
               className={mediaClass}
             />
           );
