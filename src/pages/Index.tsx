@@ -9,6 +9,7 @@ import FeatureStrip from "@/components/landing/FeatureStrip";
 import ProductCarousel from "@/components/ProductCarousel";
 import NewsletterSection from "@/components/landing/NewsletterSection";
 import CtaBanner from "@/components/landing/CtaBanner";
+import SiteLinks from "@/components/landing/SiteLinks";
 import CustomSection from "@/components/landing/CustomSection";
 import HeroBoxes from "@/components/landing/HeroBoxes";
 import MatchTimer from "@/components/landing/MatchTimer";
@@ -185,7 +186,10 @@ const Index = () => {
           </div>
         </>
       ) : (
-        expandedOrder.map((key: string) => renderSection(key))
+        <>
+          {expandedOrder.map((key: string) => renderSection(key))}
+          <SiteLinks />
+        </>
       )}
     </div>
   );
