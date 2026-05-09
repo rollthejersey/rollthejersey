@@ -96,7 +96,7 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
         <div className="grid grid-cols-1 md:grid-cols-2 h-full">
           {/* Image gallery — swipeable on touch, arrows only on desktop */}
           <div
-            className="relative bg-secondary md:aspect-square max-md:h-[55%] touch-pan-y shrink-0"
+            className="relative bg-secondary md:aspect-[3/4] max-md:h-[55%] touch-pan-y shrink-0"
             {...swipeHandlers}
           >
             <img
