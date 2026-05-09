@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Upload, X, Crop, Square, RectangleHorizontal, Move, Loader2, SkipForward } from "lucide-react";
+import { compressImage } from "@/lib/compressImage";
 
 interface ImageUploadProps {
   value: string;
@@ -55,13 +56,20 @@ const createImage = (url: string): Promise<HTMLImageElement> =>
 
 async function getCroppedImg(imageSrc: string, pixelCrop: { x: number; y: number; width: number; height: number }): Promise<Blob> {
   const image = await createImage(imageSrc);
+  // Cap output longest edge at 1600px so large source photos don't produce huge
+  // multi-MB crops. Card/hero images render well below this.
+  const MAX = 1600;
+  const longest = Math.max(pixelCrop.width, pixelCrop.height);
+  const scale = longest > MAX ? MAX / longest : 1;
+  const outW = Math.round(pixelCrop.width * scale);
+  const outH = Math.round(pixelCrop.height * scale);
   const canvas = document.createElement("canvas");
-  canvas.width = pixelCrop.width;
-  canvas.height = pixelCrop.height;
+  canvas.width = outW;
+  canvas.height = outH;
   const ctx = canvas.getContext("2d")!;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(image, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, pixelCrop.width, pixelCrop.height);
-  return new Promise((resolve) => canvas.toBlob((b) => resolve(b!), "image/webp", 0.9));
+  ctx.drawImage(image, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, outW, outH);
+  return new Promise((resolve) => canvas.toBlob((b) => resolve(b!), "image/webp", 0.82));
 }
 
 async function uploadToSupabase(file: Blob | File, bucket: string, folder: string): Promise<string> {
@@ -170,7 +178,8 @@ const ImageUpload = ({
     setUploading(true);
     const oldUrl = value;
     try {
-      const publicUrl = await uploadToSupabase(cropFile, bucket, folder);
+      const compressed = await compressImage(cropFile);
+      const publicUrl = await uploadToSupabase(compressed, bucket, folder);
       onChange(publicUrl);
       if (oldUrl && oldUrl !== publicUrl) await deleteFromStorage(oldUrl);
       setCropOpen(false);

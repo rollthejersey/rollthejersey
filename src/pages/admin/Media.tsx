@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Trash2, Upload, Search, Copy, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { compressImage } from "@/lib/compressImage";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -81,9 +82,13 @@ const AdminMedia = () => {
     if (!fileList?.length) return;
     setUploading(true);
     for (const file of Array.from(fileList)) {
-      const ext = file.name.split(".").pop();
+      const compressed = await compressImage(file);
+      const ext = compressed.name.split(".").pop();
       const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-      const { error } = await supabase.storage.from("media").upload(fileName, file);
+      const { error } = await supabase.storage.from("media").upload(fileName, compressed, {
+        cacheControl: "31536000",
+        contentType: compressed.type,
+      });
       if (error) {
         toast({ title: "Upload failed", description: error.message, variant: "destructive" });
       }
