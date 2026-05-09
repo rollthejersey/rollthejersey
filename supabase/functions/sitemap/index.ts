@@ -141,6 +141,9 @@ Deno.serve(async (req) => {
       .eq("is_published", true);
     const posts = data || [];
     let inner = "";
+    // Always include the blog index so the sitemap is never empty
+    // (Google rejects <urlset> with zero <url> entries).
+    inner += urlEntry(`${BASE_URL}/blog`, today, "weekly", "0.6");
     for (const p of posts) {
       inner += urlEntry(`${BASE_URL}/blog/${encodeURIComponent(p.slug)}`, toLastmod(p.updated_at, today), "weekly", "0.6");
     }
