@@ -16,8 +16,8 @@ const defaultPos = (): { wa: Pos; bag: Pos } => {
   const w = typeof window !== "undefined" ? window.innerWidth : 1024;
   const h = typeof window !== "undefined" ? window.innerHeight : 768;
   const x = w - BTN - MARGIN;
-  const yBag = h - BTN - MARGIN - 80;
-  const yWa = yBag - BTN - GAP;
+  const yBag = Math.round(h / 2 - BTN / 2);
+  const yWa = yBag + BTN + GAP;
   return { wa: { x, y: yWa }, bag: { x, y: yBag } };
 };
 
@@ -281,7 +281,7 @@ const FloatingButtons = () => {
         onThrow={triggerCelebration}
         ariaLabel="Cart"
         to="/cart"
-        bgClass="bg-foreground text-background"
+        bgClass="bg-background text-foreground"
         badge={cartCount}
       >
         <ShoppingBag className="h-6 w-6" />
