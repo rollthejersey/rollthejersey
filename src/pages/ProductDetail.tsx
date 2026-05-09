@@ -351,11 +351,17 @@ const ProductDetail = () => {
           )}
           <h1 className="text-2xl md:text-3xl">{product.name}</h1>
           <div className="flex items-center gap-3">
-            <span className="text-xl font-medium">৳{displayPrice.toLocaleString()}</span>
-            {product.compare_price && product.compare_price > displayPrice && (
-              <span className="text-lg text-muted-foreground line-through font-normal">
-                ৳{product.compare_price.toLocaleString()}
-              </span>
+            {displayStock <= 0 ? (
+              <span className="text-xl font-medium">N/A</span>
+            ) : (
+              <>
+                <span className="text-xl font-medium">৳{displayPrice.toLocaleString()}</span>
+                {product.compare_price && product.compare_price > displayPrice && (
+                  <span className="text-lg text-muted-foreground line-through font-normal">
+                    ৳{product.compare_price.toLocaleString()}
+                  </span>
+                )}
+              </>
             )}
           </div>
 
