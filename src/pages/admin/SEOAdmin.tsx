@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Save, Globe, Activity } from "lucide-react";
+import { Search, Save, Globe, Activity, RefreshCw, Download } from "lucide-react";
 import ImageUpload from "@/components/admin/ImageUpload";
 import SEODiagnostics from "@/components/admin/SEODiagnostics";
 
@@ -37,6 +37,47 @@ const SEOAdmin = () => {
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<SEOEntry | null>(null);
   const [saving, setSaving] = useState(false);
+  const [regenerating, setRegenerating] = useState(false);
+
+  const SITEMAP_FN = "https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap";
+  const SITEMAP_FILES: { name: string; type?: string }[] = [
+    { name: "sitemap.xml" },
+    { name: "sitemap-static.xml", type: "static" },
+    { name: "sitemap-products.xml", type: "products" },
+    { name: "sitemap-categories.xml", type: "categories" },
+    { name: "sitemap-leagues.xml", type: "leagues" },
+    { name: "sitemap-pages.xml", type: "pages" },
+    { name: "sitemap-blog.xml", type: "blog" },
+  ];
+
+  const regenerateSitemaps = async () => {
+    setRegenerating(true);
+    try {
+      for (const f of SITEMAP_FILES) {
+        const url = f.type ? `${SITEMAP_FN}?type=${f.type}` : SITEMAP_FN;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Failed ${f.name}`);
+        const xml = await res.text();
+        const blob = new Blob([xml], { type: "application/xml" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = f.name;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      toast({
+        title: "Sitemaps regenerated",
+        description: "7 fresh files downloaded. Replace the matching files in /public/ and republish.",
+      });
+    } catch (e: any) {
+      toast({ title: "Error", description: e?.message || "Failed to regenerate", variant: "destructive" });
+    } finally {
+      setRegenerating(false);
+    }
+  };
 
   // Load all SEO configs
   const { data: seoConfigs = {} } = useQuery({
@@ -178,6 +219,17 @@ const SEOAdmin = () => {
           <h1 className="text-2xl mb-1">SEO Manager</h1>
           <p className="text-sm text-muted-foreground">Manage meta titles, descriptions, keywords & Open Graph images</p>
         </div>
+        {!editing && (
+          <Button
+            variant="outline"
+            onClick={regenerateSitemaps}
+            disabled={regenerating}
+            className="gap-2"
+          >
+            {regenerating ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            {regenerating ? "Generating..." : "Regenerate Sitemaps"}
+          </Button>
+        )}
       </div>
 
       {editing ? (
