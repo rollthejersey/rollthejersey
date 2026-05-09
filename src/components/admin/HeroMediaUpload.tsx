@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Trash2, GripVertical, Loader2, Upload, X, Film, Image as ImageIcon } from "lucide-react";
+import { compressImage } from "@/lib/compressImage";
 
 interface HeroMediaUploadProps {
   value: string[];
@@ -34,12 +35,14 @@ const HeroMediaUpload = ({ value, onChange, bucket = "media", folder = "hero" }:
     const newUrls: string[] = [];
     for (const file of Array.from(files)) {
       if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) continue;
-      const ext = file.name.split(".").pop() ?? "webp";
+      // Compress images client-side (skips GIFs/videos automatically).
+      const uploadFile = file.type.startsWith("image/") ? await compressImage(file) : file;
+      const ext = uploadFile.name.split(".").pop() ?? "webp";
       const fileName = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await supabase.storage.from(bucket).upload(fileName, file, {
+      const { error } = await supabase.storage.from(bucket).upload(fileName, uploadFile, {
         cacheControl: "31536000",
         upsert: false,
-        contentType: file.type,
+        contentType: uploadFile.type,
       });
       if (!error) {
         newUrls.push(`${SUPABASE_URL}/storage/v1/object/public/${bucket}/${fileName}`);
