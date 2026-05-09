@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Upload, X, Crop, Square, RectangleHorizontal, Move, Loader2, SkipForward } from "lucide-react";
+import { compressImage } from "@/lib/compressImage";
 
 interface ImageUploadProps {
   value: string;
@@ -170,7 +171,8 @@ const ImageUpload = ({
     setUploading(true);
     const oldUrl = value;
     try {
-      const publicUrl = await uploadToSupabase(cropFile, bucket, folder);
+      const compressed = await compressImage(cropFile);
+      const publicUrl = await uploadToSupabase(compressed, bucket, folder);
       onChange(publicUrl);
       if (oldUrl && oldUrl !== publicUrl) await deleteFromStorage(oldUrl);
       setCropOpen(false);
