@@ -324,7 +324,7 @@ const Shop = () => {
         description={seo?.description || "Shop premium football, cricket, basketball & retro jerseys. Authentic kits, fast delivery across Bangladesh — Roll The Jersey."}
         keywords={seo?.keywords || "jersey shop, football jersey Bangladesh, cricket jersey, basketball jersey, retro jersey, buy jersey online"}
         image={seo?.ogImage || undefined}
-        url="/shop"
+        url={seo?.canonicalUrl || "/shop"}
         imageAlt="Shop all premium sports jerseys"
         jsonLd={[
           {

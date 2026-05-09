@@ -75,7 +75,7 @@ const League = () => {
         title={seo?.title || `${title} Jerseys`}
         description={seo?.description || `Shop official ${title} jerseys & team kits at Roll The Jersey. Premium quality, fast Bangladesh delivery.`}
         keywords={seo?.keywords || `${title} jersey, ${title} kit, ${title} football jersey, buy ${title} jersey Bangladesh`}
-        url={`/league/${slug}`}
+        url={seo?.canonicalUrl || `/league/${slug}`}
         image={seo?.ogImage || league?.logo_url || undefined}
         imageAlt={`${title} league jerseys`}
         jsonLd={ld}

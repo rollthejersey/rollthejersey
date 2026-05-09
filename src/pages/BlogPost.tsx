@@ -69,7 +69,7 @@ const BlogPost = () => {
         description={description}
         image={seo?.ogImage || post.image_url || undefined}
         imageAlt={post.title}
-        url={`/blog/${post.slug}`}
+        url={seo?.canonicalUrl || `/blog/${post.slug}`}
         type="article"
         publishedTime={post.created_at}
         modifiedTime={post.updated_at}

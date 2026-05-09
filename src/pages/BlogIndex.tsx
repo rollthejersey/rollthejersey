@@ -44,7 +44,7 @@ const BlogIndex = () => {
         description={seo?.description || "Read jersey guides, kit news, sizing tips, and sportswear stories from Roll The Jersey."}
         image={seo?.ogImage || undefined}
         imageAlt="Roll The Jersey blog"
-        url="/blog"
+        url={seo?.canonicalUrl || "/blog"}
         jsonLd={ld}
       />
       <p className="text-muted-foreground uppercase tracking-widest mb-2 text-xs font-normal">Home / Blog</p>

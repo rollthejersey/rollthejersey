@@ -75,7 +75,7 @@ const Category = () => {
         description={seo?.description || `Shop premium ${title} jerseys at Roll The Jersey. Authentic kits, fast delivery across Bangladesh.`}
         keywords={seo?.keywords || `${title} jersey, ${title} kit, buy ${title} jersey Bangladesh, ${title} football jersey`}
         image={seo?.ogImage || undefined}
-        url={`/category/${slug}`}
+        url={seo?.canonicalUrl || `/category/${slug}`}
         type="website"
         imageAlt={`${title} jerseys collection`}
         jsonLd={ld}

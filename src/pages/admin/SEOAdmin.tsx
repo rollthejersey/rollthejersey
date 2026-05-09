@@ -19,6 +19,7 @@ interface SEOEntry {
   description: string;
   keywords: string;
   ogImage: string;
+  canonicalUrl: string;
 }
 
 const defaultPages: { key: string; label: string }[] = [
@@ -105,6 +106,7 @@ const SEOAdmin = () => {
       description: existing?.description || "",
       keywords: existing?.keywords || "",
       ogImage: existing?.ogImage || "",
+      canonicalUrl: existing?.canonicalUrl || "",
     });
   };
 
@@ -116,6 +118,7 @@ const SEOAdmin = () => {
       description: editing.description,
       keywords: editing.keywords,
       ogImage: editing.ogImage,
+      canonicalUrl: editing.canonicalUrl,
     };
     const { error } = await supabase.from("site_config").upsert(
       { key: editing.key, value: value as any },
@@ -226,6 +229,19 @@ const SEOAdmin = () => {
                 value={editing.ogImage}
                 onChange={(e) => setEditing({ ...editing, ogImage: e.target.value })}
                 placeholder="Or paste image URL https://..."
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Canonical URL <span className="text-muted-foreground text-xs">(optional)</span></Label>
+              <p className="text-xs text-muted-foreground">
+                Override the page's canonical URL. Use a full URL (https://rollthejersey.com/...) or a path (/product/new-slug).
+                Set this if you renamed a product/page slug — search engines will be told the new URL is the source of truth.
+                Leave blank to use the page's current path automatically.
+              </p>
+              <Input
+                value={editing.canonicalUrl}
+                onChange={(e) => setEditing({ ...editing, canonicalUrl: e.target.value })}
+                placeholder="https://rollthejersey.com/product/your-slug"
               />
             </div>
             <Button onClick={handleSave} disabled={saving} className="gap-2">
