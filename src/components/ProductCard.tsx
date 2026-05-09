@@ -99,7 +99,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
                 alt={name}
                 className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ease-in-out ${
                   hovered && secondImage ? "md:opacity-0" : "opacity-100"
-                } ${outOfStock ? "grayscale" : ""}`}
+                }`}
                 loading={priority ? "eager" : "lazy"}
                 fetchPriority={priority ? "high" : "auto"}
                 decoding="async"
@@ -121,14 +121,14 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
                 alt={`${name} alternate`}
                 className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ease-in-out opacity-0 ${
                   hovered ? "md:opacity-100" : ""
-                } ${outOfStock ? "grayscale" : ""}`}
+                }`}
                 loading="lazy"
                 decoding="async"
               />
             )}
 
             {outOfStock && (
-              <div className="absolute inset-0 flex items-center justify-center">
+              <div className="absolute inset-0 flex items-center justify-center bg-secondary/60 pointer-events-none">
                 <span className="bg-background/90 backdrop-blur-sm text-foreground text-xs md:text-sm font-medium px-3 py-1.5 uppercase tracking-wider">
                   Out of Stock
                 </span>
