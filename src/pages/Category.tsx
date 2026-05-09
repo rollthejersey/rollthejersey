@@ -1,4 +1,6 @@
 import { useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { useProducts } from "@/hooks/useProducts";
 import ProductCard from "@/components/ProductCard";
 import ProductCardSkeleton from "@/components/ProductCardSkeleton";
@@ -15,6 +17,20 @@ const Category = () => {
   const { slug } = useParams<{ slug: string }>();
   const { data: seo } = useSEOConfig("category", slug);
   const { data: products = [], isLoading } = useProducts(slug);
+
+  // Verify the category itself exists — prevents soft-404s on bogus slugs.
+  const { data: categoryRecord, isLoading: catLoading } = useQuery({
+    queryKey: ["category-exists", slug],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("categories")
+        .select("id, name")
+        .eq("slug", slug)
+        .maybeSingle();
+      return data;
+    },
+    enabled: !!slug,
+  });
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
 
@@ -37,6 +53,25 @@ const Category = () => {
   const sentinelRef = useInfiniteScroll(loadMore, { hasMore, rootMargin: "600px" });
 
   const title = slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : "All";
+
+  if (!catLoading && !categoryRecord) {
+    return (
+      <div className="container mx-auto px-4 py-24 text-center">
+        <SEOHead
+          title="Category Not Found"
+          description="This category does not exist or has been removed."
+          noindex
+        />
+        <h1 className="text-2xl uppercase tracking-[0.2em] mb-3">Category Not Found</h1>
+        <p className="text-sm text-muted-foreground mb-6">
+          This category is no longer available.
+        </p>
+        <a href="/shop" className="text-sm uppercase tracking-widest underline">
+          Browse the Shop
+        </a>
+      </div>
+    );
+  }
 
   const ld = [
     {
