@@ -191,18 +191,8 @@ const Index = () => {
       ) : (
         <>
           <Suspense fallback={null}>
-            {expandedOrder.map((key: string, idx: number) => {
-              const node = renderSection(key);
-              if (!node) return null;
-              // Render the first two sections eagerly (above-the-fold). Defer
-              // the rest so we don't pay paint/layout cost until they scroll
-              // near the viewport — major mobile LCP/TBT win.
-              if (idx < 2) return node;
-              return <Defer key={key}>{node}</Defer>;
-            })}
-            <Defer>
-              <SiteLinks />
-            </Defer>
+            {expandedOrder.map((key: string) => renderSection(key))}
+            <SiteLinks />
           </Suspense>
         </>
       )}
