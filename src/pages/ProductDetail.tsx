@@ -105,6 +105,8 @@ const ProductDetail = () => {
   const selectedVariant = variants.find((v: any) => v.id === selectedVariantId);
   const displayPrice = selectedVariant?.price ?? product.price;
   const displayStock = selectedVariant ? selectedVariant.stock : product.stock;
+  // If the product itself is marked out-of-stock, treat every variant as out-of-stock too.
+  const isOutOfStock = (product.stock ?? 0) <= 0 || displayStock <= 0;
 
   const variantImageUrl = selectedVariant?.image_url;
   const displayImageSrc = variantImageUrl || images[selectedImage] || "/placeholder.svg";
@@ -351,7 +353,7 @@ const ProductDetail = () => {
           )}
           <h1 className="text-2xl md:text-3xl">{product.name}</h1>
           <div className="flex items-center gap-3">
-            {displayStock <= 0 ? (
+            {isOutOfStock ? (
               <span className="text-xl font-medium">N/A</span>
             ) : (
               <>
@@ -419,12 +421,12 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          <Button onClick={handleAddToCart} className="w-full bg-secondary text-secondary-foreground border border-muted before:bg-background" size="lg" arrow disabled={displayStock <= 0}>
-            {displayStock <= 0 ? "Out of Stock" : "Add to Bag"}
+          <Button onClick={handleAddToCart} className="w-full bg-secondary text-secondary-foreground border border-muted before:bg-background" size="lg" arrow disabled={isOutOfStock}>
+            {isOutOfStock ? "Out of Stock" : "Add to Bag"}
           </Button>
 
-          <Button onClick={handleBuyNow} variant="outline" className="w-full" size="lg" arrow disabled={displayStock <= 0}>
-            {displayStock <= 0 ? "Out of Stock" : "Buy Now"}
+          <Button onClick={handleBuyNow} variant="outline" className="w-full" size="lg" arrow disabled={isOutOfStock}>
+            {isOutOfStock ? "Out of Stock" : "Buy Now"}
           </Button>
 
           {displayStock > 0 && displayStock <= 5 && (
