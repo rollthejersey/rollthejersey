@@ -101,7 +101,7 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
                   hovered && secondImage ? "md:opacity-0" : "opacity-100"
                 } ${outOfStock ? "opacity-50" : ""}`}
                 loading={priority ? "eager" : "lazy"}
-                fetchPriority={priority ? "high" : "auto"}
+                fetchpriority={priority ? "high" : "auto"}
                 decoding="async"
               />
             ) : (
