@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { format, subDays, startOfDay } from "date-fns";
-import { Package, DollarSign, FolderOpen, AlertTriangle, ShoppingCart, Users } from "lucide-react";
+import { Package, DollarSign, FolderOpen, AlertTriangle, ShoppingCart, Users, HardDrive } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 const Dashboard = () => {
@@ -55,6 +55,38 @@ const Dashboard = () => {
     },
   });
 
+  const { data: storage } = useQuery({
+    queryKey: ["admin-storage-usage"],
+    queryFn: async () => {
+      const folders = ["", "products", "hero", "categories", "logos", "avatars"];
+      let totalBytes = 0;
+      let fileCount = 0;
+      for (const folder of folders) {
+        const { data } = await supabase.storage.from("media").list(folder, { limit: 1000 });
+        if (data) {
+          for (const f of data) {
+            if (f.name === ".emptyFolderPlaceholder") continue;
+            const size = (f.metadata as any)?.size;
+            if (typeof size === "number") {
+              totalBytes += size;
+              fileCount += 1;
+            }
+          }
+        }
+      }
+      return { totalBytes, fileCount };
+    },
+    staleTime: 60_000,
+  });
+
+  const FREE_LIMIT_BYTES = 1024 * 1024 * 1024; // 1 GB Supabase free tier
+  const usedBytes = storage?.totalBytes ?? 0;
+  const usedMB = usedBytes / (1024 * 1024);
+  const usedPct = Math.min(100, (usedBytes / FREE_LIMIT_BYTES) * 100);
+  const formatSize = (b: number) => b >= 1024 * 1024 * 1024
+    ? `${(b / 1024 / 1024 / 1024).toFixed(2)} GB`
+    : `${(b / 1024 / 1024).toFixed(1)} MB`;
+
   const statCards = [
     { label: "Total Products", value: stats?.totalProducts ?? 0, icon: Package },
     { label: "Active Products", value: stats?.activeProducts ?? 0, icon: DollarSign },
@@ -82,6 +114,43 @@ const Dashboard = () => {
             </div>
           );
         })}
+      </div>
+
+      <div className="border border-border p-4 sm:p-6 mb-10">
+        <div className="flex items-start justify-between mb-4 flex-wrap gap-2">
+          <div>
+            <p className="text-muted-foreground uppercase tracking-widest text-[10px] sm:text-xs flex items-center gap-2">
+              <HardDrive className="h-3.5 w-3.5" /> Storage Usage
+            </p>
+            <p className="text-2xl sm:text-3xl mt-1 font-medium">
+              {formatSize(usedBytes)} <span className="text-sm text-muted-foreground">/ 1 GB</span>
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">
+              {storage?.fileCount ?? 0} files · {(100 - usedPct).toFixed(1)}% free · Supabase free tier
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-2xl sm:text-3xl font-medium">{usedPct.toFixed(1)}%</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-widest">used</p>
+          </div>
+        </div>
+        <div className="h-2 w-full bg-secondary overflow-hidden">
+          <div
+            className="h-full transition-all"
+            style={{
+              width: `${usedPct}%`,
+              background: usedPct > 90 ? "hsl(var(--destructive))" : "hsl(var(--foreground))",
+            }}
+          />
+        </div>
+        {usedPct > 80 && (
+          <p className="text-xs text-destructive mt-3">
+            Storage is over 80% full. Consider deleting unused media in the Media admin.
+          </p>
+        )}
+        <p className="text-[11px] text-muted-foreground mt-3">
+          Note: this counts only the <code>media</code> bucket. Database rows and edge function bandwidth use separate Supabase quotas not shown here.
+        </p>
       </div>
 
       <div className="border border-border p-4 sm:p-6 mb-10">
