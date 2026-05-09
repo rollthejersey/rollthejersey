@@ -12,14 +12,14 @@ const League = () => {
   const { data: seo } = useSEOConfig("league", slug);
   const [sort, setSort] = useState("newest");
 
-  const { data: league } = useQuery({
+  const { data: league, isLoading: leagueLoading, isError: leagueError } = useQuery({
     queryKey: ["league", slug],
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("leagues")
         .select("*")
         .eq("slug", slug)
-        .single();
+        .maybeSingle();
       if (error) throw error;
       return data as { id: string; name: string; slug: string; logo_url: string | null };
     },
@@ -49,6 +49,25 @@ const League = () => {
   }, [products, sort]);
 
   const title = league?.name ?? slug ?? "";
+
+  if (!leagueLoading && (!league || leagueError)) {
+    return (
+      <div className="container mx-auto px-4 py-24 text-center">
+        <SEOHead
+          title="League Not Found"
+          description="This league does not exist or has been removed."
+          noindex
+        />
+        <h1 className="text-2xl uppercase tracking-[0.2em] mb-3">League Not Found</h1>
+        <p className="text-sm text-muted-foreground mb-6">
+          This league is no longer available.
+        </p>
+        <a href="/shop" className="text-sm uppercase tracking-widest underline">
+          Browse the Shop
+        </a>
+      </div>
+    );
+  }
 
   const ld = [
     {
