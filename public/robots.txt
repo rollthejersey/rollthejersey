@@ -65,12 +65,12 @@ Disallow: /rtj-admin
 User-agent: CCBot
 Disallow: /rtj-admin
 
-# Primary ecommerce sitemap plus direct section sitemaps.
-Sitemap: https://rollthejersey.com/sitemap.xml
-Sitemap: https://rollthejersey.com/sitemap-static.xml
-Sitemap: https://rollthejersey.com/sitemap-products.xml
-Sitemap: https://rollthejersey.com/sitemap-categories.xml
-Sitemap: https://rollthejersey.com/sitemap-leagues.xml
-Sitemap: https://rollthejersey.com/sitemap-pages.xml
-Sitemap: https://rollthejersey.com/sitemap-blog.xml
+# Live, database-driven sitemap (always reflects current products/pages — deleted items are removed automatically).
+Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap
+Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=static
+Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=products
+Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=categories
+Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=leagues
+Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=pages
+Sitemap: https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap?type=blog
 Host: rollthejersey.com
