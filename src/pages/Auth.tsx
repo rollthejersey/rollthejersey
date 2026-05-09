@@ -256,7 +256,7 @@ const Auth = () => {
                 src={currentImage}
                 alt=""
                 loading="eager"
-                fetchpriority="high"
+                fetchPriority="high"
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover scale-105"
               />
@@ -292,7 +292,7 @@ const Auth = () => {
                 src={currentImage}
                 alt=""
                 loading="eager"
-                fetchpriority="high"
+                fetchPriority="high"
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover scale-105"
               />
