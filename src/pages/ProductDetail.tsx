@@ -258,7 +258,7 @@ const ProductDetail = () => {
         keywords={seoKeywords}
         image={seo?.ogImage || images[0]}
         imageAlt={product.name}
-        url={`/product/${product.slug}`}
+        url={seo?.canonicalUrl || `/product/${product.slug}`}
         type="product"
         jsonLd={productLd}
       />

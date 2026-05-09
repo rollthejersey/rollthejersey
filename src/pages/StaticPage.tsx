@@ -94,7 +94,7 @@ const StaticPage = () => {
         keywords={seo?.keywords || undefined}
         image={seo?.ogImage || page.image_url || undefined}
         imageAlt={page.title}
-        url={`/pages/${page.slug}`}
+        url={seo?.canonicalUrl || `/pages/${page.slug}`}
         modifiedTime={page.updated_at}
         publishedTime={page.created_at}
         jsonLd={ld}

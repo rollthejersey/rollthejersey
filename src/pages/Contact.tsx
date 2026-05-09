@@ -180,7 +180,7 @@ const Contact = () => {
         description={seo?.description || "Contact Roll The Jersey for jersey orders, sizing help, delivery questions, partnerships and product support in Bangladesh."}
         keywords={seo?.keywords || "Roll The Jersey contact, jersey order help, Bangladesh jersey store support, football jersey customer service"}
         image={seo?.ogImage || undefined}
-        url="/contact"
+        url={seo?.canonicalUrl || "/contact"}
         jsonLd={ld}
       />
 

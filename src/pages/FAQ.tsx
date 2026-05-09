@@ -29,7 +29,7 @@ const FAQPage = () => {
           "Answers to common questions about jerseys, shipping, returns, and authenticity at Roll The Jersey."
         }
         keywords={seo?.keywords || "jersey FAQ, jersey shipping, jersey returns, authentic jersey, Roll The Jersey help"}
-        url="/faq"
+        url={seo?.canonicalUrl || "/faq"}
         jsonLd={ld}
       />
       <div className="container mx-auto px-4 pt-10 md:pt-16">
