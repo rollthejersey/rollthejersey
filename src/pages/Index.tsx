@@ -1,21 +1,18 @@
-import { lazy, Suspense } from "react";
 import HeroBanner from "@/components/landing/HeroBanner";
+import BrandMarquee from "@/components/landing/BrandMarquee";
+import LeagueCategories from "@/components/landing/LeagueCategories";
 import FeaturedCollections from "@/components/landing/FeaturedCollections";
+import ProductSection from "@/components/landing/ProductSection";
+import PromoBanners from "@/components/landing/PromoBanners";
+import PromoSection from "@/components/landing/PromoSection";
+import FeatureStrip from "@/components/landing/FeatureStrip";
+import ProductCarousel from "@/components/ProductCarousel";
+import NewsletterSection from "@/components/landing/NewsletterSection";
+import CtaBanner from "@/components/landing/CtaBanner";
+import SiteLinks from "@/components/landing/SiteLinks";
+import CustomSection from "@/components/landing/CustomSection";
+import HeroBoxes from "@/components/landing/HeroBoxes";
 import MatchTimer from "@/components/landing/MatchTimer";
-import Defer from "@/components/Defer";
-
-// Below-the-fold sections — lazy-loaded to shrink initial JS bundle.
-const BrandMarquee = lazy(() => import("@/components/landing/BrandMarquee"));
-const LeagueCategories = lazy(() => import("@/components/landing/LeagueCategories"));
-const ProductSection = lazy(() => import("@/components/landing/ProductSection"));
-const PromoBanners = lazy(() => import("@/components/landing/PromoBanners"));
-const PromoSection = lazy(() => import("@/components/landing/PromoSection"));
-const FeatureStrip = lazy(() => import("@/components/landing/FeatureStrip"));
-const NewsletterSection = lazy(() => import("@/components/landing/NewsletterSection"));
-const CtaBanner = lazy(() => import("@/components/landing/CtaBanner"));
-const SiteLinks = lazy(() => import("@/components/landing/SiteLinks"));
-const CustomSection = lazy(() => import("@/components/landing/CustomSection"));
-const HeroBoxes = lazy(() => import("@/components/landing/HeroBoxes"));
 import { useProducts } from "@/hooks/useProducts";
 import { useLandingConfig } from "@/hooks/useLandingConfig";
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
@@ -190,10 +187,8 @@ const Index = () => {
         </>
       ) : (
         <>
-          <Suspense fallback={null}>
-            {expandedOrder.map((key: string) => renderSection(key))}
-            <SiteLinks />
-          </Suspense>
+          {expandedOrder.map((key: string) => renderSection(key))}
+          <SiteLinks />
         </>
       )}
     </div>

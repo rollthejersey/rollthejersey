@@ -20,7 +20,7 @@ const SiteLinks = () => (
           <li key={to} className="bg-background">
             <Link
               to={to}
-              className="group flex flex-col items-center justify-center text-center gap-1.5 px-3 py-5 transition-colors duration-300 hover:bg-muted"
+              className="group flex flex-col items-center justify-center text-center gap-2 px-4 py-8 transition-colors duration-300 hover:bg-secondary"
             >
               <Icon className="h-5 w-5" strokeWidth={1.5} />
               <span className="text-sm uppercase tracking-widest">{label}</span>
