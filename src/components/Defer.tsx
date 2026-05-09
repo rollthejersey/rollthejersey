@@ -24,24 +24,39 @@ const Defer = ({ children, minHeight = 400, rootMargin = "300px" }: DeferProps) 
     if (show) return;
     const el = ref.current;
     if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setShow(true);
-      return;
-    }
-    const obs = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            setShow(true);
-            obs.disconnect();
-            break;
+
+    // Backup: render after the browser is idle, so content always appears
+    // even when an observed element is far below the fold and never scrolled.
+    const ric: any =
+      (typeof window !== "undefined" && (window as any).requestIdleCallback) ||
+      ((cb: any) => setTimeout(cb, 200));
+    const cic: any =
+      (typeof window !== "undefined" && (window as any).cancelIdleCallback) ||
+      clearTimeout;
+    const idleHandle = ric(() => setShow(true), { timeout: 1500 });
+
+    let obs: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      obs = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              setShow(true);
+              obs?.disconnect();
+              break;
+            }
           }
-        }
-      },
-      { rootMargin }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
+        },
+        { rootMargin }
+      );
+      obs.observe(el);
+    } else {
+      setShow(true);
+    }
+    return () => {
+      obs?.disconnect();
+      cic(idleHandle);
+    };
   }, [show, rootMargin]);
 
   return (
