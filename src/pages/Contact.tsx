@@ -187,7 +187,7 @@ const Contact = () => {
       <section className="border-b border-border">
         <div className="max-w-6xl mx-auto px-4 py-16 md:py-24 text-center">
           <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-4">{c.hero_eyebrow}</p>
-          <h1 className="text-4xl md:text-6xl uppercase tracking-tight mb-4">{c.hero_title}</h1>
+          <h1 className="text-4xl md:text-6xl tracking-tight mb-4">{c.hero_title}</h1>
           <p className="text-muted-foreground max-w-xl mx-auto">{c.hero_subtitle}</p>
         </div>
       </section>
