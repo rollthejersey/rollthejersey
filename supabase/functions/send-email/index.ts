@@ -620,8 +620,8 @@ Deno.serve(async (req) => {
         { global: { headers: { Authorization: authHeader } } },
       );
       const token = authHeader.replace("Bearer ", "");
-      const { data: claims, error: claimsErr } = await anon.auth.getClaims(token);
-      if (claimsErr || !claims?.claims?.sub) {
+      const { data: userData, error: userErr } = await anon.auth.getUser(token);
+      if (userErr || !userData?.user?.id) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
@@ -631,7 +631,7 @@ Deno.serve(async (req) => {
       // arbitrary recipients with caller-controlled URLs — that's a phishing
       // vector. Internal flows (password reset, order confirmation, etc.) call
       // this function with the x-internal-secret header instead.
-      const callerId = claims.claims.sub as string;
+      const callerId = userData.user.id;
       const adminClient = createClient(
         Deno.env.get("SUPABASE_URL")!,
         Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
