@@ -8,14 +8,14 @@ import CartDrawer from "./CartDrawer";
 type Pos = { x: number; y: number };
 
 const STORAGE_KEY = "rtj-floating-pos";
+const CUSTOMIZED_KEY = "rtj-floating-customized";
 const BTN = 56;
 const GAP = 96; // ~1 inch between cart and whatsapp
 const MARGIN = 16;
 
 const defaultPos = (): { wa: Pos; bag: Pos } => {
-  const w = typeof window !== "undefined" ? window.innerWidth : 1024;
   const h = typeof window !== "undefined" ? window.innerHeight : 768;
-  const x = w - BTN - MARGIN;
+  const x = MARGIN;
   const yBag = Math.round(h / 2 - BTN / 2);
   const yWa = yBag + BTN + GAP;
   return { wa: { x, y: yWa }, bag: { x, y: yBag } };
@@ -35,6 +35,7 @@ interface DraggableProps {
   pos: Pos;
   setPos: (p: Pos) => void;
   onThrow: () => void;
+  onDragEnd?: () => void;
   children: React.ReactNode;
   ariaLabel: string;
   href?: string;
@@ -45,7 +46,7 @@ interface DraggableProps {
   spawnKey?: number;
 }
 
-const Draggable = ({ pos, setPos, onThrow, children, ariaLabel, href, external, bgClass, badge, onTap, spawnKey }: DraggableProps) => {
+const Draggable = ({ pos, setPos, onThrow, onDragEnd, children, ariaLabel, href, external, bgClass, badge, onTap, spawnKey }: DraggableProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef({ active: false, moved: false, startX: 0, startY: 0, offX: 0, offY: 0, lastX: 0, lastY: 0, lastT: 0, vx: 0, vy: 0 });
   const [flying, setFlying] = useState(false);
@@ -90,6 +91,7 @@ const Draggable = ({ pos, setPos, onThrow, children, ariaLabel, href, external, 
       return;
     }
     e.preventDefault();
+    onDragEnd?.();
     if (speed > 0.9) {
       // Throw: fly off-screen, trigger celebration, hide, then respawn
       setFlying(true);
