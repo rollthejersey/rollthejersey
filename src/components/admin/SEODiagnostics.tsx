@@ -3,7 +3,7 @@ import { CheckCircle2, AlertTriangle, XCircle, RefreshCcw, Loader2, ExternalLink
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-const BASE_URL = "https://rollthejersey.com";
+const BASE_URL = "https://www.rollthejersey.com";
 
 type Status = "pass" | "warn" | "fail";
 
@@ -154,9 +154,9 @@ const SEODiagnostics = ({ seoConfigs, products, categories, leagues, staticPages
           if (!resp.ok) {
             return { url, status: "fail" as Status, httpStatus: resp.status, message: `HTTP ${resp.status}` };
           }
-          // Detect that final URL stayed on https://rollthejersey.com
+          // Detect that final URL stayed on https://www.rollthejersey.com
           const finalUrl = resp.url || url;
-          if (!finalUrl.startsWith("https://rollthejersey.com")) {
+          if (!finalUrl.startsWith("https://www.rollthejersey.com")) {
             return { url, status: "warn" as Status, httpStatus: resp.status, message: `Redirected to ${finalUrl}` };
           }
           return { url, status: "pass" as Status, httpStatus: resp.status, message: "200 OK on canonical host" };
