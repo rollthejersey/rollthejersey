@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Star } from "lucide-react";
 import { format } from "date-fns";
 import { containsProfanity } from "@/lib/profanityFilter";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 interface PublicReview {
   id: string;
@@ -65,6 +65,44 @@ const ProductReviews = ({ productId, productName }: Props) => {
       return data ?? [];
     },
   });
+
+  const { data: whatsappUrl } = useQuery({
+    queryKey: ["whatsapp-link"],
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from("social_links")
+        .select("url")
+        .eq("platform", "whatsapp")
+        .eq("is_active", true)
+        .maybeSingle();
+      return (data?.url as string) ?? null;
+    },
+    staleTime: 10 * 60 * 1000,
+  });
+
+  const handleAskQuestion = () => {
+    const productUrl = typeof window !== "undefined" ? window.location.href : "";
+    const text = `Hi! I have a question about: ${productName}\n${productUrl}`;
+    let target = whatsappUrl || "";
+    if (target) {
+      try {
+        const u = new URL(target);
+        if (u.hostname.includes("wa.me") || u.hostname.includes("whatsapp")) {
+          u.searchParams.set("text", text);
+          target = u.toString();
+        }
+      } catch {
+        // not a parseable URL — open as-is
+      }
+      window.open(target, "_blank", "noopener,noreferrer");
+    } else {
+      toast({
+        title: "WhatsApp unavailable",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
+    }
+  };
 
   const { count, average, distribution } = useMemo(() => {
     const c = reviews.length;
@@ -146,14 +184,14 @@ const ProductReviews = ({ productId, productName }: Props) => {
           Customer Reviews
         </h2>
         <div className="flex flex-col sm:flex-row gap-2 md:gap-3 shrink-0">
-          <Button asChild variant="outline" arrow className="hidden md:inline-flex md:w-auto" size="lg">
-            <Link
-              to={`/contact?product=${encodeURIComponent(productName)}&subject=${encodeURIComponent(
-                `Question about ${productName}`
-              )}`}
-            >
-              Ask a question
-            </Link>
+          <Button
+            onClick={handleAskQuestion}
+            variant="outline"
+            arrow
+            className="hidden md:inline-flex md:w-auto"
+            size="lg"
+          >
+            Ask a question
           </Button>
           <Button onClick={handleOpen} arrow className="md:w-auto h-9 px-4 text-xs md:h-11 md:px-8 md:text-sm">
             Write a review
