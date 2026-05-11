@@ -20,7 +20,7 @@ const xmlHeaders = {
   "Access-Control-Allow-Origin": "*",
 };
 
-const BASE_URL = "https://www.rollthejersey.com";
+const BASE_URL = "https://rollthejersey.com";
 const FN_BASE = "https://efubffrsnjeiqttqxlfd.supabase.co/functions/v1/sitemap";
 
 function escapeXml(str: string): string {

@@ -1,5 +1,5 @@
 # Roll The Jersey — robots.txt
-# https://www.rollthejersey.com
+# https://rollthejersey.com
 
 User-agent: Googlebot
 Allow: /
@@ -66,11 +66,11 @@ User-agent: CCBot
 Disallow: /rtj-admin
 
 # Standard sitemap URLs on the primary domain (host-portable). Regenerate via Admin → SEO Manager → Regenerate Sitemaps after editing/deleting products.
-Sitemap: https://www.rollthejersey.com/sitemap.xml
-Sitemap: https://www.rollthejersey.com/sitemap-static.xml
-Sitemap: https://www.rollthejersey.com/sitemap-products.xml
-Sitemap: https://www.rollthejersey.com/sitemap-categories.xml
-Sitemap: https://www.rollthejersey.com/sitemap-leagues.xml
-Sitemap: https://www.rollthejersey.com/sitemap-pages.xml
-Sitemap: https://www.rollthejersey.com/sitemap-blog.xml
-Host: www.rollthejersey.com
+Sitemap: https://rollthejersey.com/sitemap.xml
+Sitemap: https://rollthejersey.com/sitemap-static.xml
+Sitemap: https://rollthejersey.com/sitemap-products.xml
+Sitemap: https://rollthejersey.com/sitemap-categories.xml
+Sitemap: https://rollthejersey.com/sitemap-leagues.xml
+Sitemap: https://rollthejersey.com/sitemap-pages.xml
+Sitemap: https://rollthejersey.com/sitemap-blog.xml
+Host: rollthejersey.com

@@ -19,7 +19,7 @@ interface SEOHeadProps {
 }
 
 const SITE_NAME = "Roll The Jersey";
-const BASE_URL = "https://www.rollthejersey.com";
+const BASE_URL = "https://rollthejersey.com";
 const DEFAULT_OG_IMAGE = "https://storage.googleapis.com/gpt-engineer-file-uploads/PetUbAm14cOgN8k1ShfG2EDnz1D2/social-images/social-1776367138512-Screenshot_5.webp";
 
 const buildFullUrl = (path?: string) => {
