@@ -57,7 +57,7 @@ const TEMPLATES: { key: TemplateKey; name: string; trigger: string; icon: any; s
     icon: KeyRound,
     sample: {
       customerName: "Rakib Hasan",
-      resetUrl: "https://www.rollthejersey.com/reset-password?token=sample-preview-token",
+      resetUrl: "https://rollthejersey.com/reset-password?token=sample-preview-token",
     },
   },
   {
@@ -69,7 +69,7 @@ const TEMPLATES: { key: TemplateKey; name: string; trigger: string; icon: any; s
       customerName: "Rakib Hasan",
       oldEmail: "old@example.com",
       newEmail: "new@example.com",
-      confirmUrl: "https://www.rollthejersey.com/auth/confirm?token=sample",
+      confirmUrl: "https://rollthejersey.com/auth/confirm?token=sample",
     },
   },
   {
@@ -94,7 +94,7 @@ const TEMPLATES: { key: TemplateKey; name: string; trigger: string; icon: any; s
       items: [
         { name: "Argentina Home Jersey 2024", variant: "Size L", slug: "argentina-home-2024", images: [] },
       ],
-      reviewUrl: "https://www.rollthejersey.com/account/orders",
+      reviewUrl: "https://rollthejersey.com/account/orders",
     },
   },
   {
