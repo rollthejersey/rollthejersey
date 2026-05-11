@@ -269,8 +269,8 @@ const SEODiagnostics = ({ seoConfigs, products, categories, leagues, staticPages
         <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Quick verifications</p>
         <div className="flex flex-wrap gap-2">
           {[
-            { label: "Inspect homepage", href: `https://search.google.com/search-console/inspect?resource_id=https%3A%2F%2Frollthejersey.com%2F&id=${encodeURIComponent(BASE_URL + "/")}` },
-            { label: "Submit sitemap", href: `https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Frollthejersey.com%2F` },
+            { label: "Inspect homepage", href: `https://search.google.com/search-console/inspect?resource_id=https%3A%2F%2Fwww.rollthejersey.com%2F&id=${encodeURIComponent(BASE_URL + "/")}` },
+            { label: "Submit sitemap", href: `https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fwww.rollthejersey.com%2F` },
             { label: "View robots.txt", href: `${BASE_URL}/robots.txt` },
             { label: "Rich Results Test", href: `https://search.google.com/test/rich-results?url=${encodeURIComponent(BASE_URL + "/")}` },
             { label: "PageSpeed Insights", href: `https://pagespeed.web.dev/report?url=${encodeURIComponent(BASE_URL + "/")}` },
