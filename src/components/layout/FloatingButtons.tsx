@@ -8,14 +8,14 @@ import CartDrawer from "./CartDrawer";
 type Pos = { x: number; y: number };
 
 const STORAGE_KEY = "rtj-floating-pos";
+const CUSTOMIZED_KEY = "rtj-floating-customized";
 const BTN = 56;
 const GAP = 96; // ~1 inch between cart and whatsapp
 const MARGIN = 16;
 
 const defaultPos = (): { wa: Pos; bag: Pos } => {
-  const w = typeof window !== "undefined" ? window.innerWidth : 1024;
   const h = typeof window !== "undefined" ? window.innerHeight : 768;
-  const x = w - BTN - MARGIN;
+  const x = MARGIN;
   const yBag = Math.round(h / 2 - BTN / 2);
   const yWa = yBag + BTN + GAP;
   return { wa: { x, y: yWa }, bag: { x, y: yBag } };
@@ -35,6 +35,7 @@ interface DraggableProps {
   pos: Pos;
   setPos: (p: Pos) => void;
   onThrow: () => void;
+  onDragEnd?: () => void;
   children: React.ReactNode;
   ariaLabel: string;
   href?: string;
@@ -45,7 +46,7 @@ interface DraggableProps {
   spawnKey?: number;
 }
 
-const Draggable = ({ pos, setPos, onThrow, children, ariaLabel, href, external, bgClass, badge, onTap, spawnKey }: DraggableProps) => {
+const Draggable = ({ pos, setPos, onThrow, onDragEnd, children, ariaLabel, href, external, bgClass, badge, onTap, spawnKey }: DraggableProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef({ active: false, moved: false, startX: 0, startY: 0, offX: 0, offY: 0, lastX: 0, lastY: 0, lastT: 0, vx: 0, vy: 0 });
   const [flying, setFlying] = useState(false);
@@ -90,6 +91,7 @@ const Draggable = ({ pos, setPos, onThrow, children, ariaLabel, href, external, 
       return;
     }
     e.preventDefault();
+    onDragEnd?.();
     if (speed > 0.9) {
       // Throw: fly off-screen, trigger celebration, hide, then respawn
       setFlying(true);
@@ -206,11 +208,20 @@ const Celebration = ({ show }: { show: boolean }) => {
 };
 
 const FloatingButtons = () => {
+  const [customized, setCustomized] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return localStorage.getItem(CUSTOMIZED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   const [positions, setPositions] = useState(() => {
     if (typeof window === "undefined") return defaultPos();
     try {
+      const isCustom = localStorage.getItem(CUSTOMIZED_KEY) === "1";
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
+      if (isCustom && raw) {
         const p = JSON.parse(raw);
         return { wa: clamp(p.wa), bag: clamp(p.bag) };
       }
@@ -237,14 +248,26 @@ const FloatingButtons = () => {
   });
 
   useEffect(() => {
+    if (!customized) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(positions)); } catch {}
-  }, [positions]);
+  }, [positions, customized]);
 
   useEffect(() => {
-    const onResize = () => setPositions((p) => ({ wa: clamp(p.wa), bag: clamp(p.bag) }));
+    const onResize = () => {
+      if (customized) {
+        setPositions((p) => ({ wa: clamp(p.wa), bag: clamp(p.bag) }));
+      } else {
+        setPositions(defaultPos());
+      }
+    };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, []);
+  }, [customized]);
+
+  const markCustomized = () => {
+    setCustomized(true);
+    try { localStorage.setItem(CUSTOMIZED_KEY, "1"); } catch {}
+  };
 
   const triggerCelebration = () => {
     setCelebrate(false);
@@ -255,6 +278,11 @@ const FloatingButtons = () => {
     // After celebration, respawn buttons at default position with animation
     setTimeout(() => {
       setPositions(defaultPos());
+      setCustomized(false);
+      try {
+        localStorage.removeItem(CUSTOMIZED_KEY);
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
       setSpawnKey((k) => k + 1);
     }, 1700);
   };
@@ -267,6 +295,7 @@ const FloatingButtons = () => {
           pos={positions.wa}
           setPos={(p) => setPositions((s) => ({ ...s, wa: p }))}
           onThrow={triggerCelebration}
+          onDragEnd={markCustomized}
           ariaLabel="WhatsApp"
           href={whatsapp}
           external
@@ -283,6 +312,7 @@ const FloatingButtons = () => {
         pos={positions.bag}
         setPos={(p) => setPositions((s) => ({ ...s, bag: p }))}
         onThrow={triggerCelebration}
+        onDragEnd={markCustomized}
         ariaLabel="Cart"
         onTap={() => setCartOpen(true)}
         bgClass="bg-background text-foreground"
