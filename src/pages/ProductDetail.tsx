@@ -450,13 +450,13 @@ const ProductDetail = () => {
         </div>
       </div>
 
+      <ProductReviews productId={product.id} productName={product.name} />
+
       <RelatedProducts
         categoryId={product.category_id ?? null}
         excludeId={product.id}
         categoryName={product.category?.name}
       />
-
-      <ProductReviews productId={product.id} productName={product.name} />
     </div>
   );
 };
