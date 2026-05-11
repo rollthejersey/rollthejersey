@@ -30,7 +30,7 @@ const defaultPages: { key: string; label: string }[] = [
   { key: "seo_blog", label: "Blog Index" },
 ];
 
-const SITE_BASE = "https://rollthejersey.com";
+const SITE_BASE = "https://www.rollthejersey.com";
 
 /**
  * Derive the canonical URL automatically from the SEO entry key.
@@ -326,7 +326,7 @@ const SEOAdmin = () => {
                 <Input
                   value={editing.canonicalUrl}
                   onChange={(e) => setEditing({ ...editing, canonicalUrl: e.target.value })}
-                  placeholder="https://rollthejersey.com/product/your-slug"
+                  placeholder="https://www.rollthejersey.com/product/your-slug"
                 />
                 <Button
                   type="button"
@@ -351,7 +351,7 @@ const SEOAdmin = () => {
             <p className="text-blue-600 text-lg leading-tight truncate">
               {editing.title || "Page Title — Roll The Jersey"}
             </p>
-            <p className="text-green-700 text-sm">rollthejersey.com</p>
+            <p className="text-green-700 text-sm">www.rollthejersey.com</p>
             <p className="text-sm text-muted-foreground line-clamp-2">
               {editing.description || "No description set."}
             </p>
