@@ -208,11 +208,20 @@ const Celebration = ({ show }: { show: boolean }) => {
 };
 
 const FloatingButtons = () => {
+  const [customized, setCustomized] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return localStorage.getItem(CUSTOMIZED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   const [positions, setPositions] = useState(() => {
     if (typeof window === "undefined") return defaultPos();
     try {
+      const isCustom = localStorage.getItem(CUSTOMIZED_KEY) === "1";
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
+      if (isCustom && raw) {
         const p = JSON.parse(raw);
         return { wa: clamp(p.wa), bag: clamp(p.bag) };
       }
@@ -239,14 +248,26 @@ const FloatingButtons = () => {
   });
 
   useEffect(() => {
+    if (!customized) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(positions)); } catch {}
-  }, [positions]);
+  }, [positions, customized]);
 
   useEffect(() => {
-    const onResize = () => setPositions((p) => ({ wa: clamp(p.wa), bag: clamp(p.bag) }));
+    const onResize = () => {
+      if (customized) {
+        setPositions((p) => ({ wa: clamp(p.wa), bag: clamp(p.bag) }));
+      } else {
+        setPositions(defaultPos());
+      }
+    };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, []);
+  }, [customized]);
+
+  const markCustomized = () => {
+    setCustomized(true);
+    try { localStorage.setItem(CUSTOMIZED_KEY, "1"); } catch {}
+  };
 
   const triggerCelebration = () => {
     setCelebrate(false);
@@ -257,6 +278,11 @@ const FloatingButtons = () => {
     // After celebration, respawn buttons at default position with animation
     setTimeout(() => {
       setPositions(defaultPos());
+      setCustomized(false);
+      try {
+        localStorage.removeItem(CUSTOMIZED_KEY);
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
       setSpawnKey((k) => k + 1);
     }, 1700);
   };
@@ -269,6 +295,7 @@ const FloatingButtons = () => {
           pos={positions.wa}
           setPos={(p) => setPositions((s) => ({ ...s, wa: p }))}
           onThrow={triggerCelebration}
+          onDragEnd={markCustomized}
           ariaLabel="WhatsApp"
           href={whatsapp}
           external
@@ -285,6 +312,7 @@ const FloatingButtons = () => {
         pos={positions.bag}
         setPos={(p) => setPositions((s) => ({ ...s, bag: p }))}
         onThrow={triggerCelebration}
+        onDragEnd={markCustomized}
         ariaLabel="Cart"
         onTap={() => setCartOpen(true)}
         bgClass="bg-background text-foreground"
