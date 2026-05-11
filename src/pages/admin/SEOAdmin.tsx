@@ -351,7 +351,7 @@ const SEOAdmin = () => {
             <p className="text-blue-600 text-lg leading-tight truncate">
               {editing.title || "Page Title — Roll The Jersey"}
             </p>
-            <p className="text-green-700 text-sm">rollthejersey.com</p>
+            <p className="text-green-700 text-sm">www.rollthejersey.com</p>
             <p className="text-sm text-muted-foreground line-clamp-2">
               {editing.description || "No description set."}
             </p>
