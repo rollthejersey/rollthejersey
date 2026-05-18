@@ -1,0 +1,21 @@
+# Roll The Jersey
+
+> Premium sports jerseys store based in Bangladesh — authentic football, cricket, basketball, and retro kits. Roll with Style, Wear the Jersey!
+
+Roll The Jersey is an e-commerce store selling licensed and retro sports jerseys with delivery across Bangladesh. Prices are in BDT (৳). Customers can browse by league, team, or category, view product details, and order online.
+
+## Pages
+
+- [Home](/): Featured jerseys, new arrivals, and current promotions.
+- [Shop](/shop): Full catalog with filters for brand, team, league, size, and price.
+- [Football](/category/football): Football club and national team jerseys.
+- [Cricket](/category/cricket): Cricket team jerseys.
+- [Basketball](/category/basketball): Basketball jerseys.
+- [Retro](/category/retro): Classic and retro jersey collection.
+- [Blog](/blog): News, jersey releases, and style guides.
+- [FAQ](/faq): Answers about sizing, shipping, payment, and returns.
+- [Contact](/contact): Customer support and store information.
+
+## Optional
+
+- [Cart](/cart): Current shopping cart.
