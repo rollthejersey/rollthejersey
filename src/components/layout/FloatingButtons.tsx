@@ -9,9 +9,21 @@ type Pos = { x: number; y: number };
 
 const STORAGE_KEY = "rtj-floating-pos";
 const CUSTOMIZED_KEY = "rtj-floating-customized";
-const BTN = 56;
+const BTN_DESKTOP = 56;
+const BTN_MOBILE = 44;
 const GAP = 96; // ~1 inch between cart and whatsapp
 const MARGIN = 16;
+
+const useBtnSize = () => {
+  const [size, setSize] = React.useState(BTN_DESKTOP);
+  React.useEffect(() => {
+    const update = () => setSize(window.innerWidth < 640 ? BTN_MOBILE : BTN_DESKTOP);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return size;
+};
 
 const defaultPos = (): { wa: Pos; bag: Pos } => {
   const h = typeof window !== "undefined" ? window.innerHeight : 768;
