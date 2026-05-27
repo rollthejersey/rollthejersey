@@ -54,35 +54,67 @@ interface DraggableProps {
 const Draggable = ({ pos, btnSize, setPos, onThrow, onDragEnd, children, ariaLabel, href, external, bgClass, badge, onTap, spawnKey }: DraggableProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef({ active: false, moved: false, startX: 0, startY: 0, offX: 0, offY: 0, lastX: 0, lastY: 0, lastT: 0, vx: 0, vy: 0 });
+  const liveRef = useRef<Pos>(pos);
+  const rafRef = useRef<number | null>(null);
+  const pendingRef = useRef<Pos | null>(null);
   const [flying, setFlying] = useState(false);
   const [hidden, setHidden] = useState(false);
+
+  // Keep DOM in sync when pos changes from outside (resize, reset)
+  useEffect(() => {
+    liveRef.current = pos;
+    const el = ref.current;
+    if (el && !drag.current.active) {
+      el.style.left = `${pos.x}px`;
+      el.style.top = `${pos.y}px`;
+    }
+  }, [pos]);
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (flying) return;
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    const cur = liveRef.current;
     drag.current = {
       active: true, moved: false,
       startX: e.clientX, startY: e.clientY,
-      offX: e.clientX - pos.x, offY: e.clientY - pos.y,
+      offX: e.clientX - cur.x, offY: e.clientY - cur.y,
       lastX: e.clientX, lastY: e.clientY, lastT: performance.now(),
       vx: 0, vy: 0,
     };
+    const el = ref.current;
+    if (el) el.style.transition = "none";
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
     if (!drag.current.active) return;
     const dx = e.clientX - drag.current.startX;
     const dy = e.clientY - drag.current.startY;
-    if (!drag.current.moved && Math.hypot(dx, dy) > 6) drag.current.moved = true;
+    if (!drag.current.moved && Math.hypot(dx, dy) > 4) drag.current.moved = true;
     if (drag.current.moved) {
       const now = performance.now();
       const dt = Math.max(1, now - drag.current.lastT);
-      drag.current.vx = (e.clientX - drag.current.lastX) / dt;
-      drag.current.vy = (e.clientY - drag.current.lastY) / dt;
+      // Exponential smoothing for velocity
+      const nvx = (e.clientX - drag.current.lastX) / dt;
+      const nvy = (e.clientY - drag.current.lastY) / dt;
+      drag.current.vx = drag.current.vx * 0.6 + nvx * 0.4;
+      drag.current.vy = drag.current.vy * 0.6 + nvy * 0.4;
       drag.current.lastX = e.clientX;
       drag.current.lastY = e.clientY;
       drag.current.lastT = now;
-      setPos(clamp({ x: e.clientX - drag.current.offX, y: e.clientY - drag.current.offY }, btnSize));
+      const next = clamp({ x: e.clientX - drag.current.offX, y: e.clientY - drag.current.offY }, btnSize);
+      pendingRef.current = next;
+      liveRef.current = next;
+      if (rafRef.current == null) {
+        rafRef.current = requestAnimationFrame(() => {
+          rafRef.current = null;
+          const p = pendingRef.current;
+          const el = ref.current;
+          if (p && el) {
+            el.style.left = `${p.x}px`;
+            el.style.top = `${p.y}px`;
+          }
+        });
+      }
     }
   };
 
@@ -96,15 +128,18 @@ const Draggable = ({ pos, btnSize, setPos, onThrow, onDragEnd, children, ariaLab
       return;
     }
     e.preventDefault();
+    // Commit final position to React state
+    const finalPos = liveRef.current;
+    setPos(finalPos);
     onDragEnd?.();
-    if (speed > 0.9) {
+    if (speed > 0.55) {
       setFlying(true);
-      const fx = pos.x + drag.current.vx * 600;
-      const fy = pos.y + drag.current.vy * 600;
+      const fx = finalPos.x + drag.current.vx * 600;
+      const fy = finalPos.y + drag.current.vy * 600;
       const el = ref.current;
       if (el) {
         el.style.transition = "transform 0.55s cubic-bezier(0.4,0,0.2,1), opacity 0.55s";
-        el.style.transform = `translate(${fx - pos.x}px, ${fy - pos.y}px) rotate(${drag.current.vx * 200}deg)`;
+        el.style.transform = `translate(${fx - finalPos.x}px, ${fy - finalPos.y}px) rotate(${drag.current.vx * 200}deg)`;
         el.style.opacity = "0";
       }
       onThrow();
