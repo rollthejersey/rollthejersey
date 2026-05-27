@@ -14,31 +14,23 @@ const BTN_MOBILE = 44;
 const GAP = 96; // ~1 inch between cart and whatsapp
 const MARGIN = 16;
 
-const useBtnSize = () => {
-  const [size, setSize] = React.useState(BTN_DESKTOP);
-  React.useEffect(() => {
-    const update = () => setSize(window.innerWidth < 640 ? BTN_MOBILE : BTN_DESKTOP);
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
-  return size;
-};
+const getBtnSize = () =>
+  typeof window !== "undefined" && window.innerWidth < 640 ? BTN_MOBILE : BTN_DESKTOP;
 
-const defaultPos = (): { wa: Pos; bag: Pos } => {
+const defaultPos = (btnSize: number): { wa: Pos; bag: Pos } => {
   const h = typeof window !== "undefined" ? window.innerHeight : 768;
   const x = MARGIN;
-  const yBag = Math.round(h / 2 - BTN / 2);
-  const yWa = yBag + BTN + GAP;
+  const yBag = Math.round(h / 2 - btnSize / 2);
+  const yWa = yBag + btnSize + GAP;
   return { wa: { x, y: yWa }, bag: { x, y: yBag } };
 };
 
-const clamp = (p: Pos): Pos => {
+const clamp = (p: Pos, btnSize: number): Pos => {
   const w = window.innerWidth;
   const h = window.innerHeight;
   return {
-    x: Math.max(MARGIN, Math.min(w - BTN - MARGIN, p.x)),
-    y: Math.max(MARGIN, Math.min(h - BTN - MARGIN, p.y)),
+    x: Math.max(MARGIN, Math.min(w - btnSize - MARGIN, p.x)),
+    y: Math.max(MARGIN, Math.min(h - btnSize - MARGIN, p.y)),
   };
 };
 
