@@ -194,7 +194,7 @@ const Draggable = ({ pos, btnSize, setPos, onThrow, onDragEnd, children, ariaLab
 
 const Celebration = ({ show }: { show: boolean }) => {
   if (!show) return null;
-  const confettiCount = 60;
+  const confettiCount = 40;
   const colors = ["hsl(var(--foreground))", "hsl(var(--secondary))", "hsl(var(--muted))", "hsl(var(--accent))", "#e11d48"];
   return (
     <div className="fixed inset-0 z-[70] pointer-events-none overflow-hidden">
@@ -203,14 +203,14 @@ const Celebration = ({ show }: { show: boolean }) => {
         <span
           className="absolute rounded-full border-2 border-foreground/20"
           style={{
-            width: 100, height: 100,
+            width: 80, height: 80,
             animation: "rtj-shockwave 1.2s cubic-bezier(0.2,0.8,0.2,1) forwards",
           }}
         />
         <span
           className="absolute rounded-full border-2 border-foreground/10"
           style={{
-            width: 100, height: 100,
+            width: 80, height: 80,
             animation: "rtj-shockwave 1.5s 0.15s cubic-bezier(0.2,0.8,0.2,1) forwards",
           }}
         />
@@ -220,9 +220,9 @@ const Celebration = ({ show }: { show: boolean }) => {
         <span
           className="uppercase tracking-widest text-foreground font-normal"
           style={{
-            fontSize: "clamp(3rem, 14vw, 9rem)",
+            fontSize: "clamp(2rem, 10vw, 5rem)",
             animation: "rtj-goal 1.8s cubic-bezier(0.2,0.8,0.2,1) forwards",
-            textShadow: "0 6px 30px hsl(var(--secondary)/0.6), 0 0 60px hsl(var(--secondary)/0.3)",
+            textShadow: "0 4px 20px hsl(var(--secondary)/0.5), 0 0 40px hsl(var(--secondary)/0.25)",
             WebkitTextStroke: "1px hsl(var(--foreground)/0.1)",
           }}
         >
@@ -236,7 +236,7 @@ const Celebration = ({ show }: { show: boolean }) => {
         const dur = 1.4 + Math.random() * 1.0;
         const rot = Math.random() * 1080 - 540;
         const bg = colors[i % colors.length];
-        const size = 5 + Math.random() * 10;
+        const size = 4 + Math.random() * 7;
         const shape = Math.random() > 0.5 ? "50%" : "0";
         return (
           <span
@@ -256,7 +256,7 @@ const Celebration = ({ show }: { show: boolean }) => {
         );
       })}
       {/* Falling football emojis */}
-      {Array.from({ length: 8 }).map((_, i) => {
+      {Array.from({ length: 5 }).map((_, i) => {
         const left = 10 + Math.random() * 80;
         const delay = 0.2 + Math.random() * 0.5;
         const dur = 2 + Math.random() * 1;
@@ -268,7 +268,7 @@ const Celebration = ({ show }: { show: boolean }) => {
               position: "absolute",
               left: `${left}%`,
               top: "-30px",
-              fontSize: `${18 + Math.random() * 14}px`,
+              fontSize: `${14 + Math.random() * 10}px`,
               animation: `rtj-fall ${dur}s ${delay}s ease-in forwards`,
               transform: `rotate(${rot}deg)`,
               filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))",
@@ -281,7 +281,7 @@ const Celebration = ({ show }: { show: boolean }) => {
       <style>{`
         @keyframes rtj-goal {
           0% { opacity: 0; transform: scale(0.3) rotate(-12deg) translateY(20px); }
-          30% { opacity: 1; transform: scale(1.2) rotate(3deg) translateY(0); }
+          30% { opacity: 1; transform: scale(1.15) rotate(3deg) translateY(0); }
           55% { opacity: 1; transform: scale(1) rotate(0); }
           85% { opacity: 1; transform: scale(1.02) translateY(-4px); }
           100% { opacity: 0; transform: scale(1.05) translateY(-30px); }
@@ -292,7 +292,7 @@ const Celebration = ({ show }: { show: boolean }) => {
         }
         @keyframes rtj-shockwave {
           0% { transform: scale(0); opacity: 0.6; }
-          100% { transform: scale(8); opacity: 0; }
+          100% { transform: scale(5); opacity: 0; }
         }
         @keyframes rtj-fall {
           0% { transform: translateY(0) rotate(0); opacity: 1; }
