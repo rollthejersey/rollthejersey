@@ -12,16 +12,18 @@ const SUPABASE_URL = "https://efubffrsnjeiqttqxlfd.supabase.co";
 
 interface FooterLink { label: string; url: string; }
 interface FooterSection { title: string; links: FooterLink[]; }
-interface DeveloperCredit { label: string; name: string; url: string; }
+interface DeveloperCredit { label: string; name: string; url: string; image?: string; }
 
 const AdminFooter = () => {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [sections, setSections] = useState<FooterSection[]>([]);
   const [paymentImages, setPaymentImages] = useState<string[]>([]);
-  const [credit, setCredit] = useState<DeveloperCredit>({ label: "Developed by", name: "", url: "" });
+  const [credit, setCredit] = useState<DeveloperCredit>({ label: "Developed by", name: "", url: "", image: "" });
   const [uploading, setUploading] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const avatarRef = useRef<HTMLInputElement>(null);
 
   const { data: config } = useQuery({
     queryKey: ["site-config", "footer_sections"],
@@ -49,7 +51,7 @@ const AdminFooter = () => {
 
   useEffect(() => { if (config) setSections(config); }, [config]);
   useEffect(() => { if (paymentConfig) setPaymentImages(paymentConfig); }, [paymentConfig]);
-  useEffect(() => { if (creditConfig) setCredit({ label: creditConfig.label ?? "Developed by", name: creditConfig.name ?? "", url: creditConfig.url ?? "" }); }, [creditConfig]);
+  useEffect(() => { if (creditConfig) setCredit({ label: creditConfig.label ?? "Developed by", name: creditConfig.name ?? "", url: creditConfig.url ?? "", image: creditConfig.image ?? "" }); }, [creditConfig]);
 
   const addSection = () => setSections([...sections, { title: "", links: [] }]);
   const removeSection = (i: number) => setSections(sections.filter((_, idx) => idx !== i));
@@ -94,6 +96,28 @@ const AdminFooter = () => {
 
   const removePaymentImage = (i: number) => {
     setPaymentImages((prev) => prev.filter((_, idx) => idx !== i));
+  };
+
+  const handleUploadAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAvatar(true);
+    try {
+      const ext = file.name.split(".").pop() ?? "webp";
+      const fileName = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await supabase.storage.from("media").upload(fileName, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type,
+      });
+      if (error) throw error;
+      setCredit((c) => ({ ...c, image: `${SUPABASE_URL}/storage/v1/object/public/media/${fileName}` }));
+    } catch (err: any) {
+      toast({ title: "Upload failed", description: err.message, variant: "destructive" });
+    } finally {
+      setUploadingAvatar(false);
+      e.target.value = "";
+    }
   };
 
   const handleSave = async () => {
@@ -171,6 +195,31 @@ const AdminFooter = () => {
           <div>
             <Label className="text-xs">Link URL</Label>
             <Input value={credit.url} onChange={(e) => setCredit({ ...credit, url: e.target.value })} placeholder="https://facebook.com/yourprofile" />
+          </div>
+        </div>
+        <div>
+          <Label className="text-xs">Developer Image</Label>
+          <p className="text-xs text-muted-foreground mt-1 mb-2">Shown as a small round avatar beside the name. Clicking it uses the same Link URL above.</p>
+          <div className="flex items-center gap-3">
+            {credit.image ? (
+              <div className="relative group">
+                <img src={credit.image} alt="Developer avatar" className="h-12 w-12 rounded-full object-cover border border-border" />
+                <button
+                  onClick={() => setCredit({ ...credit, image: "" })}
+                  className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ) : (
+              <div className="h-12 w-12 rounded-full border border-dashed border-border flex items-center justify-center text-xs text-muted-foreground">None</div>
+            )}
+            <Button variant="outline" size="sm" onClick={() => avatarRef.current?.click()} disabled={uploadingAvatar}>
+              {uploadingAvatar ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />}
+              {credit.image ? "Replace" : "Upload"}
+            </Button>
+            <Input value={credit.image ?? ""} onChange={(e) => setCredit({ ...credit, image: e.target.value })} placeholder="Or paste image URL" className="flex-1" />
+            <input ref={avatarRef} type="file" accept="image/*" onChange={handleUploadAvatar} className="hidden" />
           </div>
         </div>
       </div>
