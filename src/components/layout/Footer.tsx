@@ -85,7 +85,7 @@ const Footer = () => {
                       src={credit.image}
                       alt={credit.name}
                       style={{ height: avatarSize, width: avatarSize }}
-                      className="rounded-full object-contain bg-background/10 shrink-0"
+                      className="rounded-full object-contain shrink-0"
                       loading="lazy"
                     />
                   )}
