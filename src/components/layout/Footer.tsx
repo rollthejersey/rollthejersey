@@ -22,7 +22,8 @@ const Footer = () => {
   const { data: developerCredit } = useSiteConfig("footer_developer_credit");
   const sections = (footerSections as any[]) ?? [];
   const payments = (paymentImages as string[]) ?? [];
-  const credit = (developerCredit as { label?: string; name?: string; url?: string; image?: string } | null) ?? null;
+  const credit = (developerCredit as { label?: string; name?: string; url?: string; image?: string; imageSize?: number } | null) ?? null;
+  const avatarSize = Math.max(16, Math.min(96, Number(credit?.imageSize) || 32));
 
   const { data: socialLinks = [] } = useQuery({
     queryKey: ["social-links"],
@@ -78,17 +79,29 @@ const Footer = () => {
               {credit.label || "Developed by"}{" "}
               {credit.url ? (
                 <a href={credit.url} target="_blank" rel="noopener noreferrer" className="text-background hover:underline inline-flex items-center gap-2 align-middle">
+                  <span>{credit.name}</span>
                   {credit.image && (
-                    <img src={credit.image} alt={credit.name} className="h-6 w-6 rounded-full object-cover" loading="lazy" />
+                    <img
+                      src={credit.image}
+                      alt={credit.name}
+                      style={{ height: avatarSize, width: avatarSize }}
+                      className="rounded-full object-contain bg-background/10 shrink-0"
+                      loading="lazy"
+                    />
                   )}
-                  {credit.name}
                 </a>
               ) : (
                 <span className="text-background inline-flex items-center gap-2 align-middle">
+                  <span>{credit.name}</span>
                   {credit.image && (
-                    <img src={credit.image} alt={credit.name} className="h-6 w-6 rounded-full object-cover" loading="lazy" />
+                    <img
+                      src={credit.image}
+                      alt={credit.name}
+                      style={{ height: avatarSize, width: avatarSize }}
+                      className="rounded-full object-contain bg-background/10 shrink-0"
+                      loading="lazy"
+                    />
                   )}
-                  {credit.name}
                 </span>
               )}
             </p>

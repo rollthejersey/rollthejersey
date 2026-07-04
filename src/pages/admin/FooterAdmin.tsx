@@ -12,14 +12,14 @@ const SUPABASE_URL = "https://efubffrsnjeiqttqxlfd.supabase.co";
 
 interface FooterLink { label: string; url: string; }
 interface FooterSection { title: string; links: FooterLink[]; }
-interface DeveloperCredit { label: string; name: string; url: string; image?: string; }
+interface DeveloperCredit { label: string; name: string; url: string; image?: string; imageSize?: number; }
 
 const AdminFooter = () => {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [sections, setSections] = useState<FooterSection[]>([]);
   const [paymentImages, setPaymentImages] = useState<string[]>([]);
-  const [credit, setCredit] = useState<DeveloperCredit>({ label: "Developed by", name: "", url: "", image: "" });
+  const [credit, setCredit] = useState<DeveloperCredit>({ label: "Developed by", name: "", url: "", image: "", imageSize: 32 });
   const [uploading, setUploading] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -51,7 +51,7 @@ const AdminFooter = () => {
 
   useEffect(() => { if (config) setSections(config); }, [config]);
   useEffect(() => { if (paymentConfig) setPaymentImages(paymentConfig); }, [paymentConfig]);
-  useEffect(() => { if (creditConfig) setCredit({ label: creditConfig.label ?? "Developed by", name: creditConfig.name ?? "", url: creditConfig.url ?? "", image: creditConfig.image ?? "" }); }, [creditConfig]);
+  useEffect(() => { if (creditConfig) setCredit({ label: creditConfig.label ?? "Developed by", name: creditConfig.name ?? "", url: creditConfig.url ?? "", image: creditConfig.image ?? "", imageSize: creditConfig.imageSize ?? 32 }); }, [creditConfig]);
 
   const addSection = () => setSections([...sections, { title: "", links: [] }]);
   const removeSection = (i: number) => setSections(sections.filter((_, idx) => idx !== i));
@@ -220,6 +220,16 @@ const AdminFooter = () => {
             </Button>
             <Input value={credit.image ?? ""} onChange={(e) => setCredit({ ...credit, image: e.target.value })} placeholder="Or paste image URL" className="flex-1" />
             <input ref={avatarRef} type="file" accept="image/*" onChange={handleUploadAvatar} className="hidden" />
+          </div>
+          <div className="mt-3 flex items-center gap-3 max-w-sm">
+            <Label className="text-xs whitespace-nowrap">Image size (px)</Label>
+            <Input
+              type="number"
+              min={16}
+              max={96}
+              value={credit.imageSize ?? 32}
+              onChange={(e) => setCredit({ ...credit, imageSize: Number(e.target.value) || 32 })}
+            />
           </div>
         </div>
       </div>
