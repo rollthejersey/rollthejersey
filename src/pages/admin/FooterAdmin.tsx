@@ -4,11 +4,37 @@ import AdminLayout from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Trash2, Plus, Save, Upload, Loader2, X } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import Cropper from "react-easy-crop";
 
 const SUPABASE_URL = "https://efubffrsnjeiqttqxlfd.supabase.co";
+
+async function getCroppedPng(imageSrc: string, pixelCrop: { x: number; y: number; width: number; height: number }): Promise<Blob> {
+  const image = new window.Image();
+  image.crossOrigin = "anonymous";
+  await new Promise<void>((res, rej) => { image.onload = () => res(); image.onerror = rej; image.src = imageSrc; });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(pixelCrop.width));
+  canvas.height = Math.max(1, Math.round(pixelCrop.height));
+  const ctx = canvas.getContext("2d")!;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(image, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, canvas.width, canvas.height);
+  return await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("canvas.toBlob failed"))), "image/png")
+  );
+}
+
+const ASPECT_PRESETS: { label: string; value: number | undefined }[] = [
+  { label: "Free", value: undefined },
+  { label: "1:1", value: 1 },
+  { label: "4:3", value: 4 / 3 },
+  { label: "3:4", value: 3 / 4 },
+  { label: "16:9", value: 16 / 9 },
+  { label: "9:16", value: 9 / 16 },
+];
 
 interface FooterLink { label: string; url: string; }
 interface FooterSection { title: string; links: FooterLink[]; }
@@ -24,6 +50,15 @@ const AdminFooter = () => {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const avatarRef = useRef<HTMLInputElement>(null);
+
+  // Cropper state for developer avatar
+  const [cropOpen, setCropOpen] = useState(false);
+  const [cropSrc, setCropSrc] = useState("");
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [aspect, setAspect] = useState<number | undefined>(1);
+  const [croppedPixels, setCroppedPixels] = useState<any>(null);
+  const onCropComplete = useCallback((_: any, p: any) => setCroppedPixels(p), []);
 
   const { data: config } = useQuery({
     queryKey: ["site-config", "footer_sections"],
@@ -101,22 +136,37 @@ const AdminFooter = () => {
   const handleUploadAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCropSrc(reader.result as string);
+      setCrop({ x: 0, y: 0 });
+      setZoom(1);
+      setAspect(1);
+      setCroppedPixels(null);
+      setCropOpen(true);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const handleSaveCrop = async () => {
+    if (!cropSrc || !croppedPixels) return;
     setUploadingAvatar(true);
     try {
-      const ext = file.name.split(".").pop() ?? "webp";
-      const fileName = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await supabase.storage.from("media").upload(fileName, file, {
+      const blob = await getCroppedPng(cropSrc, croppedPixels);
+      const fileName = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.png`;
+      const { error } = await supabase.storage.from("media").upload(fileName, blob, {
         cacheControl: "3600",
         upsert: false,
-        contentType: file.type,
+        contentType: "image/png",
       });
       if (error) throw error;
       setCredit((c) => ({ ...c, image: `${SUPABASE_URL}/storage/v1/object/public/media/${fileName}` }));
+      setCropOpen(false);
     } catch (err: any) {
       toast({ title: "Upload failed", description: err.message, variant: "destructive" });
     } finally {
       setUploadingAvatar(false);
-      e.target.value = "";
     }
   };
 
