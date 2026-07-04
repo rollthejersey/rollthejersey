@@ -27,13 +27,14 @@ async function getCroppedPng(imageSrc: string, pixelCrop: { x: number; y: number
   );
 }
 
-const ASPECT_PRESETS: { label: string; value: number | undefined }[] = [
-  { label: "Free", value: undefined },
+const ASPECT_PRESETS: { label: string; value: number }[] = [
   { label: "1:1", value: 1 },
   { label: "4:3", value: 4 / 3 },
   { label: "3:4", value: 3 / 4 },
   { label: "16:9", value: 16 / 9 },
   { label: "9:16", value: 9 / 16 },
+  { label: "3:2", value: 3 / 2 },
+  { label: "2:3", value: 2 / 3 },
 ];
 
 interface FooterLink { label: string; url: string; }
@@ -56,7 +57,9 @@ const AdminFooter = () => {
   const [cropSrc, setCropSrc] = useState("");
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
-  const [aspect, setAspect] = useState<number | undefined>(1);
+  const [aspect, setAspect] = useState<number>(1);
+  const [customW, setCustomW] = useState<number>(1);
+  const [customH, setCustomH] = useState<number>(1);
   const [croppedPixels, setCroppedPixels] = useState<any>(null);
   const onCropComplete = useCallback((_: any, p: any) => setCroppedPixels(p), []);
 
@@ -342,6 +345,24 @@ const AdminFooter = () => {
                 {p.label}
               </Button>
             ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <Label className="text-xs whitespace-nowrap">Custom ratio</Label>
+            <Input
+              type="number"
+              min={1}
+              value={customW}
+              onChange={(e) => { const v = Math.max(1, Number(e.target.value) || 1); setCustomW(v); setAspect(v / customH); }}
+              className="w-20"
+            />
+            <span className="text-muted-foreground">:</span>
+            <Input
+              type="number"
+              min={1}
+              value={customH}
+              onChange={(e) => { const v = Math.max(1, Number(e.target.value) || 1); setCustomH(v); setAspect(customW / v); }}
+              className="w-20"
+            />
           </div>
           <div className="flex items-center gap-3">
             <Label className="text-xs whitespace-nowrap">Zoom</Label>
