@@ -310,6 +310,53 @@ const AdminFooter = () => {
           <div className="border border-border p-6 text-center text-muted-foreground text-sm">No footer sections. Add one above.</div>
         )}
       </div>
+
+      {/* Free-aspect image cropper for developer avatar */}
+      <Dialog open={cropOpen} onOpenChange={setCropOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader><DialogTitle>Crop Developer Image</DialogTitle></DialogHeader>
+          <div className="relative w-full h-[320px] bg-[repeating-conic-gradient(#e5e7eb_0deg_90deg,#f8fafc_90deg_180deg)] bg-[length:16px_16px]">
+            {cropSrc && (
+              <Cropper
+                image={cropSrc}
+                crop={crop}
+                zoom={zoom}
+                aspect={aspect}
+                restrictPosition={false}
+                objectFit="contain"
+                onCropChange={setCrop}
+                onZoomChange={setZoom}
+                onCropComplete={onCropComplete}
+              />
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {ASPECT_PRESETS.map((p) => (
+              <Button
+                key={p.label}
+                type="button"
+                size="sm"
+                variant={aspect === p.value ? "default" : "outline"}
+                onClick={() => setAspect(p.value)}
+              >
+                {p.label}
+              </Button>
+            ))}
+          </div>
+          <div className="flex items-center gap-3">
+            <Label className="text-xs whitespace-nowrap">Zoom</Label>
+            <input type="range" min={0.5} max={4} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="flex-1" />
+          </div>
+          <p className="text-xs text-muted-foreground">Transparent PNGs are preserved. Choose an aspect preset or "Free" for any ratio, drag to pan and pinch/scroll to zoom.</p>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setCropOpen(false)}>Cancel</Button>
+            <Button onClick={handleSaveCrop} disabled={uploadingAvatar}>
+              {uploadingAvatar ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+              Save
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 };
