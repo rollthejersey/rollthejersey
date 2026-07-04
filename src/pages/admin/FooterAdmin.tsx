@@ -4,11 +4,38 @@ import AdminLayout from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Trash2, Plus, Save, Upload, Loader2, X } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import Cropper from "react-easy-crop";
 
 const SUPABASE_URL = "https://efubffrsnjeiqttqxlfd.supabase.co";
+
+async function getCroppedPng(imageSrc: string, pixelCrop: { x: number; y: number; width: number; height: number }): Promise<Blob> {
+  const image = new window.Image();
+  image.crossOrigin = "anonymous";
+  await new Promise<void>((res, rej) => { image.onload = () => res(); image.onerror = rej; image.src = imageSrc; });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(pixelCrop.width));
+  canvas.height = Math.max(1, Math.round(pixelCrop.height));
+  const ctx = canvas.getContext("2d")!;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(image, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, canvas.width, canvas.height);
+  return await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("canvas.toBlob failed"))), "image/png")
+  );
+}
+
+const ASPECT_PRESETS: { label: string; value: number }[] = [
+  { label: "1:1", value: 1 },
+  { label: "4:3", value: 4 / 3 },
+  { label: "3:4", value: 3 / 4 },
+  { label: "16:9", value: 16 / 9 },
+  { label: "9:16", value: 9 / 16 },
+  { label: "3:2", value: 3 / 2 },
+  { label: "2:3", value: 2 / 3 },
+];
 
 interface FooterLink { label: string; url: string; }
 interface FooterSection { title: string; links: FooterLink[]; }
@@ -24,6 +51,17 @@ const AdminFooter = () => {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const avatarRef = useRef<HTMLInputElement>(null);
+
+  // Cropper state for developer avatar
+  const [cropOpen, setCropOpen] = useState(false);
+  const [cropSrc, setCropSrc] = useState("");
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [aspect, setAspect] = useState<number>(1);
+  const [customW, setCustomW] = useState<number>(1);
+  const [customH, setCustomH] = useState<number>(1);
+  const [croppedPixels, setCroppedPixels] = useState<any>(null);
+  const onCropComplete = useCallback((_: any, p: any) => setCroppedPixels(p), []);
 
   const { data: config } = useQuery({
     queryKey: ["site-config", "footer_sections"],
@@ -101,22 +139,37 @@ const AdminFooter = () => {
   const handleUploadAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCropSrc(reader.result as string);
+      setCrop({ x: 0, y: 0 });
+      setZoom(1);
+      setAspect(1);
+      setCroppedPixels(null);
+      setCropOpen(true);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const handleSaveCrop = async () => {
+    if (!cropSrc || !croppedPixels) return;
     setUploadingAvatar(true);
     try {
-      const ext = file.name.split(".").pop() ?? "webp";
-      const fileName = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await supabase.storage.from("media").upload(fileName, file, {
+      const blob = await getCroppedPng(cropSrc, croppedPixels);
+      const fileName = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.png`;
+      const { error } = await supabase.storage.from("media").upload(fileName, blob, {
         cacheControl: "3600",
         upsert: false,
-        contentType: file.type,
+        contentType: "image/png",
       });
       if (error) throw error;
       setCredit((c) => ({ ...c, image: `${SUPABASE_URL}/storage/v1/object/public/media/${fileName}` }));
+      setCropOpen(false);
     } catch (err: any) {
       toast({ title: "Upload failed", description: err.message, variant: "destructive" });
     } finally {
       setUploadingAvatar(false);
-      e.target.value = "";
     }
   };
 
@@ -260,6 +313,71 @@ const AdminFooter = () => {
           <div className="border border-border p-6 text-center text-muted-foreground text-sm">No footer sections. Add one above.</div>
         )}
       </div>
+
+      {/* Free-aspect image cropper for developer avatar */}
+      <Dialog open={cropOpen} onOpenChange={setCropOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader><DialogTitle>Crop Developer Image</DialogTitle></DialogHeader>
+          <div className="relative w-full h-[320px] bg-[repeating-conic-gradient(#e5e7eb_0deg_90deg,#f8fafc_90deg_180deg)] bg-[length:16px_16px]">
+            {cropSrc && (
+              <Cropper
+                image={cropSrc}
+                crop={crop}
+                zoom={zoom}
+                aspect={aspect}
+                restrictPosition={false}
+                objectFit="contain"
+                onCropChange={setCrop}
+                onZoomChange={setZoom}
+                onCropComplete={onCropComplete}
+              />
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {ASPECT_PRESETS.map((p) => (
+              <Button
+                key={p.label}
+                type="button"
+                size="sm"
+                variant={aspect === p.value ? "default" : "outline"}
+                onClick={() => setAspect(p.value)}
+              >
+                {p.label}
+              </Button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <Label className="text-xs whitespace-nowrap">Custom ratio</Label>
+            <Input
+              type="number"
+              min={1}
+              value={customW}
+              onChange={(e) => { const v = Math.max(1, Number(e.target.value) || 1); setCustomW(v); setAspect(v / customH); }}
+              className="w-20"
+            />
+            <span className="text-muted-foreground">:</span>
+            <Input
+              type="number"
+              min={1}
+              value={customH}
+              onChange={(e) => { const v = Math.max(1, Number(e.target.value) || 1); setCustomH(v); setAspect(customW / v); }}
+              className="w-20"
+            />
+          </div>
+          <div className="flex items-center gap-3">
+            <Label className="text-xs whitespace-nowrap">Zoom</Label>
+            <input type="range" min={0.5} max={4} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="flex-1" />
+          </div>
+          <p className="text-xs text-muted-foreground">Transparent PNGs are preserved. Choose an aspect preset or "Free" for any ratio, drag to pan and pinch/scroll to zoom.</p>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setCropOpen(false)}>Cancel</Button>
+            <Button onClick={handleSaveCrop} disabled={uploadingAvatar}>
+              {uploadingAvatar ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+              Save
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 };
