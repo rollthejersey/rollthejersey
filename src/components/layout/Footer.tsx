@@ -22,7 +22,7 @@ const Footer = () => {
   const { data: developerCredit } = useSiteConfig("footer_developer_credit");
   const sections = (footerSections as any[]) ?? [];
   const payments = (paymentImages as string[]) ?? [];
-  const credit = (developerCredit as { label?: string; name?: string; url?: string } | null) ?? null;
+  const credit = (developerCredit as { label?: string; name?: string; url?: string; image?: string } | null) ?? null;
 
   const { data: socialLinks = [] } = useQuery({
     queryKey: ["social-links"],
@@ -77,11 +77,19 @@ const Footer = () => {
             <p className="text-background/40 font-normal text-base order-last sm:order-none text-center">
               {credit.label || "Developed by"}{" "}
               {credit.url ? (
-                <a href={credit.url} target="_blank" rel="noopener noreferrer" className="text-background hover:underline">
+                <a href={credit.url} target="_blank" rel="noopener noreferrer" className="text-background hover:underline inline-flex items-center gap-2 align-middle">
+                  {credit.image && (
+                    <img src={credit.image} alt={credit.name} className="h-6 w-6 rounded-full object-cover" loading="lazy" />
+                  )}
                   {credit.name}
                 </a>
               ) : (
-                <span className="text-background">{credit.name}</span>
+                <span className="text-background inline-flex items-center gap-2 align-middle">
+                  {credit.image && (
+                    <img src={credit.image} alt={credit.name} className="h-6 w-6 rounded-full object-cover" loading="lazy" />
+                  )}
+                  {credit.name}
+                </span>
               )}
             </p>
           )}
