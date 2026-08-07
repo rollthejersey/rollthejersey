@@ -100,10 +100,10 @@ const QuickView = ({ open, onOpenChange, productId, productSlug }: QuickViewProp
             className="relative bg-secondary md:aspect-[3/4] max-md:h-[55%] touch-pan-y shrink-0"
             {...swipeHandlers}
           >
-            <img
+            <LazyImage
               src={displayImageSrc}
               alt={product.name}
-              className="w-full h-full object-cover transition-opacity duration-500 ease-out"
+              className="w-full h-full object-cover"
             />
             {images.length > 1 && (
               <>
