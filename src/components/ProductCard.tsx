@@ -92,17 +92,14 @@ const ProductCard = ({ id, name, slug, brand, price, comparePrice, image, images
           >
             {/* Primary image */}
             {hasImage ? (
-              <img
+              <LazyImage
                 src={primarySrc}
                 srcSet={primarySrcSet || undefined}
                 sizes={sizes}
                 alt={name}
-                className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ease-in-out ${
-                  hovered && secondImage ? "md:opacity-0" : "opacity-100"
-                }`}
-                loading={priority ? "eager" : "lazy"}
-                fetchPriority={priority ? "high" : "auto"}
-                decoding="async"
+                priority={priority}
+                className="absolute inset-0 w-full h-full object-contain"
+                style={hovered && secondImage ? { opacity: 0 } : undefined}
               />
             ) : (
               // Graceful empty state when a product has no images.
