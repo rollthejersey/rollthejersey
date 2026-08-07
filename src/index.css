@@ -185,33 +185,6 @@
     height: 80px;
   }
 
-  /* Tap slide animation for touch devices */
-  .tap-slide {
-    position: relative;
-    overflow: hidden;
-    z-index: 0;
-  }
-  .tap-slide::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, hsl(var(--secondary)) 50%, hsl(var(--primary) / 0.08) 50%);
-    background-size: 200% 100%;
-    background-position: 100% 0;
-    transform: translateX(-101%);
-    transition: transform 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
-    z-index: -1;
-  }
-  .tap-slide:active::before {
-    transform: translateX(0);
-  }
-
-  @media (hover: none) and (pointer: coarse) {
-    .tap-slide:active::before {
-      transform: translateX(0);
-    }
-  }
-
   /* Continuous glitch — subtle non-stop jitter + RGB split, no idle pauses */
   @keyframes glitch-minimal {
     0%   { transform: translate(0, 0);   text-shadow: 1px 0 0 hsl(var(--destructive) / 0.5), -1px 0 0 hsl(var(--primary) / 0.4); }
