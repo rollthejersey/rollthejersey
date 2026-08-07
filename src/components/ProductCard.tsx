@@ -8,6 +8,7 @@ import { useState } from "react";
 import QuickView from "./QuickView";
 import { prefetchRoute } from "@/lib/prefetch";
 import { transformImage, buildSrcSet } from "@/lib/image";
+import LazyImage from "./LazyImage";
 
 interface ProductCardProps {
   id: string;
