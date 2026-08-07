@@ -35,7 +35,11 @@ const LazyImage = ({ priority, wrapperClassName, className, style, onLoad, ...pr
           ? { opacity: 0, transform: "translateY(14px)" }
           : { opacity: 0 };
 
-  const shown: React.CSSProperties = { opacity: 1, filter: "blur(0px)", transform: "none" };
+  // Leave transform/filter unset once revealed so hover utility classes still work.
+  const shown: React.CSSProperties = {
+    opacity: 1,
+    filter: s.effect === "blur" ? "blur(0px)" : undefined,
+  };
 
   return (
     <img
