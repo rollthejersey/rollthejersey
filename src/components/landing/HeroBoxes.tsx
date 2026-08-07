@@ -1,3 +1,4 @@
+import LazyImage from "@/components/LazyImage";
 import { Link } from "react-router-dom";
 import { transformImage, buildSrcSet } from "@/lib/image";
 
@@ -41,13 +42,11 @@ const HeroBoxes = ({ groups }: Props) => {
               >
                 <div className="aspect-square overflow-hidden">
                   {box.image ? (
-                    <img
+                    <LazyImage
                       src={transformImage(box.image, { width: 800, quality: 80, resize: "contain" })}
                       srcSet={buildSrcSet(box.image, [400, 600, 800, 1200], 80, "contain") || undefined}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       alt={box.label}
-                      loading="lazy"
-                      decoding="async"
                       className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : (

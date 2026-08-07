@@ -1,3 +1,4 @@
+import LazyImage from "@/components/LazyImage";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
@@ -13,11 +14,10 @@ const PromoSection = () => {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
           <div className="aspect-[4/5] md:aspect-auto">
-            <img
+            <LazyImage
               src={split.image_url}
               alt={split.title}
               className="w-full h-full object-cover"
-              loading="lazy"
             />
           </div>
           <div className="flex flex-col justify-center p-8 md:p-16 lg:p-20 bg-secondary">

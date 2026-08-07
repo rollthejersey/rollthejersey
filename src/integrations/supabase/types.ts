@@ -448,6 +448,57 @@ export type Database = {
         }
         Relationships: []
       }
+      image_optimization: {
+        Row: {
+          auto_compress_uploads: boolean
+          blur_amount: number
+          compression_quality: number
+          created_at: string
+          duration_ms: number
+          easing: string
+          effect: string
+          id: string
+          lazy_loading_enabled: boolean
+          max_dimension: number
+          placeholder_color: string
+          singleton: boolean
+          target_kb: number
+          updated_at: string
+        }
+        Insert: {
+          auto_compress_uploads?: boolean
+          blur_amount?: number
+          compression_quality?: number
+          created_at?: string
+          duration_ms?: number
+          easing?: string
+          effect?: string
+          id?: string
+          lazy_loading_enabled?: boolean
+          max_dimension?: number
+          placeholder_color?: string
+          singleton?: boolean
+          target_kb?: number
+          updated_at?: string
+        }
+        Update: {
+          auto_compress_uploads?: boolean
+          blur_amount?: number
+          compression_quality?: number
+          created_at?: string
+          duration_ms?: number
+          easing?: string
+          effect?: string
+          id?: string
+          lazy_loading_enabled?: boolean
+          max_dimension?: number
+          placeholder_color?: string
+          singleton?: boolean
+          target_kb?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       league_team_assignments: {
         Row: {
           id: string
