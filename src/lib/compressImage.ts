@@ -6,12 +6,26 @@
 // - Caps the longest edge at MAX_DIM and quality at QUALITY.
 // - Iteratively lowers quality if the result still exceeds TARGET_BYTES.
 
-const MAX_DIM = 1600;
-const QUALITY = 0.82;
-const TARGET_BYTES = 500 * 1024; // 500KB target
+import { getCachedImageSettings } from "@/hooks/useImageSettings";
+
 const MIN_QUALITY = 0.5;
 
-export async function compressImage(file: File): Promise<File> {
+export interface CompressOptions {
+  maxDimension?: number;
+  quality?: number; // 1-100
+  targetKb?: number;
+}
+
+/** Compress a Blob/File to WebP. Returns the original when compression doesn't help. */
+export async function compressBlob(
+  file: File,
+  opts: CompressOptions = {},
+): Promise<File> {
+  const s = getCachedImageSettings();
+  const MAX_DIM = opts.maxDimension ?? s.max_dimension;
+  const QUALITY = (opts.quality ?? s.compression_quality) / 100;
+  const TARGET_BYTES = (opts.targetKb ?? s.target_kb) * 1024;
+
   if (!file.type.startsWith("image/")) return file;
   if (file.type === "image/gif" || file.type === "image/svg+xml") return file;
 
@@ -56,4 +70,10 @@ export async function compressImage(file: File): Promise<File> {
 
   const newName = file.name.replace(/\.[^.]+$/, "") + ".webp";
   return new File([blob], newName, { type: "image/webp" });
+}
+
+/** Upload-path compressor — respects the admin "auto compress uploads" switch. */
+export async function compressImage(file: File): Promise<File> {
+  if (!getCachedImageSettings().auto_compress_uploads) return file;
+  return compressBlob(file);
 }
