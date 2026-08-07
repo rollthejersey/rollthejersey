@@ -1,3 +1,4 @@
+import LazyImage from "@/components/LazyImage";
 import { useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Dialog, DialogContent } from "@/components/ui/dialog";

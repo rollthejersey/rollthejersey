@@ -1,3 +1,4 @@
+import LazyImage from "@/components/LazyImage";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
