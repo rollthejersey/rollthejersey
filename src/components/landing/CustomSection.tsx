@@ -20,11 +20,10 @@ const CustomSection = ({ title, subtitle, image, ctaText, ctaLink }: CustomSecti
         <div className={`grid ${hasImage ? "md:grid-cols-2" : ""} gap-8 items-center`}>
           {hasImage && (
             <div className="overflow-hidden border border-border">
-              <img
+              <LazyImage
                 src={image}
                 alt={title}
                 className="w-full h-auto object-contain max-h-[400px] transition-transform duration-500 hover:scale-105"
-                loading="lazy"
                 onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
               />
             </div>
