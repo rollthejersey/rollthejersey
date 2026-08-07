@@ -62,6 +62,7 @@ const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminInfo = lazy(() => import("./pages/admin/AdminInfo"));
 const AdminFixtures = lazy(() => import("./pages/admin/FixturesAdmin"));
 const AdminPaymentMethods = lazy(() => import("./pages/admin/PaymentMethodsAdmin"));
+const AdminImageOptimization = lazy(() => import("./pages/admin/ImageOptimization"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -134,6 +135,7 @@ const App = () => (
               <Route path="/rtj-admin/media" element={<AdminRoute><AdminMedia /></AdminRoute>} />
               <Route path="/rtj-admin/filters" element={<AdminRoute><AdminFilters /></AdminRoute>} />
               <Route path="/rtj-admin/seo" element={<AdminRoute><AdminSEO /></AdminRoute>} />
+              <Route path="/rtj-admin/image-optimization" element={<AdminRoute><AdminImageOptimization /></AdminRoute>} />
               <Route path="/rtj-admin/bot" element={<AdminRoute><AdminBot /></AdminRoute>} />
               <Route path="/rtj-admin/notices" element={<AdminRoute><AdminNotices /></AdminRoute>} />
               <Route path="/rtj-admin/social-links" element={<AdminRoute><AdminSocialLinks /></AdminRoute>} />
