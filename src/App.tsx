@@ -1,4 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -67,17 +69,28 @@ const AdminImageOptimization = lazy(() => import("./pages/admin/ImageOptimizatio
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60 * 1000,
-      gcTime: 30 * 60 * 1000,
+      staleTime: 30 * 60 * 1000,
+      gcTime: 24 * 60 * 60 * 1000,
       refetchOnWindowFocus: false,
       refetchOnMount: false,
+      refetchOnReconnect: false,
       retry: 1,
     },
   },
 });
 
+// Keep fetched data in localStorage so returning to a page (or reloading the
+// site) renders from cache instantly instead of refetching everything.
+const persister =
+  typeof window !== "undefined"
+    ? createSyncStoragePersister({ storage: window.localStorage, key: "rtj-query-cache" })
+    : undefined;
+
 const App = () => (
-  <QueryClientProvider client={queryClient}>
+  <PersistQueryClientProvider
+    client={queryClient}
+    persistOptions={{ persister: persister!, maxAge: 24 * 60 * 60 * 1000 }}
+  >
     <AuthProvider>
       <TooltipProvider>
         <Toaster />
@@ -151,7 +164,7 @@ const App = () => (
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>
-  </QueryClientProvider>
+  </PersistQueryClientProvider>
 );
 
 export default App;
