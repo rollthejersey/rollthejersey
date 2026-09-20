@@ -1,44 +1,40 @@
-## Plan: Sports Updates + Floating Widget + Account Nav Scroll + Security
+# Correct prices, smoother celebration, and a much faster site
 
-### 1. Sports Updates feature (api-football.com / API-Sports)
+Three fixes: bag prices that match the real order, a reliable GOAL celebration, and caching so the site opens instantly (even offline).
 
-**Database (new migration):**
-- `sports` table — id, slug, name, label, api_provider (`api-football`, `api-formula-1`, `api-cricket`), api_host (e.g. `v3.football.api-sports.io`), enabled (bool), widget_enabled (bool), sort_order, icon, default_endpoint (JSON: e.g. fixtures with league/season), created_at/updated_at
-- `sports_api_keys` table (admin-only RLS) — id, sport_id, api_key, created_at. Or store key as Supabase secret per provider — see "Technical notes".
-- Seed: Football (enabled, widget_enabled=true), Formula 1 (enabled), Cricket (disabled placeholder).
-- RLS: public SELECT on `sports` (only enabled rows via policy), admin-only on api keys.
+## 1. Prices that match the real order
 
-**Edge function `sports-updates`:**
-- Takes `{ sport: slug, endpoint?: string, params?: object }`.
-- Looks up sport row + key, calls `https://{api_host}/{endpoint}` with `x-rapidapi-key` / `x-apisports-key` header.
-- 60s in-memory cache to avoid burning quota.
-- Returns normalized JSON.
+Today the bag, the slide-out bag, and the checkout summary all use the product's base price. When a size has its own price, the server charges that instead — so what you see before ordering can be wrong.
 
-**Admin UI:**
-- New page `src/pages/admin/SportsAdmin.tsx` — list/CRUD sports rows: enable/disable, toggle widget, set provider/host/default endpoint, edit API key (write-only field).
-- Add nav link in `AdminLayout` "Sports Updates".
+Changes:
+- Load the chosen size's price alongside each bag item and use it everywhere a price is shown: slide-out bag, bag page, checkout summary, item totals, subtotal, and the "Place order" amount.
+- Show the size name next to each item in the bag and checkout so it's clear which option is priced.
+- Use the same corrected prices in the confirmation email items list, and show the server's returned subtotal/delivery/total in the email so the receipt can never disagree with the order.
+- Delivery stays 80 inside Dhaka / 150 elsewhere, matching the server rule exactly.
 
-**Public Sports page `/sports`:**
-- New `src/pages/Sports.tsx` with shadcn Tabs — one tab per enabled sport. Each tab fetches via the edge function and renders fixtures/standings/race schedule based on provider.
-- Lazy route added in `App.tsx`. Add nav entry (if `nav_items` is admin-managed, surface via `NavigationAdmin`; otherwise just link in footer).
+## 2. WhatsApp and bag buttons
 
-**Floating widget:**
-- New `src/components/SportsFloatingWidget.tsx` — bottom-right card showing latest scores for sports where `widget_enabled=true`. Tabs inside if multiple. Close button hides for the session via `sessionStorage`.
-- Mounted in `MainLayout` so it shows on all public pages but not in `AdminLayout`. Hidden on `/checkout` for cleanliness (configurable).
+Fix all four problems you reported:
+- Accidental triggers: raise the movement and speed thresholds, so a tap or a slow drag never launches the celebration.
+- Unreliable triggers: judge the throw on the last few movements before release rather than a single sample, so a genuine flick always counts.
+- Disappearing buttons: the buttons always come back to their default spot after the celebration, with a hard safety timer so they can never stay hidden, even if the animation is interrupted or you switch pages mid-throw.
+- Jank: cut the confetti count on phones, use only transform/opacity (GPU) animations, keep the animation off the main render loop, and skip it entirely for visitors who prefer reduced motion.
 
-### 2. Account nav: 3 visible + horizontal scroll
+## 3. Lightning fast, loads from cache on refresh
 
-In `src/pages/account/AccountLayout.tsx`, replace `grid grid-cols-3` mobile layout with a horizontal `overflow-x-auto snap-x` strip where each item is `basis-1/3 snap-start shrink-0`, mirroring the admin sidebar pattern from `.lovable/plan.md` item 3. Desktop layout unchanged.
+- Add a service worker (offline-capable): app code, fonts, and images are stored on the device, so refreshes and page switches paint instantly and work with no connection. New versions are picked up quietly in the background, with a small "update available" refresh prompt.
+- Move the saved data cache off localStorage into IndexedDB. localStorage is small (~5 MB) and writing to it blocks the page; a large landing page can silently overflow it, which is why everything reloads from scratch today.
+- Cache images through the service worker so product photos never re-download.
+- Remove the forced half-second loading overlay on page switches, and skip the overlay altogether when the next page is already cached.
+- Load the animated loader only when it is actually needed, instead of on every visit.
+- Trim the blanket prefetch of every page: preload the pages most likely next (shop, category, product, bag, checkout) and leave the admin pages to load only inside admin.
+- Fix the React warning coming from the league popup on the home page.
 
-### 3. Security fixes
+## Technical notes
 
-Re-run `security--get_scan_results`, fix every actionable finding (RLS gaps, function search_paths, etc.). Update `security--update_memory` for any intentional exceptions.
-
-### Technical notes
-
-- Both keys are the same string; that's the API-Sports unified key. Stored encrypted in `sports_api_keys` (admin-only RLS, RPC reads it inside edge function via service role) — never sent to the client.
-- Endpoints: football → `/fixtures?live=all` (host `v3.football.api-sports.io`), F1 → `/races?season=2026` (host `v1.formula-1.api-sports.io`), cricket later (host `v1.cricket.api-sports.io`).
-- Widget poll interval: 60s while visible.
-- Page transition shouldn't fire when switching tabs (already implemented in `RouteLoadingBar.tsx`).
-
-Reply "go" and I'll start with the migration.
+- `useCart` gains a `variant:product_variants(id, name, price)` join; `cartTotal` and all per-line prices use `variant?.price ?? product.price`. Touches `useCart.ts`, `CartDrawer.tsx`, `Cart.tsx`, `Checkout.tsx`.
+- `FloatingButtons.tsx`: velocity from a short sample ring buffer, throw threshold raised, `hidden` reset via a guaranteed timeout + cleanup on unmount, confetti count responsive, `prefers-reduced-motion` respected.
+- Service worker via `vite-plugin-pwa` (`registerType: autoUpdate`): precache the build, runtime `CacheFirst` for Supabase storage images and fonts, `NetworkFirst` for `index.html`.
+- Swap `createSyncStoragePersister` for an IndexedDB persister (`idb-keyval`) in `App.tsx`; keep 24h `maxAge` and add a `buster` tied to the build.
+- `prefetchAll.ts` reduced to the storefront hot set; admin list loads only when the path starts with `/rtj-admin`.
+- `LeagueCategories.tsx`: the ref warning comes from a function component used as a Radix Dialog trigger — wrap with `asChild` on a DOM element.
