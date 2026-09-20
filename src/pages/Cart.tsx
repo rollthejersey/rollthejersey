@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useCart } from "@/hooks/useCart";
+import { useCart, lineUnitPrice } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, X } from "lucide-react";
@@ -35,7 +35,10 @@ const Cart = () => {
               </div>
               <div className="flex-1 min-w-0">
                  <Link to={`/product/${item.product?.slug}`} className="text-sm font-medium hover:underline">{item.product?.name}</Link>
-                <p className="text-sm text-muted-foreground mt-1">৳{item.product?.price?.toLocaleString()}</p>
+                {item.variant?.name && (
+                  <p className="text-xs text-muted-foreground mt-1">{item.variant.name}</p>
+                )}
+                <p className="text-sm text-muted-foreground mt-1">৳{lineUnitPrice(item).toLocaleString()}</p>
                 <div className="flex items-center gap-2 mt-3">
                   <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="p-1 border border-border">
                     <Minus className="h-3 w-3" />
@@ -48,7 +51,7 @@ const Cart = () => {
               </div>
               <div className="flex flex-col items-end justify-between">
                 <button onClick={() => removeFromCart(item.id)}><X className="h-4 w-4" /></button>
-                <span className="text-sm font-medium">৳{((item.product?.price ?? 0) * item.quantity).toLocaleString()}</span>
+                <span className="text-sm font-medium">৳{(lineUnitPrice(item) * item.quantity).toLocaleString()}</span>
               </div>
             </div>
           ))}
@@ -61,12 +64,12 @@ const Cart = () => {
             <span>৳{cartTotal.toLocaleString()}</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="font-light">Shipping</span>
-            <span>{cartTotal >= 5000 ? "Free" : "৳150"}</span>
+            <span className="font-light">Delivery</span>
+            <span className="text-muted-foreground">৳80 inside Dhaka · ৳150 outside</span>
           </div>
           <div className="border-t border-border pt-4 flex justify-between font-medium">
             <span>Total</span>
-            <span>৳{(cartTotal + (cartTotal >= 5000 ? 0 : 150)).toLocaleString()}</span>
+            <span>৳{cartTotal.toLocaleString()} + delivery</span>
           </div>
           <Link to={user ? "/checkout" : "/auth"}>
             <Button className="w-full mt-4" arrow>

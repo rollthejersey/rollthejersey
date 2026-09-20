@@ -13,6 +13,14 @@ const BTN_DESKTOP = 56;
 const BTN_MOBILE = 44;
 const GAP = 96;
 const MARGIN = 16;
+// A real flick: fast AND far. Tuned so taps and slow drags never trigger.
+const THROW_SPEED = 1.1; // px per ms
+const THROW_DISTANCE = 60; // px travelled during the drag
+const CELEBRATION_MS = 2000;
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 const getBtnSize = () =>
   typeof window !== "undefined" && window.innerWidth < 640 ? BTN_MOBILE : BTN_DESKTOP;
@@ -51,12 +59,16 @@ interface DraggableProps {
   spawnKey?: number;
 }
 
+type Sample = { x: number; y: number; t: number };
+
 const Draggable = ({ pos, btnSize, setPos, onThrow, onDragEnd, children, ariaLabel, href, external, bgClass, badge, onTap, spawnKey }: DraggableProps) => {
   const ref = useRef<HTMLDivElement>(null);
-  const drag = useRef({ active: false, moved: false, startX: 0, startY: 0, offX: 0, offY: 0, lastX: 0, lastY: 0, lastT: 0, vx: 0, vy: 0 });
+  const drag = useRef({ active: false, moved: false, startX: 0, startY: 0, offX: 0, offY: 0 });
+  const samples = useRef<Sample[]>([]);
   const liveRef = useRef<Pos>(pos);
   const rafRef = useRef<number | null>(null);
   const pendingRef = useRef<Pos | null>(null);
+  const restoreRef = useRef<number | null>(null);
   const [flying, setFlying] = useState(false);
   const [hidden, setHidden] = useState(false);
 
@@ -70,6 +82,25 @@ const Draggable = ({ pos, btnSize, setPos, onThrow, onDragEnd, children, ariaLab
     }
   }, [pos]);
 
+  // Never leave the button hidden — clear timers and state on unmount.
+  useEffect(() => {
+    return () => {
+      if (restoreRef.current) window.clearTimeout(restoreRef.current);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const resetVisual = () => {
+    const el = ref.current;
+    if (el) {
+      el.style.transition = "none";
+      el.style.transform = "";
+      el.style.opacity = "";
+    }
+    setHidden(false);
+    setFlying(false);
+  };
+
   const onPointerDown = (e: React.PointerEvent) => {
     if (flying) return;
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
@@ -78,9 +109,8 @@ const Draggable = ({ pos, btnSize, setPos, onThrow, onDragEnd, children, ariaLab
       active: true, moved: false,
       startX: e.clientX, startY: e.clientY,
       offX: e.clientX - cur.x, offY: e.clientY - cur.y,
-      lastX: e.clientX, lastY: e.clientY, lastT: performance.now(),
-      vx: 0, vy: 0,
     };
+    samples.current = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
     const el = ref.current;
     if (el) el.style.transition = "none";
   };
@@ -89,38 +119,42 @@ const Draggable = ({ pos, btnSize, setPos, onThrow, onDragEnd, children, ariaLab
     if (!drag.current.active) return;
     const dx = e.clientX - drag.current.startX;
     const dy = e.clientY - drag.current.startY;
-    if (!drag.current.moved && Math.hypot(dx, dy) > 4) drag.current.moved = true;
-    if (drag.current.moved) {
-      const now = performance.now();
-      const dt = Math.max(1, now - drag.current.lastT);
-      // Exponential smoothing for velocity
-      const nvx = (e.clientX - drag.current.lastX) / dt;
-      const nvy = (e.clientY - drag.current.lastY) / dt;
-      drag.current.vx = drag.current.vx * 0.6 + nvx * 0.4;
-      drag.current.vy = drag.current.vy * 0.6 + nvy * 0.4;
-      drag.current.lastX = e.clientX;
-      drag.current.lastY = e.clientY;
-      drag.current.lastT = now;
-      const next = clamp({ x: e.clientX - drag.current.offX, y: e.clientY - drag.current.offY }, btnSize);
-      pendingRef.current = next;
-      liveRef.current = next;
-      if (rafRef.current == null) {
-        rafRef.current = requestAnimationFrame(() => {
-          rafRef.current = null;
-          const p = pendingRef.current;
-          const el = ref.current;
-          if (p && el) {
-            el.style.left = `${p.x}px`;
-            el.style.top = `${p.y}px`;
-          }
-        });
-      }
+    if (!drag.current.moved && Math.hypot(dx, dy) > 6) drag.current.moved = true;
+    if (!drag.current.moved) return;
+
+    // Keep a short history so the throw is judged on the last few moves,
+    // not a single (possibly stalled) sample.
+    samples.current.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    if (samples.current.length > 6) samples.current.shift();
+
+    const next = clamp({ x: e.clientX - drag.current.offX, y: e.clientY - drag.current.offY }, btnSize);
+    pendingRef.current = next;
+    liveRef.current = next;
+    if (rafRef.current == null) {
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        const p = pendingRef.current;
+        const el = ref.current;
+        if (p && el) {
+          // transform-only movement keeps this on the compositor
+          el.style.left = `${p.x}px`;
+          el.style.top = `${p.y}px`;
+        }
+      });
     }
+  };
+
+  const velocity = () => {
+    const s = samples.current;
+    if (s.length < 2) return { vx: 0, vy: 0 };
+    const first = s[0];
+    const last = s[s.length - 1];
+    const dt = Math.max(16, last.t - first.t);
+    return { vx: (last.x - first.x) / dt, vy: (last.y - first.y) / dt };
   };
 
   const onPointerUp = (e: React.PointerEvent) => {
     const wasMoved = drag.current.moved;
-    const speed = Math.hypot(drag.current.vx, drag.current.vy);
     drag.current.active = false;
     if (!wasMoved) {
       if (onTap) onTap();
@@ -128,39 +162,35 @@ const Draggable = ({ pos, btnSize, setPos, onThrow, onDragEnd, children, ariaLab
       return;
     }
     e.preventDefault();
-    // Commit final position to React state
     const finalPos = liveRef.current;
     setPos(finalPos);
     onDragEnd?.();
-    if (speed > 0.55) {
-      setFlying(true);
-      const fx = finalPos.x + drag.current.vx * 600;
-      const fy = finalPos.y + drag.current.vy * 600;
-      const el = ref.current;
-      if (el) {
-        el.style.transition = "transform 0.55s cubic-bezier(0.4,0,0.2,1), opacity 0.55s";
-        el.style.transform = `translate(${fx - finalPos.x}px, ${fy - finalPos.y}px) rotate(${drag.current.vx * 200}deg)`;
-        el.style.opacity = "0";
-      }
-      onThrow();
-      setTimeout(() => {
-        if (el) {
-          el.style.transition = "none";
-          el.style.transform = "";
-          el.style.opacity = "";
-        }
-        setHidden(true);
-        setFlying(false);
-      }, 600);
+
+    const { vx, vy } = velocity();
+    const speed = Math.hypot(vx, vy);
+    const travelled = Math.hypot(e.clientX - drag.current.startX, e.clientY - drag.current.startY);
+    const isThrow = speed > THROW_SPEED && travelled > THROW_DISTANCE && !prefersReducedMotion();
+    if (!isThrow) return;
+
+    setFlying(true);
+    const el = ref.current;
+    if (el) {
+      el.style.transition = "transform 0.5s cubic-bezier(0.4,0,0.2,1), opacity 0.5s";
+      el.style.transform = `translate3d(${vx * 500}px, ${vy * 500}px, 0) rotate(${vx * 180}deg)`;
+      el.style.opacity = "0";
     }
+    onThrow();
+    if (restoreRef.current) window.clearTimeout(restoreRef.current);
+    window.setTimeout(() => setHidden(true), 520);
+    // Hard safety timer: the button always comes back.
+    restoreRef.current = window.setTimeout(resetVisual, CELEBRATION_MS);
   };
 
   useEffect(() => {
     if (spawnKey === undefined) return;
-    setHidden(false);
+    resetVisual();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spawnKey]);
-
-  if (hidden) return null;
 
   const isMobile = btnSize === BTN_MOBILE;
 
@@ -173,7 +203,9 @@ const Draggable = ({ pos, btnSize, setPos, onThrow, onDragEnd, children, ariaLab
       className={`fixed z-[60] flex items-center justify-center rounded-full shadow-[0_8px_24px_-8px_hsl(var(--foreground)/0.4)] border-2 border-foreground ${bgClass} touch-none select-none cursor-grab active:cursor-grabbing`}
       style={{
         left: pos.x, top: pos.y, width: btnSize, height: btnSize,
-        animation: spawnKey ? "rtj-spawn 0.5s cubic-bezier(0.34,1.56,0.64,1)" : undefined,
+        visibility: hidden ? "hidden" : undefined,
+        willChange: "transform",
+        animation: spawnKey && !hidden ? "rtj-spawn 0.5s cubic-bezier(0.34,1.56,0.64,1)" : undefined,
       }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -194,7 +226,9 @@ const Draggable = ({ pos, btnSize, setPos, onThrow, onDragEnd, children, ariaLab
 
 const Celebration = ({ show }: { show: boolean }) => {
   if (!show) return null;
-  const confettiCount = 40;
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+  const confettiCount = isMobile ? 14 : 30;
+  const ballCount = isMobile ? 3 : 5;
   const colors = ["hsl(var(--foreground))", "hsl(var(--secondary))", "hsl(var(--muted))", "hsl(var(--accent))", "#e11d48"];
   return (
     <div className="fixed inset-0 z-[70] pointer-events-none overflow-hidden">
@@ -203,15 +237,15 @@ const Celebration = ({ show }: { show: boolean }) => {
         <span
           className="absolute rounded-full border-2 border-foreground/20"
           style={{
-            width: 80, height: 80,
-            animation: "rtj-shockwave 1.2s cubic-bezier(0.2,0.8,0.2,1) forwards",
+            width: 80, height: 80, willChange: "transform, opacity",
+            animation: "rtj-shockwave 1.1s cubic-bezier(0.2,0.8,0.2,1) forwards",
           }}
         />
         <span
           className="absolute rounded-full border-2 border-foreground/10"
           style={{
-            width: 80, height: 80,
-            animation: "rtj-shockwave 1.5s 0.15s cubic-bezier(0.2,0.8,0.2,1) forwards",
+            width: 80, height: 80, willChange: "transform, opacity",
+            animation: "rtj-shockwave 1.4s 0.12s cubic-bezier(0.2,0.8,0.2,1) forwards",
           }}
         />
       </div>
@@ -221,9 +255,9 @@ const Celebration = ({ show }: { show: boolean }) => {
           className="uppercase tracking-widest text-foreground font-normal"
           style={{
             fontSize: "clamp(2rem, 10vw, 5rem)",
-            animation: "rtj-goal 1.8s cubic-bezier(0.2,0.8,0.2,1) forwards",
+            willChange: "transform, opacity",
+            animation: "rtj-goal 1.7s cubic-bezier(0.2,0.8,0.2,1) forwards",
             textShadow: "0 4px 20px hsl(var(--secondary)/0.5), 0 0 40px hsl(var(--secondary)/0.25)",
-            WebkitTextStroke: "1px hsl(var(--foreground)/0.1)",
           }}
         >
           GOAL!
@@ -232,12 +266,11 @@ const Celebration = ({ show }: { show: boolean }) => {
       {/* Confetti */}
       {Array.from({ length: confettiCount }).map((_, i) => {
         const left = Math.random() * 100;
-        const delay = Math.random() * 0.4;
-        const dur = 1.4 + Math.random() * 1.0;
-        const rot = Math.random() * 1080 - 540;
+        const delay = Math.random() * 0.3;
+        const dur = 1.3 + Math.random() * 0.8;
         const bg = colors[i % colors.length];
         const size = 4 + Math.random() * 7;
-        const shape = Math.random() > 0.5 ? "50%" : "0";
+        const shape = i % 2 === 0 ? "50%" : "0";
         return (
           <span
             key={i}
@@ -246,21 +279,20 @@ const Celebration = ({ show }: { show: boolean }) => {
               left: `${left}%`,
               top: "-20px",
               width: size,
-              height: size * (Math.random() > 0.5 ? 1.4 : 1),
+              height: size * 1.2,
               background: bg,
               borderRadius: shape,
+              willChange: "transform, opacity",
               animation: `rtj-confetti ${dur}s ${delay}s ease-in forwards`,
-              transform: `rotate(${rot}deg)`,
             }}
           />
         );
       })}
       {/* Falling football emojis */}
-      {Array.from({ length: 5 }).map((_, i) => {
+      {Array.from({ length: ballCount }).map((_, i) => {
         const left = 10 + Math.random() * 80;
-        const delay = 0.2 + Math.random() * 0.5;
-        const dur = 2 + Math.random() * 1;
-        const rot = Math.random() * 360 - 180;
+        const delay = 0.2 + Math.random() * 0.4;
+        const dur = 1.8 + Math.random() * 0.8;
         return (
           <span
             key={`ball-${i}`}
@@ -269,48 +301,20 @@ const Celebration = ({ show }: { show: boolean }) => {
               left: `${left}%`,
               top: "-30px",
               fontSize: `${14 + Math.random() * 10}px`,
+              willChange: "transform, opacity",
               animation: `rtj-fall ${dur}s ${delay}s ease-in forwards`,
-              transform: `rotate(${rot}deg)`,
-              filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))",
             }}
           >
             ⚽
           </span>
         );
       })}
-      <style>{`
-        @keyframes rtj-goal {
-          0% { opacity: 0; transform: scale(0.3) rotate(-12deg) translateY(20px); }
-          30% { opacity: 1; transform: scale(1.15) rotate(3deg) translateY(0); }
-          55% { opacity: 1; transform: scale(1) rotate(0); }
-          85% { opacity: 1; transform: scale(1.02) translateY(-4px); }
-          100% { opacity: 0; transform: scale(1.05) translateY(-30px); }
-        }
-        @keyframes rtj-confetti {
-          0% { transform: translateY(0) rotate(0); opacity: 1; }
-          100% { transform: translateY(110vh) rotate(1080deg); opacity: 0.6; }
-        }
-        @keyframes rtj-shockwave {
-          0% { transform: scale(0); opacity: 0.6; }
-          100% { transform: scale(5); opacity: 0; }
-        }
-        @keyframes rtj-fall {
-          0% { transform: translateY(0) rotate(0); opacity: 1; }
-          100% { transform: translateY(110vh) rotate(360deg); opacity: 0.5; }
-        }
-      `}</style>
     </div>
   );
 };
 
 const FloatingButtons = () => {
   const [btnSize, setBtnSize] = useState(() => getBtnSize());
-
-  useEffect(() => {
-    const onResize = () => setBtnSize(getBtnSize());
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
 
   const [customized, setCustomized] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -380,9 +384,9 @@ const FloatingButtons = () => {
     setCelebrate(false);
     requestAnimationFrame(() => {
       setCelebrate(true);
-      setTimeout(() => setCelebrate(false), 2200);
+      window.setTimeout(() => setCelebrate(false), CELEBRATION_MS);
     });
-    setTimeout(() => {
+    window.setTimeout(() => {
       const size = getBtnSize();
       setPositions(defaultPos(size));
       setCustomized(false);
@@ -391,7 +395,7 @@ const FloatingButtons = () => {
         localStorage.removeItem(STORAGE_KEY);
       } catch {}
       setSpawnKey((k) => k + 1);
-    }, 2200);
+    }, CELEBRATION_MS);
   };
 
   return (
@@ -432,13 +436,6 @@ const FloatingButtons = () => {
       </Draggable>
       <Celebration show={celebrate} />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
-      <style>{`
-        @keyframes rtj-spawn {
-          0% { opacity: 0; transform: scale(0.2) rotate(-180deg); }
-          60% { opacity: 1; transform: scale(1.15) rotate(10deg); }
-          100% { opacity: 1; transform: scale(1) rotate(0); }
-        }
-      `}</style>
     </>
   );
 };

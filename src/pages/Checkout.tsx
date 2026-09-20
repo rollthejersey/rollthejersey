@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { useCart } from "@/hooks/useCart";
+import { useCart, lineUnitPrice } from "@/hooks/useCart";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrders } from "@/hooks/useOrders";
 import { useAuth } from "@/contexts/AuthContext";
@@ -133,10 +133,10 @@ const Checkout = () => {
               const v = i.variant_id ? variantMap[i.variant_id] : null;
               return {
                 name: i.product?.name ?? "Item",
-                size: v?.name ?? null,
+                size: v?.name ?? i.variant?.name ?? null,
                 variant_options: v?.options ?? null,
                 quantity: i.quantity,
-                unit_price: i.product?.price ?? 0,
+                unit_price: lineUnitPrice(i),
                 slug: i.product?.slug ?? null,
                 images: i.product?.images ?? [],
               };
@@ -344,6 +344,9 @@ const Checkout = () => {
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{item.product?.name}</p>
+                  {item.variant?.name && (
+                    <p className="text-xs text-muted-foreground">{item.variant.name}</p>
+                  )}
                   <div className="flex items-center gap-2 mt-1">
                     <button type="button" className="w-7 h-7 flex items-center justify-center border border-border rounded text-xs" onClick={() => updateQuantity(item.id, item.quantity - 1)}>
                       <Minus className="w-3 h-3" />
@@ -358,7 +361,7 @@ const Checkout = () => {
                   <button type="button" onClick={() => removeFromCart(item.id)} className="text-muted-foreground hover:text-foreground">
                     <Trash2 className="w-4 h-4" />
                   </button>
-                  <span className="text-sm font-medium">৳{((item.product?.price ?? 0) * item.quantity).toLocaleString()}</span>
+                  <span className="text-sm font-medium">৳{(lineUnitPrice(item) * item.quantity).toLocaleString()}</span>
                 </div>
               </div>
             ))}

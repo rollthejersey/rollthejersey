@@ -1,7 +1,7 @@
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, X } from "lucide-react";
-import { useCart } from "@/hooks/useCart";
+import { useCart, lineUnitPrice } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link } from "react-router-dom";
 
@@ -36,7 +36,10 @@ const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
                 </div>
                 <div className="flex-1 min-w-0">
                    <p className="text-sm font-medium truncate">{item.product?.name}</p>
-                  <p className="text-sm text-secondary-foreground/70 font-normal">৳{item.product?.price?.toLocaleString()}</p>
+                  {item.variant?.name && (
+                    <p className="text-xs text-secondary-foreground/60 font-normal">{item.variant.name}</p>
+                  )}
+                  <p className="text-sm text-secondary-foreground/70 font-normal">৳{lineUnitPrice(item).toLocaleString()}</p>
                   <div className="flex items-center gap-2 mt-2">
                     <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="p-1">
                       <Minus className="h-3 w-3" />

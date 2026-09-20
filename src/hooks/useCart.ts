@@ -13,7 +13,20 @@ export interface CartItemWithProduct {
     images: unknown[];
     slug: string;
   } | null;
+  variant: {
+    id: string;
+    name: string;
+    price: number | null;
+  } | null;
+  /** Price actually charged for this line item (variant price wins). */
+  unit_price: number;
 }
+
+/** Mirrors the server-side create_order pricing rule. */
+export const lineUnitPrice = (item: {
+  product?: { price?: number | null } | null;
+  variant?: { price?: number | null } | null;
+}) => item.variant?.price ?? item.product?.price ?? 0;
 
 export const useCart = () => {
   const { user } = useAuth();
@@ -25,15 +38,20 @@ export const useCart = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("cart_items")
-        .select("id, product_id, variant_id, quantity, product:products(name, price, images, slug)")
+        .select(
+          "id, product_id, variant_id, quantity, product:products(name, price, images, slug), variant:product_variants(id, name, price)"
+        )
         .eq("user_id", user!.id);
       if (error) throw error;
-      return (data as unknown as CartItemWithProduct[]) ?? [];
+      return ((data ?? []) as unknown as CartItemWithProduct[]).map((i) => ({
+        ...i,
+        unit_price: lineUnitPrice(i),
+      }));
     },
   });
 
   const cartCount = cartItems.reduce((sum, i) => sum + i.quantity, 0);
-  const cartTotal = cartItems.reduce((sum, i) => sum + (i.product?.price ?? 0) * i.quantity, 0);
+  const cartTotal = cartItems.reduce((sum, i) => sum + lineUnitPrice(i) * i.quantity, 0);
 
   const addToCart = useMutation({
     mutationFn: async ({ productId, variantId, quantity = 1 }: { productId: string; variantId?: string; quantity?: number }) => {
