@@ -64,12 +64,12 @@ const Cart = () => {
             <span>৳{cartTotal.toLocaleString()}</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="font-light">Shipping</span>
-            <span>{cartTotal >= 5000 ? "Free" : "৳150"}</span>
+            <span className="font-light">Delivery</span>
+            <span className="text-muted-foreground">৳80 inside Dhaka · ৳150 outside</span>
           </div>
           <div className="border-t border-border pt-4 flex justify-between font-medium">
             <span>Total</span>
-            <span>৳{(cartTotal + (cartTotal >= 5000 ? 0 : 150)).toLocaleString()}</span>
+            <span>৳{cartTotal.toLocaleString()} + delivery</span>
           </div>
           <Link to={user ? "/checkout" : "/auth"}>
             <Button className="w-full mt-4" arrow>
