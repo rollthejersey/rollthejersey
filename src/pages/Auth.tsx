@@ -10,7 +10,7 @@ import { useEffect } from "react";
 import { Separator } from "@/components/ui/separator";
 import { useSiteConfig } from "@/hooks/useSiteConfig";
 import { cr7Base64, lh44Base64 } from "@/assets/authImages";
-import logoEmail from "@/assets/logo-email.png";
+import { logoBase64 } from "@/assets/logoBase64";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import SEOHead from "@/components/SEOHead";
 
@@ -123,7 +123,7 @@ const Auth = () => {
           ← Back to Home
         </Link>
         <div>
-          <img src={logoEmail} alt="Roll The Jersey" className="h-32 w-auto object-contain inline-block" />
+          <img src={logoBase64} alt="Roll The Jersey" className="h-32 w-auto object-contain inline-block" />
         </div>
       </div>
       <div className="text-center lg:text-left">

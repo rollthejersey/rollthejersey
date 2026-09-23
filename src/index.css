@@ -413,3 +413,35 @@
   .brand-marquee-track { animation: none; }
 }
 
+
+/* GOAL celebration for the floating WhatsApp / bag buttons.
+   transform + opacity only so it stays on the GPU. */
+@keyframes rtj-goal {
+  0%   { transform: scale(0.4) translate3d(0, 20px, 0); opacity: 0; }
+  18%  { transform: scale(1.15) translate3d(0, 0, 0); opacity: 1; }
+  32%  { transform: scale(0.95); opacity: 1; }
+  45%  { transform: scale(1.02); opacity: 1; }
+  80%  { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+@keyframes rtj-shockwave {
+  0%   { transform: scale(0.2); opacity: 0.9; }
+  100% { transform: scale(12); opacity: 0; }
+}
+@keyframes rtj-confetti {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(0, 105vh, 0) rotate(720deg); opacity: 0; }
+}
+@keyframes rtj-fall {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(0, 110vh, 0) rotate(540deg); opacity: 0; }
+}
+@keyframes rtj-spawn {
+  0%   { transform: scale(0) rotate(-90deg); opacity: 0; }
+  60%  { transform: scale(1.18) rotate(8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="rtj-goal"], [style*="rtj-shockwave"], [style*="rtj-confetti"],
+  [style*="rtj-fall"], [style*="rtj-spawn"] { animation: none !important; }
+}
