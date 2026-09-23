@@ -90,12 +90,18 @@ const Draggable = ({ pos, btnSize, setPos, onThrow, onDragEnd, children, ariaLab
     };
   }, []);
 
-  const resetVisual = () => {
+  const resetVisual = (spawn = false) => {
     const el = ref.current;
     if (el) {
       el.style.transition = "none";
       el.style.transform = "";
       el.style.opacity = "";
+      el.style.animation = "none";
+      if (spawn && !prefersReducedMotion()) {
+        // Force a reflow so the spawn animation replays every time.
+        void el.offsetWidth;
+        el.style.animation = "rtj-spawn 0.5s cubic-bezier(0.34,1.56,0.64,1)";
+      }
     }
     setHidden(false);
     setFlying(false);
