@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
+import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import { get as idbGet, set as idbSet, del as idbDel } from "idb-keyval";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -79,17 +80,24 @@ const queryClient = new QueryClient({
   },
 });
 
-// Keep fetched data in localStorage so returning to a page (or reloading the
-// site) renders from cache instantly instead of refetching everything.
-const persister =
-  typeof window !== "undefined"
-    ? createSyncStoragePersister({ storage: window.localStorage, key: "rtj-query-cache" })
-    : undefined;
+// Keep fetched data in IndexedDB (large, non-blocking) so returning to a page
+// or reloading the site renders from cache instantly instead of refetching.
+const persister = createAsyncStoragePersister({
+  key: "rtj-query-cache",
+  throttleTime: 1000,
+  storage: {
+    getItem: (key) => idbGet(key).then((v) => (v === undefined ? null : (v as string))),
+    setItem: (key, value) => idbSet(key, value),
+    removeItem: (key) => idbDel(key),
+  },
+});
+
+const buildId = import.meta.env.MODE + "-" + (import.meta.env.VITE_BUILD_ID ?? "1");
 
 const App = () => (
   <PersistQueryClientProvider
     client={queryClient}
-    persistOptions={{ persister: persister!, maxAge: 24 * 60 * 60 * 1000 }}
+    persistOptions={{ persister, maxAge: 24 * 60 * 60 * 1000, buster: buildId }}
   >
     <AuthProvider>
       <TooltipProvider>

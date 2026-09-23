@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useRef, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { X } from "lucide-react";
 
 interface League {
@@ -127,7 +127,7 @@ const LeagueCategories = () => {
       <Dialog open={!!selectedLeague} onOpenChange={(open) => !open && setSelectedLeague(null)}>
         <DialogContent className="max-w-xl">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-medium uppercase tracking-wide">Shop Your Team</h3>
+            <DialogTitle className="text-lg font-medium uppercase tracking-wide">Shop Your Team</DialogTitle>
           </div>
 
           {/* League tabs */}
